@@ -139,23 +139,45 @@ List<FamilyUnit> buildFamilyGraph(List<Person> people) {
   }
 
   // 3) 定代：gen = 无父辈则 0，否则 max(父辈) + 1（含环兜底）。
-  final memo = <FamilyUnit, int>{};
-  final inProgress = <FamilyUnit>{};
-  int genOf(FamilyUnit u) {
-    final cached = memo[u];
-    if (cached != null) return cached;
-    if (u.parents.isEmpty || inProgress.contains(u)) return memo[u] = 0;
-    inProgress.add(u);
-    var g = 0;
-    for (final pa in u.parents) {
-      g = math.max(g, genOf(pa) + 1);
+  // 代数：以"我"为基准对齐——父辈 -1、子辈 +1，按"离我多少代"定行。
+  // （而非按顶层根对齐：那样浅支的长辈会和深支的高祖挤在同一顶层，辈分错位。）
+  final genMap = <FamilyUnit, int>{};
+  void assignFrom(FamilyUnit seed) {
+    final stack = <FamilyUnit>[seed];
+    genMap[seed] = 0;
+    while (stack.isNotEmpty) {
+      final u = stack.removeLast();
+      final g = genMap[u]!;
+      for (final pa in u.parents) {
+        if (!genMap.containsKey(pa)) {
+          genMap[pa] = g - 1;
+          stack.add(pa);
+        }
+      }
+      for (final c in u.children) {
+        if (!genMap.containsKey(c)) {
+          genMap[c] = g + 1;
+          stack.add(c);
+        }
+      }
     }
-    inProgress.remove(u);
-    return memo[u] = g;
   }
 
+  // 先以"我"所在单元为基准；其余(孤立)分量各自播种。
+  FamilyUnit? anchor;
   for (final u in units) {
-    u.gen = genOf(u);
+    if (u.hasSelf) {
+      anchor = u;
+      break;
+    }
+  }
+  if (anchor != null) assignFrom(anchor);
+  for (final u in units) {
+    if (!genMap.containsKey(u)) assignFrom(u);
+  }
+  final minGen = genMap.values.fold(0, (m, g) => g < m ? g : m);
+  for (final u in units) {
+    u.gen = (genMap[u] ?? 0) - minGen;
   }
 
   // 兄弟姐妹按"出生→男左女右"排序（比较各单元的主位＝血亲那一方）。
@@ -197,6 +219,81 @@ Set<int> ancestorIds(int id, List<Person> people) {
     pushParents(byId[a]);
   }
   return result;
+}
+
+/// 默认可见的人(渐进展开的初始集)：以"我"为锚——
+/// 我 + 我的全部直系祖先(双方,到顶) + 我的全部子孙 + 配偶及配偶的祖先。
+/// 旁系(直系成员的兄弟姐妹及其家庭)默认不在内。无"我"则全部可见(无从定锚)。
+Set<int> defaultVisibleIds(List<Person> people) {
+  Person? self;
+  for (final p in people) {
+    if (p.isSelf) self = p;
+  }
+  if (self == null) return people.map((p) => p.id).toSet();
+  final v = <int>{self.id};
+  v.addAll(ancestorIds(self.id, people));
+  v.addAll(descendantIds(self.id, people));
+  final spouseId = self.spouseId;
+  if (spouseId != null) {
+    v.add(spouseId);
+    v.addAll(ancestorIds(spouseId, people)); // 配偶那边的祖辈
+  }
+  // 不与"我"相连的孤立成员（尚未 link 到家族里的人）照常显示，避免凭空消失。
+  // "我"自己的旁系(在同一连通分量内)仍折叠，靠角标展开。
+  final connected = _componentOf(self.id, people);
+  for (final p in people) {
+    if (!connected.contains(p.id)) v.add(p.id);
+  }
+  return v;
+}
+
+/// 与 [id] 经血缘/婚姻边(父/母/配偶/子女)相连的全部 person id（连通分量）。
+Set<int> _componentOf(int id, List<Person> people) {
+  final byId = {for (final p in people) p.id: p};
+  final childrenByParent = <int, List<int>>{};
+  for (final p in people) {
+    if (p.fatherId != null) childrenByParent.putIfAbsent(p.fatherId!, () => []).add(p.id);
+    if (p.motherId != null) childrenByParent.putIfAbsent(p.motherId!, () => []).add(p.id);
+  }
+  final seen = <int>{};
+  final stack = <int>[id];
+  while (stack.isNotEmpty) {
+    final cur = stack.removeLast();
+    if (!seen.add(cur)) continue;
+    final p = byId[cur];
+    if (p != null) {
+      for (final n in [p.fatherId, p.motherId, p.spouseId]) {
+        if (n != null) stack.add(n);
+      }
+    }
+    stack.addAll(childrenByParent[cur] ?? const []);
+  }
+  return seen;
+}
+
+/// 在默认可见集基础上，叠加"已展开节点"逐层放出的旁系。
+/// [expandedPrimaryIds]：被点开的单元(以其主位 person id 为键)。
+/// 展开一个单元 = 放出它的直接子女及其配偶(一层)；逐层传播直到稳定。
+Set<int> visibleIds(List<Person> people, Set<int> expandedPrimaryIds) {
+  final byId = {for (final p in people) p.id: p};
+  final visible = defaultVisibleIds(people);
+  var changed = true;
+  while (changed) {
+    changed = false;
+    for (final pid in expandedPrimaryIds) {
+      if (!visible.contains(pid)) continue; // 仅展开"已可见"的单元
+      final p = byId[pid];
+      final coupleIds = {pid, if (p?.spouseId != null) p!.spouseId!};
+      for (final c in people) {
+        if (coupleIds.contains(c.fatherId) || coupleIds.contains(c.motherId)) {
+          if (visible.add(c.id)) changed = true;
+          final cs = c.spouseId;
+          if (cs != null && visible.add(cs)) changed = true;
+        }
+      }
+    }
+  }
+  return visible;
 }
 
 /// 分层布局：按代分行，行内 x 用"父子重心 + 去重叠"迭代松弛。纯函数，写入各单元的 x/y。
@@ -260,13 +357,19 @@ void layoutFamilyGraph(
   // 按「目标中心」排布一行：先按目标排序、向右消重叠得到一组合法间距，
   // 再整行平移使「实际 - 目标」的平均位移为 0 —— 即围绕重心对称摆放，
   // 而不是一味左靠。这样两侧祖辈会均匀分布在夫妻两边，连线不再单侧funnel。
+  // 定序阶段之后为非空：行内次序固定为交叉消减的结果，只调坐标不再重排。
+  Map<FamilyUnit, int>? fixedRank;
+
   void packRow(List<FamilyUnit> row, double Function(FamilyUnit) target) {
     if (row.isEmpty) return;
+    final rank = fixedRank;
     // 目标重心相同（同胞共享父辈重心）时，用预排序 order 兜底，保住"出生→男左女右"次序。
-    final sorted = [...row]..sort((a, b) {
-        final t = target(a).compareTo(target(b));
-        return t != 0 ? t : order[a]!.compareTo(order[b]!);
-      });
+    final sorted = [...row]..sort(rank != null
+        ? (a, b) => rank[a]!.compareTo(rank[b]!)
+        : (a, b) {
+            final t = target(a).compareTo(target(b));
+            return t != 0 ? t : order[a]!.compareTo(order[b]!);
+          });
     final centers = <double>[];
     for (var i = 0; i < sorted.length; i++) {
       var c = target(sorted[i]);
@@ -312,6 +415,24 @@ void layoutFamilyGraph(
   // 否则会停在某一侧父辈下面、另一侧祖辈的连线横跨过来缠在一起。
   downPass();
 
+  // 交叉消减：重心松弛只找到局部解，会出现"旁系夹在两亲家之间"（爸妈、舅舅、岳父）
+  // 这种连线必交叉的次序。这里在相邻两行间数交叉，逐对试换相邻单元，严格变少才保留。
+  // 次序定下后以固定次序再松弛一遍坐标。
+  final ordered = [
+    for (final row in rows) [...row]..sort((a, b) => a.x.compareTo(b.x))
+  ];
+  if (_reduceCrossings(ordered)) {
+    fixedRank = {
+      for (final row in ordered)
+        for (var i = 0; i < row.length; i++) row[i]: i
+    };
+    for (var it = 0; it < iterations; it++) {
+      downPass();
+      upPass();
+    }
+    downPass();
+  }
+
   // 归零左边界。
   final minX = units.map((u) => u.x).reduce(math.min);
   if (minX != 0) {
@@ -319,4 +440,67 @@ void layoutFamilyGraph(
       u.x -= minX;
     }
   }
+}
+
+/// 相邻两代之间、父辈单元 → 子代单元的连线交叉数（按行内名次计，与坐标无关）。
+/// 夫妻单元有双方父辈时，两侧父辈分别接到左/右格（名次 ∓0.25），与绘制一致。
+int _crossingsBetween(List<FamilyUnit> upper, List<FamilyUnit> lower) {
+  final upPos = {for (var i = 0; i < upper.length; i++) upper[i]: i};
+  final edges = <(double, double)>[];
+  for (var j = 0; j < lower.length; j++) {
+    final c = lower[j];
+    for (final p in c.parents) {
+      final pi = upPos[p];
+      if (pi == null) continue; // 跨多代的边不在这两行之间
+      var cx = j.toDouble();
+      if (c.isCouple && c.parents.length > 1) {
+        final side = c.sideForParent(p);
+        if (side == true) cx -= 0.25;
+        if (side == false) cx += 0.25;
+      }
+      edges.add((pi.toDouble(), cx));
+    }
+  }
+  var n = 0;
+  for (var a = 0; a < edges.length; a++) {
+    for (var b = a + 1; b < edges.length; b++) {
+      if ((edges[a].$1 - edges[b].$1) * (edges[a].$2 - edges[b].$2) < 0) n++;
+    }
+  }
+  return n;
+}
+
+/// 相邻交换（Sugiyama transpose）：逐行试换相邻两个单元，若与上下两行的交叉总数
+/// 严格减少则保留。原地修改 [rows]，返回是否有改动。
+bool _reduceCrossings(List<List<FamilyUnit>> rows) {
+  int local(int g) =>
+      (g > 0 ? _crossingsBetween(rows[g - 1], rows[g]) : 0) +
+      (g < rows.length - 1 ? _crossingsBetween(rows[g], rows[g + 1]) : 0);
+
+  void swap(List<FamilyUnit> row, int i) {
+    final t = row[i];
+    row[i] = row[i + 1];
+    row[i + 1] = t;
+  }
+
+  var changed = false;
+  for (var pass = 0; pass < 20; pass++) {
+    var improved = false;
+    for (var g = 0; g < rows.length; g++) {
+      final row = rows[g];
+      for (var i = 0; i + 1 < row.length; i++) {
+        final before = local(g);
+        if (before == 0) break;
+        swap(row, i);
+        if (local(g) < before) {
+          improved = true;
+        } else {
+          swap(row, i);
+        }
+      }
+    }
+    if (!improved) break;
+    changed = true;
+  }
+  return changed;
 }

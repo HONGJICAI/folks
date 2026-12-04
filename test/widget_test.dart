@@ -29,11 +29,11 @@ void main() {
     await tester.pumpWidget(const FolksApp());
     await tester.pumpAndSettle();
 
-    // 家族树里应能看到狗蛋
-    expect(find.text('狗蛋'), findsOneWidget);
+    // 用直系成员（爸·张建国）——渐进展开默认只显示直系，旁系(如狗蛋)默认折叠。
+    expect(find.text('张建国'), findsOneWidget);
 
-    // 点进狗蛋详情
-    await tester.tap(find.text('狗蛋'));
+    // 点进详情
+    await tester.tap(find.text('张建国'));
     await tester.pumpAndSettle();
 
     // 删除 → 确认
@@ -42,8 +42,8 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, '删除'));
     await tester.pumpAndSettle();
 
-    // 回到家族树，狗蛋应已消失
-    expect(find.text('狗蛋'), findsNothing);
+    // 回到家族树，张建国应已消失
+    expect(find.text('张建国'), findsNothing);
   });
 
   testWidgets('未登记为配偶的共同父母不会重复整支', (WidgetTester tester) async {

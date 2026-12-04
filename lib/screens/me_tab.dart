@@ -117,6 +117,19 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
             onTap: _clearData,
           ),
+          // 【临时·调试】灌入复杂样例家族，肉眼检验家族树。正式版移除。
+          ListTile(
+            leading: const Icon(Icons.science_outlined),
+            title: const Text('加载复杂样例（调试）'),
+            onTap: () async {
+              await repo.loadSampleFamily();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('已加载复杂样例家族')),
+                );
+              }
+            },
+          ),
         ],
       ),
     );

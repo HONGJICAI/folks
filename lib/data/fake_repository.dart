@@ -406,6 +406,72 @@ class FakeRepository implements FolksRepository {
   }
 
   @override
+  Future<void> loadSampleFamily() async {
+    _persons.clear();
+    _events.clear();
+    _eventSeq = 0;
+    // 四代、父母双方祖辈齐全、父亲是三兄妹的老二、有姻亲与旁系、女儿缺生日；
+    // 爱人那边同样完整（双方祖辈 + 旁系 + 弟弟一家），我也有弟弟一家。
+    const fam = PersonGroup.family;
+    final people = <Person>[
+      // 太祖辈（测"向上开到底"）
+      Person(id: 1, name: '太爷爷', gender: Gender.male, birthDate: DateTime(1920), spouseId: 2, group: fam),
+      Person(id: 2, name: '太奶奶', gender: Gender.female, birthDate: DateTime(1925), spouseId: 1, marriedIn: true, group: fam),
+      // 祖辈（父系）
+      Person(id: 3, name: '爷爷', gender: Gender.male, birthDate: DateTime(1948), fatherId: 1, motherId: 2, spouseId: 4, group: fam),
+      Person(id: 4, name: '奶奶', gender: Gender.female, birthDate: DateTime(1950), spouseId: 3, marriedIn: true, group: fam),
+      // 父辈：父系三兄妹 大伯(老大)/爸(老二)/姑姑(老三)
+      Person(id: 6, name: '大伯', gender: Gender.male, birthDate: DateTime(1972), fatherId: 3, motherId: 4, spouseId: 8, group: fam),
+      Person(id: 8, name: '大伯母', gender: Gender.female, birthDate: DateTime(1974), spouseId: 6, marriedIn: true, group: fam),
+      Person(id: 5, name: '爸', gender: Gender.male, birthDate: DateTime(1975), fatherId: 3, motherId: 4, spouseId: 13, group: fam),
+      Person(id: 7, name: '姑姑', gender: Gender.female, birthDate: DateTime(1978), fatherId: 3, motherId: 4, spouseId: 9, group: fam),
+      Person(id: 9, name: '姑父', gender: Gender.male, birthDate: DateTime(1976), spouseId: 7, marriedIn: true, group: fam),
+      Person(id: 10, name: '堂哥', gender: Gender.male, birthDate: DateTime(2000), fatherId: 6, motherId: 8, spouseId: 39, group: fam),
+      Person(id: 39, name: '堂嫂', gender: Gender.female, birthDate: DateTime(2001), spouseId: 10, marriedIn: true, group: fam),
+      Person(id: 40, name: '堂侄', gender: Gender.male, birthDate: DateTime(2023), fatherId: 10, motherId: 39, group: fam),
+      // 祖辈（母系）
+      Person(id: 11, name: '外公', gender: Gender.male, birthDate: DateTime(1950), spouseId: 12, group: fam),
+      Person(id: 12, name: '外婆', gender: Gender.female, birthDate: DateTime(1952), spouseId: 11, marriedIn: true, group: fam),
+      // 母 + 舅舅一家（旁系）
+      Person(id: 13, name: '妈', gender: Gender.female, birthDate: DateTime(1977), fatherId: 11, motherId: 12, spouseId: 5, marriedIn: true, group: fam),
+      Person(id: 14, name: '舅舅', gender: Gender.male, birthDate: DateTime(1980), fatherId: 11, motherId: 12, spouseId: 15, group: fam),
+      Person(id: 15, name: '舅妈', gender: Gender.female, birthDate: DateTime(1982), spouseId: 14, marriedIn: true, group: fam),
+      Person(id: 16, name: '表妹', gender: Gender.female, birthDate: DateTime(2005), fatherId: 14, motherId: 15, group: fam),
+      // 我这一代 + 配偶（配偶那边的祖辈：岳父母）
+      Person(id: 17, name: '我', gender: Gender.male, birthDate: DateTime(2000, 6, 1), fatherId: 5, motherId: 13, spouseId: 18, isSelf: true, group: fam),
+      Person(id: 18, name: '爱人', gender: Gender.female, birthDate: DateTime(2001, 3, 3), fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true, group: fam),
+      Person(id: 19, name: '岳父', gender: Gender.male, birthDate: DateTime(1973), fatherId: 23, motherId: 24, spouseId: 20, group: fam),
+      Person(id: 20, name: '岳母', gender: Gender.female, birthDate: DateTime(1975), fatherId: 28, motherId: 29, spouseId: 19, marriedIn: true, group: fam),
+      // 【超复杂】爱人那边也完整：双方祖辈、岳父/岳母的兄弟姐妹及子女、爱人的弟弟一家。
+      Person(id: 23, name: '亲家爷爷', gender: Gender.male, birthDate: DateTime(1945), spouseId: 24, group: fam),
+      Person(id: 24, name: '亲家奶奶', gender: Gender.female, birthDate: DateTime(1947), spouseId: 23, marriedIn: true, group: fam),
+      Person(id: 25, name: '爱人大伯', gender: Gender.male, birthDate: DateTime(1970), fatherId: 23, motherId: 24, spouseId: 26, group: fam),
+      Person(id: 26, name: '爱人大伯母', gender: Gender.female, birthDate: DateTime(1971), spouseId: 25, marriedIn: true, group: fam),
+      Person(id: 27, name: '爱人堂姐', gender: Gender.female, birthDate: DateTime(1996), fatherId: 25, motherId: 26, group: fam),
+      Person(id: 28, name: '亲家外公', gender: Gender.male, birthDate: DateTime(1948), spouseId: 29, group: fam),
+      Person(id: 29, name: '亲家外婆', gender: Gender.female, birthDate: DateTime(1950), spouseId: 28, marriedIn: true, group: fam),
+      Person(id: 30, name: '爱人姨妈', gender: Gender.female, birthDate: DateTime(1978), fatherId: 28, motherId: 29, spouseId: 31, group: fam),
+      Person(id: 31, name: '爱人姨父', gender: Gender.male, birthDate: DateTime(1977), spouseId: 30, marriedIn: true, group: fam),
+      Person(id: 32, name: '爱人表弟', gender: Gender.male, birthDate: DateTime(2003), fatherId: 31, motherId: 30, group: fam),
+      Person(id: 33, name: '小舅子', gender: Gender.male, birthDate: DateTime(2004), fatherId: 19, motherId: 20, spouseId: 34, group: fam),
+      Person(id: 34, name: '小舅子媳妇', gender: Gender.female, birthDate: DateTime(2004), spouseId: 33, marriedIn: true, group: fam),
+      Person(id: 35, name: '内侄', gender: Gender.male, birthDate: DateTime(2025), fatherId: 33, motherId: 34, group: fam),
+      // 我的弟弟一家（我这边的同辈旁系）
+      Person(id: 36, name: '弟弟', gender: Gender.male, birthDate: DateTime(2003), fatherId: 5, motherId: 13, spouseId: 37, group: fam),
+      Person(id: 37, name: '弟媳', gender: Gender.female, birthDate: DateTime(2004), spouseId: 36, marriedIn: true, group: fam),
+      Person(id: 38, name: '侄女', gender: Gender.female, birthDate: DateTime(2024), fatherId: 36, motherId: 37, group: fam),
+      // 子辈：女儿无生日 → 测"无生日靠后"
+      Person(id: 21, name: '儿子', gender: Gender.male, birthDate: DateTime(2024), fatherId: 17, motherId: 18, group: fam),
+      const Person(id: 22, name: '女儿', gender: Gender.female, fatherId: 17, motherId: 18, group: fam),
+    ];
+    for (final p in people) {
+      _persons[p.id] = p;
+    }
+    _personSeq = 40;
+    _notify();
+  }
+
+  @override
   Future<void> setSelf(int personId) async {
     if (_persons[personId] == null) return;
     for (final p in _persons.values.toList()) {

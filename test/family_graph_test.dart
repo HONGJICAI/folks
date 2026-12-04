@@ -55,6 +55,30 @@ void main() {
       expect(dad.single.children.single.contains(1), isTrue); // 爸 → 本人
     });
 
+    test('代数以"我"为基准对齐：岳父母与父母同行、外公与爷爷同行、曾祖更高', () {
+      final people = [
+        const Person(id: 1, name: '我', isSelf: true, fatherId: 2, motherId: 3, spouseId: 10),
+        const Person(id: 2, name: '爸', fatherId: 4, motherId: 5, spouseId: 3),
+        const Person(id: 3, name: '妈', spouseId: 2),
+        const Person(id: 4, name: '爷爷', fatherId: 6, spouseId: 5),
+        const Person(id: 5, name: '奶奶', spouseId: 4),
+        const Person(id: 6, name: '太爷爷', spouseId: 7),
+        const Person(id: 7, name: '太奶奶', spouseId: 6),
+        const Person(id: 10, name: '爱人', fatherId: 11, spouseId: 1),
+        const Person(id: 11, name: '岳父', spouseId: 12),
+        const Person(id: 12, name: '岳母', spouseId: 11),
+      ];
+      final units = buildFamilyGraph(people);
+      int genOf(int id) => units.firstWhere((u) => u.contains(id)).gen;
+
+      // 岳父母(爱人的父母)和爸妈同辈 → 同一行；不再被顶到顶层。
+      expect(genOf(11), genOf(2));
+      // 外公那种祖辈和爷爷同行；曾祖比祖辈更高(行号更小)。
+      expect(genOf(4), greaterThan(genOf(6))); // 爷爷行 > 太爷爷行
+      expect(genOf(2), greaterThan(genOf(4))); // 爸行 > 爷爷行
+      expect(genOf(1), greaterThan(genOf(2))); // 我行 > 爸行
+    });
+
     test('单侧祖辈：普通合并夫妻只有一个父辈', () {
       final people = [
         const Person(id: 1, name: '我', fatherId: 2, motherId: 5),
@@ -123,6 +147,46 @@ void main() {
     });
   });
 
+  group('渐进展开可见集', () {
+    final people = [
+      const Person(id: 1, name: '我', isSelf: true, fatherId: 2, motherId: 3, spouseId: 7),
+      const Person(id: 2, name: '爸', fatherId: 4, motherId: 5, spouseId: 3),
+      const Person(id: 3, name: '妈', spouseId: 2),
+      const Person(id: 4, name: '爷爷', spouseId: 5),
+      const Person(id: 5, name: '奶奶', spouseId: 4),
+      const Person(id: 6, name: '大伯', fatherId: 4, motherId: 5), // 旁系
+      const Person(id: 7, name: '爱人', fatherId: 8, spouseId: 1),
+      const Person(id: 8, name: '岳父'),
+    ];
+
+    test('默认：直系(双方)+配偶那边可见，旁系(大伯)不可见', () {
+      final v = defaultVisibleIds(people);
+      expect(v, containsAll([1, 2, 3, 4, 5, 7, 8])); // 我/父母/祖辈/爱人/岳父
+      expect(v.contains(6), isFalse); // 大伯 默认折叠
+    });
+
+    test('展开爷爷奶奶 → 大伯放出来', () {
+      final v = visibleIds(people, {4}); // 展开以爷爷为键的单元
+      expect(v.contains(6), isTrue);
+    });
+
+    test('不与"我"相连的孤立成员照常显示（不消失）', () {
+      final withOrphan = [
+        ...people,
+        const Person(id: 20, name: '游离的人'), // 没和"我"连上
+      ];
+      expect(defaultVisibleIds(withOrphan).contains(20), isTrue);
+    });
+
+    test('无"我"锚点 → 全部可见(不折叠)', () {
+      final flat = [
+        const Person(id: 1, name: 'A'),
+        const Person(id: 2, name: 'B', fatherId: 1),
+      ];
+      expect(defaultVisibleIds(flat), {1, 2});
+    });
+  });
+
   group('layoutFamilyGraph', () {
     test('行内不重叠', () {
       final people = [
@@ -150,6 +214,60 @@ void main() {
               reason: '第 $g 代有重叠');
         }
       }
+    });
+
+    test('岳父母与旁系(舅舅一家)同行时，连线不交叉', () {
+      // 复现：父辈行 爸妈 / 舅舅舅妈 / 岳父岳母，子辈行 我+爱人 / 表妹。
+      // 旧布局排成"爸妈、舅舅、岳父"，舅舅→表妹 与 岳父→爱人 交叉。
+      const people = [
+        Person(id: 3, name: '爷爷', gender: Gender.male, spouseId: 4),
+        Person(id: 4, name: '奶奶', gender: Gender.female, spouseId: 3, marriedIn: true),
+        Person(id: 5, name: '爸', gender: Gender.male, birthDate: null, fatherId: 3, motherId: 4, spouseId: 13),
+        Person(id: 7, name: '姑姑', gender: Gender.female, fatherId: 3, motherId: 4, spouseId: 9),
+        Person(id: 9, name: '姑父', gender: Gender.male, spouseId: 7, marriedIn: true),
+        Person(id: 11, name: '外公', gender: Gender.male, spouseId: 12),
+        Person(id: 12, name: '外婆', gender: Gender.female, spouseId: 11, marriedIn: true),
+        Person(id: 13, name: '妈', gender: Gender.female, fatherId: 11, motherId: 12, spouseId: 5, marriedIn: true),
+        Person(id: 14, name: '舅舅', gender: Gender.male, fatherId: 11, motherId: 12, spouseId: 15),
+        Person(id: 15, name: '舅妈', gender: Gender.female, spouseId: 14, marriedIn: true),
+        Person(id: 16, name: '表妹', gender: Gender.female, fatherId: 14, motherId: 15),
+        Person(id: 17, name: '我', gender: Gender.male, fatherId: 5, motherId: 13, spouseId: 18, isSelf: true),
+        Person(id: 18, name: '爱人', gender: Gender.female, fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true),
+        Person(id: 19, name: '岳父', gender: Gender.male, spouseId: 20),
+        Person(id: 20, name: '岳母', gender: Gender.female, spouseId: 19, marriedIn: true),
+        Person(id: 21, name: '儿子', gender: Gender.male, fatherId: 17, motherId: 18),
+      ];
+      double w(FamilyUnit u) => u.isCouple ? 250 : 150;
+      final units = buildFamilyGraph(people);
+      layoutFamilyGraph(units,
+          widthOf: w, rowHeight: 116, nodeHeight: 64, hGap: 20);
+
+      // 相邻两代之间的连线：父辈中心 → 子代锚点（夫妻按双方父辈分接左/右格）。
+      double anchor(FamilyUnit c, FamilyUnit p) {
+        if (!c.isCouple || c.parents.length == 1) return c.x + w(c) / 2;
+        final side = c.sideForParent(p);
+        if (side == true) return c.x + w(c) * 0.25;
+        if (side == false) return c.x + w(c) * 0.75;
+        return c.x + w(c) / 2;
+      }
+
+      final edges = <(int, double, double)>[]; // (父辈代, 父x, 子x)
+      for (final c in units) {
+        for (final p in c.parents) {
+          if (p.gen + 1 == c.gen) {
+            edges.add((p.gen, p.x + w(p) / 2, anchor(c, p)));
+          }
+        }
+      }
+      var crossings = 0;
+      for (var i = 0; i < edges.length; i++) {
+        for (var j = i + 1; j < edges.length; j++) {
+          final a = edges[i], b = edges[j];
+          if (a.$1 != b.$1) continue;
+          if ((a.$2 - b.$2) * (a.$3 - b.$3) < 0) crossings++;
+        }
+      }
+      expect(crossings, 0);
     });
   });
 }

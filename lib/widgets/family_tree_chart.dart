@@ -13,6 +13,8 @@ const double _coupleW = 250; // 夫妻节点更宽（左右两人并排）
 const double _nodeH = 64;
 const double _hGap = 20;
 const double _vGap = 52;
+const double _minFitScale = 0.6; // 首帧自动缩放的下限，保证名字可读
+const double _laneGap = 8; // 两组横线水平间距小于此值即视为重叠，需分道
 
 double _widthOf(FamilyUnit u) => u.isCouple ? _coupleW : _nodeW;
 double _centerX(FamilyUnit u) => u.x + _widthOf(u) / 2;
@@ -39,15 +41,42 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
   final TransformationController _tc = TransformationController();
   bool _fitted = false;
 
+  /// 已展开的旁系单元（以主位 person id 为键）。默认折叠，点角标加入/移出。
+  final Set<int> _expanded = {};
+
   @override
   void dispose() {
     _tc.dispose();
     super.dispose();
   }
 
+  void _toggleExpand(int primaryId) {
+    setState(() {
+      if (!_expanded.remove(primaryId)) _expanded.add(primaryId);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final units = buildFamilyGraph(widget.people);
+    // 只渲染"可见集"：默认直系+子孙+配偶两边，叠加已展开放出的旁系。
+    final visible = visibleIds(widget.people, _expanded);
+    final visiblePeople =
+        widget.people.where((p) => visible.contains(p.id)).toList();
+
+    // 各单元被折叠的子女数（基于完整 people），用于角标 "+N"。
+    int hiddenChildrenOf(FamilyUnit u) {
+      final ids = {u.primary.id, if (u.secondary != null) u.secondary!.id};
+      var n = 0;
+      for (final p in widget.people) {
+        if ((ids.contains(p.fatherId) || ids.contains(p.motherId)) &&
+            !visible.contains(p.id)) {
+          n++;
+        }
+      }
+      return n;
+    }
+
+    final units = buildFamilyGraph(visiblePeople);
     layoutFamilyGraph(
       units,
       widthOf: _widthOf,
@@ -71,10 +100,11 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
           orElse: () => null,
         );
     final anchorX = selfUnit != null ? _centerX(selfUnit) : width / 2;
+    final anchorY = selfUnit != null ? selfUnit.y + _nodeH / 2 : height / 2;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        _fitOnce(constraints.biggest, width, height, anchorX);
+        _fitOnce(constraints.biggest, width, height, anchorX, anchorY);
         return InteractiveViewer(
           transformationController: _tc,
           constrained: false,
@@ -100,6 +130,9 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
                       onSwap: u.secondary == null
                           ? null
                           : () => widget.onSwap(u.secondary!.id),
+                      hiddenChildren: hiddenChildrenOf(u),
+                      expanded: _expanded.contains(u.primary.id),
+                      onToggleExpand: () => _toggleExpand(u.primary.id),
                     ),
                   ),
               ],
@@ -110,15 +143,25 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     );
   }
 
-  /// 首帧：缩放到不超过 1×、能整体放下；水平以 [anchorX]（"我"）为中点、垂直整体居中。
+  /// 首帧：尽量整体放下（最多缩到 [_minFitScale]，再小字就看不清），
+  /// 以"我"为中心，但夹紧平移量：放得下时整棵树不出屏，放不下时至少"我"在视口内。
   /// 之后保留用户的平移/缩放。
-  void _fitOnce(Size viewport, double w, double h, double anchorX) {
+  void _fitOnce(
+      Size viewport, double w, double h, double anchorX, double anchorY) {
     if (_fitted || viewport.isEmpty || w <= 0 || h <= 0) return;
     _fitted = true;
-    final scale =
-        math.min(1.0, math.min(viewport.width / w, viewport.height / h));
-    final tx = viewport.width / 2 - anchorX * scale; // 把"我"放到视口水平中央
-    final ty = (viewport.height - h * scale) / 2;
+    final scale = math
+        .min(viewport.width / w, viewport.height / h)
+        .clamp(_minFitScale, 1.0);
+    // 以锚点居中，再夹到 [内容贴右/下边, 内容贴左/上边] 区间里。
+    double place(double view, double content, double anchor) {
+      final centered = view / 2 - anchor * scale;
+      final slack = view - content * scale; // >0 放得下，<0 放不下
+      return centered.clamp(math.min(0.0, slack), math.max(0.0, slack));
+    }
+
+    final tx = place(viewport.width, w, anchorX);
+    final ty = place(viewport.height, h, anchorY);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _tc.value = Matrix4.identity()
@@ -150,16 +193,55 @@ class _ConnectorPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
+    // 按「父辈单元 + 子代所在行」分组：同一父辈下的子女共用一条横线（一组）。
+    final groups = <(FamilyUnit, double), List<FamilyUnit>>{};
     for (final u in units) {
       for (final pa in u.parents) {
-        final px = _centerX(pa);
-        final py = pa.y + _nodeH; // 父辈底部
-        final cx = _childAnchorX(u, pa);
-        final cy = u.y; // 子代顶部
-        final midY = cy - _vGap / 2;
-        canvas.drawLine(Offset(px, py), Offset(px, midY), paint);
-        canvas.drawLine(Offset(px, midY), Offset(cx, midY), paint);
-        canvas.drawLine(Offset(cx, midY), Offset(cx, cy), paint);
+        groups.putIfAbsent((pa, u.y), () => []).add(u);
+      }
+    }
+
+    // 分道：同一行间隙里，横向范围重叠的组放到不同高度，避免两组横线并成一条
+    // （否则交叉处会误读成"舅舅也连到了爱人"）。不重叠的组共用中线。
+    final laneOf = <(FamilyUnit, double), int>{};
+    final lanesInGap = <double, int>{};
+    final byGap = <double, List<(FamilyUnit, double)>>{};
+    for (final k in groups.keys) {
+      byGap.putIfAbsent(k.$2, () => []).add(k);
+    }
+    (double, double) span((FamilyUnit, double) k) {
+      final xs = [_centerX(k.$1), for (final c in groups[k]!) _childAnchorX(c, k.$1)];
+      return (xs.reduce(math.min), xs.reduce(math.max));
+    }
+
+    for (final MapEntry(key: gapY, value: keys) in byGap.entries) {
+      keys.sort((a, b) => span(a).$1.compareTo(span(b).$1));
+      final laneEnds = <double>[]; // 每条道当前最右端
+      for (final k in keys) {
+        final (l, r) = span(k);
+        var lane = laneEnds.indexWhere((end) => end + _laneGap < l);
+        if (lane == -1) {
+          lane = laneEnds.length;
+          laneEnds.add(r);
+        } else {
+          laneEnds[lane] = r;
+        }
+        laneOf[k] = lane;
+      }
+      lanesInGap[gapY] = laneEnds.length;
+    }
+
+    for (final MapEntry(key: k, value: kids) in groups.entries) {
+      final pa = k.$1;
+      final cy = k.$2; // 子代顶部
+      final n = lanesInGap[cy]!;
+      final busY = cy - _vGap + _vGap * (laneOf[k]! + 1) / (n + 1);
+      final px = _centerX(pa);
+      canvas.drawLine(Offset(px, pa.y + _nodeH), Offset(px, busY), paint);
+      for (final c in kids) {
+        final cx = _childAnchorX(c, pa);
+        canvas.drawLine(Offset(px, busY), Offset(cx, busY), paint);
+        canvas.drawLine(Offset(cx, busY), Offset(cx, cy), paint);
       }
     }
   }
@@ -170,42 +252,68 @@ class _ConnectorPainter extends CustomPainter {
 }
 
 class _UnitBox extends StatelessWidget {
-  const _UnitBox(
-      {required this.unit, required this.onOpenPerson, this.onSwap});
+  const _UnitBox({
+    required this.unit,
+    required this.onOpenPerson,
+    this.onSwap,
+    this.hiddenChildren = 0,
+    this.expanded = false,
+    this.onToggleExpand,
+  });
 
   final FamilyUnit unit;
   final void Function(int personId) onOpenPerson; // 点哪个名字进哪个详情
   final VoidCallback? onSwap; // 长按对调主副
+  final int hiddenChildren; // 被折叠的子女数（>0 显示 "+N" 角标）
+  final bool expanded; // 当前是否已展开旁系
+  final VoidCallback? onToggleExpand;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isSelf = unit.hasSelf;
     final couple = unit.secondary != null;
+    final showBadge = hiddenChildren > 0 || expanded;
 
     return SizedBox(
       width: _widthOf(unit),
       height: _nodeH,
-      child: Material(
-        color: isSelf ? scheme.primaryContainer : scheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: isSelf ? scheme.primary : scheme.outlineVariant,
-            width: isSelf ? 2 : 1,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: isSelf ? scheme.primaryContainer : scheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: isSelf ? scheme.primary : scheme.outlineVariant,
+                width: isSelf ? 2 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: couple
+                ? Row(
+                    children: [
+                      Expanded(
+                          child: _cell(context, unit.primary, spouse: false)),
+                      Icon(Icons.favorite, size: 13, color: scheme.primary),
+                      Expanded(
+                          child: _cell(context, unit.secondary!, spouse: true)),
+                    ],
+                  )
+                : _cell(context, unit.primary, spouse: false, single: true),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: couple
-            ? Row(
-                children: [
-                  Expanded(child: _cell(context, unit.primary, spouse: false)),
-                  Icon(Icons.favorite, size: 13, color: scheme.primary),
-                  Expanded(
-                      child: _cell(context, unit.secondary!, spouse: true)),
-                ],
-              )
-            : _cell(context, unit.primary, spouse: false, single: true),
+          if (showBadge)
+            Positioned(
+              right: -6,
+              bottom: -8,
+              child: _ExpandBadge(
+                count: hiddenChildren,
+                expanded: expanded,
+                onTap: onToggleExpand,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -256,6 +364,52 @@ class _UnitBox extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 节点角标：折叠时显示 "+N"（还有 N 支旁系），已展开时显示收起图标。点击切换。
+class _ExpandBadge extends StatelessWidget {
+  const _ExpandBadge(
+      {required this.count, required this.expanded, this.onTap});
+
+  final int count;
+  final bool expanded;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: scheme.surface, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              expanded ? Icons.remove : Icons.add,
+              size: 12,
+              color: scheme.onPrimary,
+            ),
+            if (!expanded && count > 0)
+              Padding(
+                padding: const EdgeInsets.only(left: 1),
+                child: Text('$count',
+                    style: TextStyle(
+                        color: scheme.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700)),
+              ),
           ],
         ),
       ),

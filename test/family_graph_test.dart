@@ -4,6 +4,36 @@ import 'package:folks/widgets/family_graph.dart';
 
 void main() {
   group('buildFamilyGraph', () {
+    test('与"我"不相连的孤岛放在主树下方（空一行），不和"我"混在同一行', () {
+      // 主树：父(2) → 我(1)；孤岛：表姐(3) → 表侄(4)，未关联进家族。
+      final people = [
+        const Person(id: 1, name: '我', isSelf: true, fatherId: 2),
+        const Person(id: 2, name: '父'),
+        const Person(id: 3, name: '表姐'),
+        const Person(id: 4, name: '表侄', motherId: 3),
+      ];
+      final units = buildFamilyGraph(people);
+      FamilyUnit unitWith(int id) => units.firstWhere((u) => u.contains(id));
+
+      expect(unitWith(2).gen, 0);
+      expect(unitWith(1).gen, 1);
+      expect(unitWith(1).island, isFalse);
+      expect(unitWith(3).island, isTrue);
+      expect(unitWith(3).gen, 3); // 主树最深 1，空一行给分隔标签
+      expect(unitWith(4).gen, 4);
+    });
+
+    test('没有"我"时不分孤岛，各分量顶格对齐', () {
+      final people = [
+        const Person(id: 1, name: 'a'),
+        const Person(id: 2, name: 'b', fatherId: 1),
+        const Person(id: 3, name: 'c'),
+      ];
+      final units = buildFamilyGraph(people);
+      expect(units.any((u) => u.island), isFalse);
+      expect(units.firstWhere((u) => u.contains(3)).gen, 0);
+    });
+
     test('夫妻双方都有祖辈：夫妻单元挂在两个父辈单元下（拆分夫妻）', () {
       // 我(1)←dad(2)+mom(5)；dad←爷爷(3)；mom←外公(6)；dad♥mom 互为配偶。
       final people = [

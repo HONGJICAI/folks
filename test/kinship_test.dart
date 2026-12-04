@@ -114,6 +114,16 @@ void main() {
     });
   });
 
+  test('默认样例全部连通：王丽自动算出表姐（手填"大表姐"只是覆盖）', () async {
+    final ps = await FakeRepository().getAllPersons();
+    final me = ps.firstWhere((p) => p.isSelf);
+    final wangLi = ps.firstWhere((p) => p.name == '王丽');
+    expect(kinshipBetween(me.id, wangLi.id, ps)!.title, '表姐');
+    for (final p in ps.where((p) => p.group == PersonGroup.family)) {
+      expect(kinshipBetween(me.id, p.id, ps), isNotNull, reason: p.name);
+    }
+  });
+
   group('长幼与性别细节', () {
     test('无生日时长幼不明，给出并列称呼', () {
       final ps = [

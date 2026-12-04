@@ -238,10 +238,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfile => 'Edit profile';
 
   @override
-  String get fieldDisplayName => 'Name *';
+  String get fieldDisplayName => 'Display name *';
 
   @override
-  String get fieldRealName => 'Full / legal name (optional)';
+  String get fieldRealName => 'Full name (optional)';
 
   @override
   String get validateName => 'Please enter a name';
@@ -510,10 +510,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genGreatGreatGrandchild => 'Great-great-grandchildren';
-
-  @override
-  String get fieldNameHelp =>
-      'Real name or what the family calls them. Relationship titles are worked out automatically.';
 
   @override
   String appellationAuto(String title) {

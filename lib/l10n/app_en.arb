@@ -86,8 +86,8 @@
 
   "markAsSelf": "This is me",
   "editProfile": "Edit profile",
-  "fieldDisplayName": "Name *",
-  "fieldRealName": "Full / legal name (optional)",
+  "fieldDisplayName": "Display name *",
+  "fieldRealName": "Full name (optional)",
   "validateName": "Please enter a name",
   "fieldNickname": "Nickname",
   "fieldAppellation": "Appellation (optional)",
@@ -189,7 +189,6 @@
   "genUnlinked": "Not linked",
   "genGreatGreatGrand": "Great-great-grandparents",
   "genGreatGreatGrandchild": "Great-great-grandchildren",
-  "fieldNameHelp": "Real name or what the family calls them. Relationship titles are worked out automatically.",
   "appellationAuto": "Auto: {title}. Fill in only to override.",
   "@appellationAuto": {"placeholders": {"title": {"type": "String"}}},
   "appellationHelp": "Worked out from relationships; usually leave blank."

@@ -517,7 +517,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
               controller: _name,
               decoration: InputDecoration(
                   labelText: t.fieldDisplayName,
-                  helperText: t.fieldNameHelp,
                   helperMaxLines: 2,
                   border: const OutlineInputBorder()),
               validator: (v) =>

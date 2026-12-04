@@ -82,8 +82,8 @@
 
   "markAsSelf": "这是我自己",
   "editProfile": "编辑资料",
-  "fieldDisplayName": "名字 *",
-  "fieldRealName": "全名 / 证件名（选填）",
+  "fieldDisplayName": "显示名 *",
+  "fieldRealName": "全名（选填）",
   "validateName": "请填写名字",
   "fieldNickname": "小名 / 乳名",
   "fieldAppellation": "称呼（选填）",
@@ -173,7 +173,6 @@
   "genUnlinked": "未关联",
   "genGreatGreatGrand": "高祖辈",
   "genGreatGreatGrandchild": "玄孙辈",
-  "fieldNameHelp": "真名或家里常叫的名字。称呼会自动算出，不用填\"大伯\"",
   "appellationAuto": "自动推算：{title}。算错了或家里另有叫法再填",
   "appellationHelp": "会按关系自动推算，一般不用填"
 }

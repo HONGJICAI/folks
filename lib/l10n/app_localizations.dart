@@ -533,13 +533,13 @@ abstract class AppLocalizations {
   /// No description provided for @fieldDisplayName.
   ///
   /// In en, this message translates to:
-  /// **'Name *'**
+  /// **'Display name *'**
   String get fieldDisplayName;
 
   /// No description provided for @fieldRealName.
   ///
   /// In en, this message translates to:
-  /// **'Full / legal name (optional)'**
+  /// **'Full name (optional)'**
   String get fieldRealName;
 
   /// No description provided for @validateName.
@@ -1027,12 +1027,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Great-great-grandchildren'**
   String get genGreatGreatGrandchild;
-
-  /// No description provided for @fieldNameHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Real name or what the family calls them. Relationship titles are worked out automatically.'**
-  String get fieldNameHelp;
 
   /// No description provided for @appellationAuto.
   ///

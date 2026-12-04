@@ -21,6 +21,10 @@ class FamilyUnit {
   final List<FamilyUnit> children = [];
 
   int gen = 0; // 第几代（0 = 最顶层祖辈）
+
+  /// 与"我"不相连的孤岛（尚未关联进家族的人）。孤岛另起几行画在主树下方，
+  /// 行号不代表与"我"的辈分关系。
+  bool island = false;
   double x = 0; // 布局左上角
   double y = 0;
 
@@ -163,7 +167,7 @@ List<FamilyUnit> buildFamilyGraph(List<Person> people) {
     }
   }
 
-  // 先以"我"所在单元为基准；其余(孤立)分量各自播种。
+  // 以"我"所在单元为基准定主树的代数；没有"我"时各分量各自顶格对齐。
   FamilyUnit? anchor;
   for (final u in units) {
     if (u.hasSelf) {
@@ -171,13 +175,34 @@ List<FamilyUnit> buildFamilyGraph(List<Person> people) {
       break;
     }
   }
-  if (anchor != null) assignFrom(anchor);
-  for (final u in units) {
-    if (!genMap.containsKey(u)) assignFrom(u);
+  void normalize(Iterable<FamilyUnit> part, int offset) {
+    final minGen = part.map((u) => genMap[u]!).fold(0, math.min);
+    for (final u in part) {
+      u.gen = genMap[u]! - minGen + offset;
+    }
   }
-  final minGen = genMap.values.fold(0, (m, g) => g < m ? g : m);
-  for (final u in units) {
-    u.gen = (genMap[u] ?? 0) - minGen;
+
+  if (anchor != null) {
+    assignFrom(anchor);
+    final main = units.where(genMap.containsKey).toSet();
+    normalize(main, 0);
+    // 孤岛：和"我"没有任何关系边，辈分无从得知。不与主树混排（否则会碰巧
+    // 落在"我"这一行，看着像平辈），统一放到主树下方、空一行留给分隔标签。
+    final islandTop = main.map((u) => u.gen).fold(0, math.max) + 2;
+    for (final u in units) {
+      if (genMap.containsKey(u)) continue;
+      assignFrom(u);
+      final part = units.where((x) => genMap.containsKey(x) && !main.contains(x) && !x.island).toList();
+      for (final x in part) {
+        x.island = true;
+      }
+      normalize(part, islandTop);
+    }
+  } else {
+    for (final u in units) {
+      if (!genMap.containsKey(u)) assignFrom(u);
+    }
+    normalize(units, 0);
   }
 
   // 兄弟姐妹按"出生→男左女右"排序（比较各单元的主位＝血亲那一方）。

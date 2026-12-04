@@ -35,7 +35,8 @@ class FakeRepository implements FolksRepository {
 
   // ---- 样例数据：一个有树结构的家族 + 几个圈子朋友 + 回忆/账目 ----
   void _seed() {
-    // 家族：我 - 父母 - 大表姐(姑姑的女儿) - 表侄
+    // 家族：爷爷奶奶 - 爸妈/姑姑姑父 - 我/大表姐 - 表侄。全部连通，称呼自动推算；
+    // 大表姐/表姐夫/表侄保留手填称呼，演示"家里另有叫法"的覆盖。
     final me = _put(Person(
       id: _nextPersonId,
       name: '我',
@@ -44,8 +45,27 @@ class FakeRepository implements FolksRepository {
       group: PersonGroup.family,
       isSelf: true, // 锚点：家族树以"我"为水平中点
     ));
+    final grandpa = _put(Person(
+      id: _nextPersonId,
+      name: '张守义',
+      gender: Gender.male,
+      birthDate: DateTime(1942),
+      birthPrecision: BirthPrecision.year,
+      group: PersonGroup.family,
+    ));
+    final grandma = _put(Person(
+      id: _nextPersonId,
+      name: '刘桂兰',
+      gender: Gender.female,
+      birthDate: DateTime(1944, 2, 12),
+      group: PersonGroup.family,
+      marriedIn: true,
+    ));
+    _link(grandpa.id, grandma.id);
     final dad = _put(Person(
       id: _nextPersonId,
+      fatherId: grandpa.id,
+      motherId: grandma.id,
       name: '张建国',
       gender: Gender.male,
       birthDate: DateTime(1968),
@@ -66,8 +86,29 @@ class FakeRepository implements FolksRepository {
 
     // 结婚纪念日设为"约十天后"（相对当前日期，保证「近期提醒」能演示纪念日）。
     final wed = DateTime.now().add(const Duration(days: 10));
+    final aunt = _put(Person(
+      id: _nextPersonId,
+      name: '张建英',
+      gender: Gender.female,
+      birthDate: DateTime(1966, 4, 3), // 比爸爸大：姑姑不分长幼，称呼都是"姑姑"
+      group: PersonGroup.family,
+      fatherId: grandpa.id,
+      motherId: grandma.id,
+    ));
+    final auntHusband = _put(Person(
+      id: _nextPersonId,
+      name: '王志明',
+      gender: Gender.male,
+      birthDate: DateTime(1964),
+      birthPrecision: BirthPrecision.year,
+      group: PersonGroup.family,
+      marriedIn: true,
+    ));
+    _link(aunt.id, auntHusband.id);
     final cousin = _put(Person(
       id: _nextPersonId,
+      fatherId: auntHusband.id,
+      motherId: aunt.id,
       name: '王丽',
       gender: Gender.female,
       birthDate: DateTime(1992, 11, 5),

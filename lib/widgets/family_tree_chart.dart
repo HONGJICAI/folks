@@ -127,6 +127,12 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     final anchorX = selfUnit != null ? _centerX(selfUnit) : width / 2;
     final anchorY = selfUnit != null ? selfUnit.y + _nodeH / 2 : height / 2;
 
+    // 孤岛（未关联的人）画在主树下方；分隔行的位置 = 孤岛首行的上一行。
+    final islandGens = [for (final u in units) if (u.island) u.gen];
+    final islandLabelY = islandGens.isEmpty
+        ? null
+        : (islandGens.reduce(math.min) - 1) * (_nodeH + _vGap) + _nodeH / 2;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         _fitOnce(constraints.biggest, width, height, anchorX, anchorY);
@@ -151,6 +157,13 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
                           scheme.outlineVariant,
                         ),
                       ),
+                      if (islandLabelY != null)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: islandLabelY - 10,
+                          child: _IslandDivider(color: scheme.outline),
+                        ),
                       for (final u in units)
                         Positioned(
                           left: u.x,
@@ -505,6 +518,37 @@ class _ExpandBadge extends StatelessWidget {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 主树与"未关联"孤岛之间的分隔：一条细线 + 居中小字。
+class _IslandDivider extends StatelessWidget {
+  const _IslandDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Expanded(child: Divider(color: color.withValues(alpha: 0.4)));
+    return SizedBox(
+      height: 20,
+      child: Row(
+        children: [
+          line,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              context.l10n.genUnlinked,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: color),
+            ),
+          ),
+          line,
+        ],
       ),
     );
   }

@@ -233,10 +233,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editProfile => '编辑资料';
 
   @override
-  String get fieldDisplayName => '名字 *';
+  String get fieldDisplayName => '显示名 *';
 
   @override
-  String get fieldRealName => '全名 / 证件名（选填）';
+  String get fieldRealName => '全名（选填）';
 
   @override
   String get validateName => '请填写名字';
@@ -504,9 +504,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get genGreatGreatGrandchild => '玄孙辈';
-
-  @override
-  String get fieldNameHelp => '真名或家里常叫的名字。称呼会自动算出，不用填\"大伯\"';
 
   @override
   String appellationAuto(String title) {

@@ -7,6 +7,11 @@
   "tabCircle": "Circle",
   "tabMemory": "Memories",
   "tabMe": "Me",
+  "tabHome": "Home",
+  "tabPeople": "People",
+  "homeNoReminders": "No birthdays or anniversaries in the next 30 days",
+  "recentMemories": "Recent memories",
+  "seeAll": "See all",
 
   "settingsSection": "Settings",
   "settingLanguage": "Language",

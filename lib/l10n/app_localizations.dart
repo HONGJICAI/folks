@@ -128,6 +128,36 @@ abstract class AppLocalizations {
   /// **'Me'**
   String get tabMe;
 
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get tabPeople;
+
+  /// No description provided for @homeNoReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'No birthdays or anniversaries in the next 30 days'**
+  String get homeNoReminders;
+
+  /// No description provided for @recentMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent memories'**
+  String get recentMemories;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
   /// No description provided for @settingsSection.
   ///
   /// In en, this message translates to:

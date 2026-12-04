@@ -156,4 +156,7 @@ class Dim {
   static const double gap = 12;
   static const double pad = 16;
   static const double radius = 12;
+
+  /// 列表底部留白：给右下角悬浮按钮（FAB）让位，避免挡住最后一张卡片。
+  static const double fabClearance = 88;
 }

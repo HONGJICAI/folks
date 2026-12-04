@@ -168,7 +168,8 @@ class _MemoryTabState extends State<MemoryTab> with RepoWatcherState {
               if (showBar) _filterBar(context, orphanCount, tags),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.all(Dim.pad),
+                  padding: const EdgeInsets.fromLTRB(
+                      Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
                   children: _buildTimeline(shown, byId),
                 ),
               ),

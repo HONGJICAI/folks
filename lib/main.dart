@@ -5,10 +5,10 @@ import 'data/fake_repository.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'locale_controller.dart';
-import 'screens/circle_tab.dart';
-import 'screens/family_tab.dart';
+import 'screens/home_tab.dart';
 import 'screens/me_tab.dart';
 import 'screens/memory_tab.dart';
+import 'screens/people_tab.dart';
 import 'settings_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -44,7 +44,7 @@ class FolksApp extends StatelessWidget {
   }
 }
 
-/// 底部四 Tab 导航外壳。
+/// 底部四 Tab 导航外壳：首页 / 身边人（家族+圈子）/ 回忆 / 我。
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -53,33 +53,36 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  static const _memoryIndex = 2;
   int _index = 0;
-
-  static const _tabs = [
-    FamilyTab(),
-    CircleTab(),
-    MemoryTab(),
-    MeTab(),
-  ];
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(
+        index: _index,
+        children: [
+          HomeTab(
+              onSeeAllMemories: () => setState(() => _index = _memoryIndex)),
+          const PeopleTab(),
+          const MemoryTab(),
+          const MeTab(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.account_tree_outlined),
-            selectedIcon: const Icon(Icons.account_tree),
-            label: t.tabFamily,
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: t.tabHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.groups_outlined),
-            selectedIcon: const Icon(Icons.groups),
-            label: t.tabCircle,
+            icon: const Icon(Icons.people_outline),
+            selectedIcon: const Icon(Icons.people),
+            label: t.tabPeople,
           ),
           NavigationDestination(
             icon: const Icon(Icons.favorite_outline),

@@ -15,7 +15,10 @@ import 'person_form.dart';
 /// 夫妻主副规则：**血亲为主、姻亲为副**（按 [Person.marriedIn]），
 /// 两边都是血亲（如父母）时按 id 稳定兜底；长按节点可手动「主副对调」。
 class FamilyTab extends StatefulWidget {
-  const FamilyTab({super.key});
+  const FamilyTab({super.key, this.title});
+
+  /// AppBar 标题。放在「身边人」里时由外层传入家族/圈子切换器；为空则显示默认标题。
+  final Widget? title;
 
   @override
   State<FamilyTab> createState() => _FamilyTabState();
@@ -73,7 +76,7 @@ class _FamilyTabState extends State<FamilyTab> with RepoWatcherState {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.tabFamily),
+        title: widget.title ?? Text(context.l10n.tabFamily),
         actions: [
           const SearchButton(),
           IconButton(

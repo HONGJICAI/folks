@@ -23,7 +23,8 @@ class FamilyListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = _buildForest(context);
     return ListView(
-      padding: const EdgeInsets.all(Dim.pad),
+      padding: const EdgeInsets.fromLTRB(
+          Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
       children: [
         Card(
           clipBehavior: Clip.antiAlias,

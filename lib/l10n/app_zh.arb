@@ -7,6 +7,11 @@
   "tabCircle": "圈子",
   "tabMemory": "回忆",
   "tabMe": "我",
+  "tabHome": "首页",
+  "tabPeople": "身边人",
+  "homeNoReminders": "近 30 天没有生日或纪念日",
+  "recentMemories": "最近的回忆",
+  "seeAll": "查看全部",
 
   "settingsSection": "设置",
   "settingLanguage": "语言",

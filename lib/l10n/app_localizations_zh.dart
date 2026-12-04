@@ -24,6 +24,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabMe => '我';
 
   @override
+  String get tabHome => '首页';
+
+  @override
+  String get tabPeople => '身边人';
+
+  @override
+  String get homeNoReminders => '近 30 天没有生日或纪念日';
+
+  @override
+  String get recentMemories => '最近的回忆';
+
+  @override
+  String get seeAll => '查看全部';
+
+  @override
   String get settingsSection => '设置';
 
   @override

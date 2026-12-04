@@ -10,9 +10,12 @@ import '../widgets/search_button.dart';
 import 'person_detail.dart';
 import 'person_form.dart';
 
-/// 圈子 Tab：按标签分组展示。一个人有多个标签时会出现在多个分组下（聚类，非互斥）。
+/// 圈子 Tab：平铺展示朋友，每人一行、标签挂在名下；顶部按标签筛选。
 class CircleTab extends StatefulWidget {
-  const CircleTab({super.key});
+  const CircleTab({super.key, this.title});
+
+  /// AppBar 标题。放在「身边人」里时由外层传入家族/圈子切换器；为空则显示默认标题。
+  final Widget? title;
 
   @override
   State<CircleTab> createState() => _CircleTabState();
@@ -58,7 +61,7 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(context.l10n.tabCircle),
+        title: widget.title ?? Text(context.l10n.tabCircle),
         actions: const [SearchButton()],
       ),
       body: FutureBuilder<List<Person>>(
@@ -76,7 +79,7 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
               onAction: _addFriend,
             );
           }
-          return _GroupedList(people: people, onOpen: _openPerson);
+          return _FriendList(people: people, onOpen: _openPerson);
         },
       ),
       floatingActionButton: FloatingActionButton(
@@ -88,64 +91,75 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
   }
 }
 
-class _GroupedList extends StatelessWidget {
-  const _GroupedList({required this.people, required this.onOpen});
+/// 平铺列表：每人只出现一次，标签挂在名字下方；顶部单选标签筛选条。
+/// （旧版按标签分组，多标签的人会在多个分组里重复出现。）
+class _FriendList extends StatefulWidget {
+  const _FriendList({required this.people, required this.onOpen});
   final List<Person> people;
   final void Function(int personId) onOpen;
 
   @override
-  Widget build(BuildContext context) {
-    // 按标签聚类；无标签的归到「未分组」。
-    final tagToPeople = <String, List<Person>>{};
-    final untagged = <Person>[];
-    for (final p in people) {
-      if (p.tags.isEmpty) {
-        untagged.add(p);
-      } else {
-        for (final t in p.tags) {
-          tagToPeople.putIfAbsent(t, () => []).add(p);
-        }
-      }
-    }
-    final tags = tagToPeople.keys.toList()..sort();
-
-    return ListView(
-      padding: const EdgeInsets.all(Dim.pad),
-      children: [
-        for (final t in tags) ...[
-          _SectionHeader(title: '#$t', count: tagToPeople[t]!.length),
-          _PeopleCard(people: tagToPeople[t]!, onOpen: onOpen),
-          const SizedBox(height: Dim.pad),
-        ],
-        if (untagged.isNotEmpty) ...[
-          _SectionHeader(title: context.l10n.ungrouped, count: untagged.length),
-          _PeopleCard(people: untagged, onOpen: onOpen),
-        ],
-      ],
-    );
-  }
+  State<_FriendList> createState() => _FriendListState();
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.count});
-  final String title;
-  final int count;
+class _FriendListState extends State<_FriendList> {
+  /// null = 全部；'' = 未分组（无标签）；其它 = 某个标签。
+  String? _tagFilter;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-      child: Row(
-        children: [
-          Text(title,
-              style: TextStyle(
-                  color: scheme.primary, fontWeight: FontWeight.w600)),
-          const SizedBox(width: 6),
-          Text('$count',
-              style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
-        ],
-      ),
+    final t = context.l10n;
+    final people = widget.people;
+    final tags = <String>{for (final p in people) ...p.tags}.toList()..sort();
+    final hasUntagged = people.any((p) => p.tags.isEmpty);
+    // 标签被删光后，原筛选失效则回到"全部"。
+    final filter = (_tagFilter == null ||
+            (_tagFilter!.isEmpty ? hasUntagged : tags.contains(_tagFilter)))
+        ? _tagFilter
+        : null;
+
+    final shown = people.where((p) {
+      if (filter == null) return true;
+      if (filter.isEmpty) return p.tags.isEmpty;
+      return p.tags.contains(filter);
+    }).toList()
+      ..sort((a, b) => a.displayName.compareTo(b.displayName));
+
+    Widget chip(String label, String? value) => Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: filter == value,
+            onSelected: (_) => setState(() => _tagFilter = value),
+          ),
+        );
+
+    return Column(
+      children: [
+        if (tags.isNotEmpty)
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: Dim.pad),
+              children: [
+                chip(t.filterAll, null),
+                for (final tag in tags) chip('#$tag', tag),
+                if (hasUntagged) chip(t.ungrouped, ''),
+              ],
+            ),
+          ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+                Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
+            children: [
+              if (shown.isNotEmpty)
+                _PeopleCard(people: shown, onOpen: widget.onOpen),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -181,6 +195,11 @@ class _FriendRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final age = person.ageAt(DateTime.now());
+    // 年龄 · #标签1 #标签2（标签挂名下，取代按标签分组导致的重复出现）。
+    final subtitle = [
+      if (age != null) context.l10n.ageYears(age),
+      if (person.tags.isNotEmpty) person.tags.map((t) => '#$t').join(' '),
+    ].join(' · ');
 
     return InkWell(
       onTap: () => onOpen(person.id),
@@ -195,8 +214,10 @@ class _FriendRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(person.displayName, style: theme.textTheme.titleMedium),
-                  if (age != null)
-                    Text(context.l10n.ageYears(age),
+                  if (subtitle.isNotEmpty)
+                    Text(subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall),
                 ],
               ),

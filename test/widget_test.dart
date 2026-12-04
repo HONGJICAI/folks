@@ -1,4 +1,4 @@
-// 冒烟测试：App 能起来，且底部三个 Tab 都在。
+// 冒烟测试：App 能起来，且底部四个 Tab 都在。
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,19 +14,37 @@ void _useChinese(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('App boots with three tabs', (WidgetTester tester) async {
+  testWidgets('App boots with four tabs, home first', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('家族'), findsWidgets);
-    expect(find.text('圈子'), findsWidgets);
+    expect(find.text('首页'), findsWidgets);
+    expect(find.text('身边人'), findsWidgets);
     expect(find.text('回忆'), findsWidgets);
+    expect(find.text('我'), findsWidgets);
+    expect(find.text('近期提醒'), findsOneWidget); // 提醒已挪到首页
+  });
+
+  testWidgets('身边人 Tab 可在家族与圈子之间切换', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('张建国'), findsOneWidget); // 默认家族
+    await tester.tap(find.text('圈子').first);
+    await tester.pumpAndSettle();
+    expect(find.text('陈晓明'), findsOneWidget); // 多标签也只出现一次
   });
 
   testWidgets('删除家族成员后，家族树里不再显示他', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
 
     // 用直系成员（爸·张建国）——渐进展开默认只显示直系，旁系(如狗蛋)默认折叠。

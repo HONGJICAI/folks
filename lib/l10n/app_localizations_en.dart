@@ -24,6 +24,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMe => 'Me';
 
   @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabPeople => 'People';
+
+  @override
+  String get homeNoReminders =>
+      'No birthdays or anniversaries in the next 30 days';
+
+  @override
+  String get recentMemories => 'Recent memories';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
   String get settingsSection => 'Settings';
 
   @override

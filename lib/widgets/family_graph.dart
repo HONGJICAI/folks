@@ -246,23 +246,38 @@ Set<int> ancestorIds(int id, List<Person> people) {
   return result;
 }
 
-/// 默认可见的人(渐进展开的初始集)：以"我"为锚——
-/// 我 + 我的全部直系祖先(双方,到顶) + 我的全部子孙 + 配偶及配偶的祖先。
+/// 默认可见的人(渐进展开的初始集)：以"我"为锚，并跟随称呼视角——
+/// "我"的直系 ∪ 视角人([viewerId])的直系。直系 = 本人 + 全部祖先(双方,到顶)
+/// + 全部子孙及其配偶 + 配偶及配偶的祖先。
 /// 旁系(直系成员的兄弟姐妹及其家庭)默认不在内。无"我"则全部可见(无从定锚)。
-Set<int> defaultVisibleIds(List<Person> people) {
+/// 视角换到大伯 → 大伯一家(大伯母、堂哥…)自动放出来；"我"这一支始终保留。
+Set<int> defaultVisibleIds(List<Person> people, {int? viewerId}) {
   Person? self;
   for (final p in people) {
     if (p.isSelf) self = p;
   }
   if (self == null) return people.map((p) => p.id).toSet();
-  final v = <int>{self.id};
-  v.addAll(ancestorIds(self.id, people));
-  v.addAll(descendantIds(self.id, people));
-  final spouseId = self.spouseId;
-  if (spouseId != null) {
-    v.add(spouseId);
-    v.addAll(ancestorIds(spouseId, people)); // 配偶那边的祖辈
+  final byId = {for (final p in people) p.id: p};
+  final v = <int>{};
+  void addLine(Person who) {
+    v.add(who.id);
+    v.addAll(ancestorIds(who.id, people));
+    // 子孙连同其配偶（儿媳、孙女婿…）：都在直系这条线上，折叠起来反倒奇怪。
+    for (final d in descendantIds(who.id, people)) {
+      v.add(d);
+      final ds = byId[d]?.spouseId;
+      if (ds != null) v.add(ds);
+    }
+    final spouseId = who.spouseId;
+    if (spouseId != null) {
+      v.add(spouseId);
+      v.addAll(ancestorIds(spouseId, people)); // 配偶那边的祖辈
+    }
   }
+
+  addLine(self);
+  final viewer = byId[viewerId];
+  if (viewer != null && viewer.id != self.id) addLine(viewer);
   // 不与"我"相连的孤立成员（尚未 link 到家族里的人）照常显示，避免凭空消失。
   // "我"自己的旁系(在同一连通分量内)仍折叠，靠角标展开。
   final connected = _componentOf(self.id, people);
@@ -299,9 +314,10 @@ Set<int> _componentOf(int id, List<Person> people) {
 /// 在默认可见集基础上，叠加"已展开节点"逐层放出的旁系。
 /// [expandedPrimaryIds]：被点开的单元(以其主位 person id 为键)。
 /// 展开一个单元 = 放出它的直接子女及其配偶(一层)；逐层传播直到稳定。
-Set<int> visibleIds(List<Person> people, Set<int> expandedPrimaryIds) {
+Set<int> visibleIds(List<Person> people, Set<int> expandedPrimaryIds,
+    {int? viewerId}) {
   final byId = {for (final p in people) p.id: p};
-  final visible = defaultVisibleIds(people);
+  final visible = defaultVisibleIds(people, viewerId: viewerId);
   var changed = true;
   while (changed) {
     changed = false;

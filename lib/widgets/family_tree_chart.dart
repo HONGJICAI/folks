@@ -58,11 +58,17 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
   @override
   void didUpdateWidget(FamilyTreeChart old) {
     super.didUpdateWidget(old);
-    if (widget.viewerId != old.viewerId) _viewerId = widget.viewerId;
+    if (widget.viewerId != old.viewerId) {
+      _viewerId = widget.viewerId;
+      _fitted = false; // 换视角：可见集变了，重新以视角人为中心适配
+    }
   }
 
   void _setViewer(int? id) {
-    setState(() => _viewerId = id);
+    setState(() {
+      _viewerId = id;
+      _fitted = false;
+    });
     widget.onViewerChanged?.call(id);
   }
 
@@ -84,8 +90,9 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     final view = KinView.of(widget.people, _viewerId);
     String? titleOf(Person p) => view.titleOf(p, compact: true);
 
-    // 只渲染"可见集"：默认直系+子孙+配偶两边，叠加已展开放出的旁系。
-    final visible = visibleIds(widget.people, _expanded);
+    // 只渲染"可见集"："我"与视角人的直系+子孙+配偶两边，叠加已展开放出的旁系。
+    final visible =
+        visibleIds(widget.people, _expanded, viewerId: view.viewerId);
     final visiblePeople = widget.people
         .where((p) => visible.contains(p.id))
         .toList();
@@ -119,9 +126,9 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     final height = maxGen * (_nodeH + _vGap) + _nodeH;
     final scheme = Theme.of(context).colorScheme;
 
-    // 水平锚点：以"我"所在单元的中心为中点（找不到则用整体中点）。
+    // 水平锚点：以视角人(默认"我")所在单元的中心为中点（找不到则用整体中点）。
     final selfUnit = units.cast<FamilyUnit?>().firstWhere(
-      (u) => u!.hasSelf,
+      (u) => u!.contains(view.viewerId),
       orElse: () => null,
     );
     final anchorX = selfUnit != null ? _centerX(selfUnit) : width / 2;
@@ -192,7 +199,7 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
                 alignment: Alignment.topLeft,
                 child: ViewpointBar(
                   view: view,
-                  candidates: visiblePeople,
+                  candidates: widget.people, // 折叠着的人也能直接选为视角
                   onChanged: _setViewer,
                 ),
               ),

@@ -195,6 +195,19 @@ void main() {
       expect(v.contains(6), isFalse); // 大伯 默认折叠
     });
 
+    test('视角换到大伯 → 大伯这一支默认可见，"我"这一支仍在', () {
+      final ps = [
+        for (final p in people) p.id == 6 ? p.copyWith(spouseId: 9) : p,
+        const Person(id: 9, name: '大伯母', spouseId: 6),
+        const Person(id: 10, name: '堂哥', fatherId: 6, motherId: 9, spouseId: 11),
+        const Person(id: 11, name: '堂嫂', spouseId: 10),
+      ];
+      expect(defaultVisibleIds(ps).intersection({6, 9, 10}), isEmpty);
+      final v = defaultVisibleIds(ps, viewerId: 6);
+      expect(v, containsAll([6, 9, 10, 11])); // 大伯、大伯母、堂哥、堂嫂
+      expect(v, containsAll([1, 2, 3, 7, 8])); // 我这一支照旧
+    });
+
     test('展开爷爷奶奶 → 大伯放出来', () {
       final v = visibleIds(people, {4}); // 展开以爷爷为键的单元
       expect(v.contains(6), isTrue);

@@ -150,6 +150,26 @@ void main() {
     expect(find.textContaining('晚辈'), findsOneWidget); // "我"成了张建国的晚辈
   });
 
+  testWidgets('编辑资料：称呼栏提示自动推算结果，名字栏提示填真名', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('张建国'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('不用填"大伯"'), findsOneWidget);
+    // 表单页有多个可滚动区域，指定滚动表单本身（名字栏所在的那个）。
+    await tester.scrollUntilVisible(find.textContaining('自动推算：'), 200,
+        scrollable: find
+            .ancestor(of: find.text('名字 *'), matching: find.byType(Scrollable))
+            .first);
+    expect(find.textContaining('自动推算：爸爸'), findsOneWidget);
+  });
+
   testWidgets('人物详情页显示与"我"的互相称呼', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());

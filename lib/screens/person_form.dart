@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repository.dart';
+import '../kinship/kinship.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
@@ -56,6 +57,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
   final _name = TextEditingController(); // 显示名（必填）
   final _realName = TextEditingController(); // 真名（选填）
   final _appellation = TextEditingController();
+
+  /// 编辑已有成员时，相对"我"自动推算出的称呼（作为称呼栏的提示；手填才覆盖）。
+  String? _autoTitle;
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _tags = TextEditingController();
@@ -74,6 +78,10 @@ class _PersonFormPageState extends State<PersonFormPage> {
   int? _motherId;
   int? _spouseId;
   List<Person> _familyMembers = const [];
+
+  /// 家族成员是否已加载。关系下拉要等它：DropdownButtonFormField 只在首帧读一次初值，
+  /// 若首帧候选为空而初值非空（编辑已有配偶的人），会断言失败；之后也不会再显示正确的值。
+  bool _membersLoaded = false;
   List<String> _tagSuggestions = const [];
   bool _dirty = false;
   bool _genderError = false; // 未选性别时保存触发的校验红字
@@ -107,6 +115,11 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name.text = e.name;
       _realName.text = e.realName ?? '';
       _appellation.text = e.customAppellation ?? '';
+      _repo.getAllPersons().then((all) {
+        final self = all.where((p) => p.isSelf).firstOrNull;
+        if (self == null || self.id == e.id || !mounted) return;
+        setState(() => _autoTitle = kinshipBetween(self.id, e.id, all)?.title);
+      });
       _phone.text = e.phone ?? '';
       _email.text = e.email ?? '';
       _tags.text = e.tags.join(' ');
@@ -144,8 +157,11 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _repo.getPersonsByGroup(PersonGroup.family).then((list) {
         if (mounted) {
           // 编辑时把自己从关系候选里排除（不能做自己的父母/配偶）。
-          setState(() => _familyMembers =
-              list.where((p) => p.id != widget.existing?.id).toList());
+          setState(() {
+            _familyMembers =
+                list.where((p) => p.id != widget.existing?.id).toList();
+            _membersLoaded = true;
+          });
         }
       });
     } else {
@@ -501,6 +517,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
               controller: _name,
               decoration: InputDecoration(
                   labelText: t.fieldDisplayName,
+                  helperText: t.fieldNameHelp,
+                  helperMaxLines: 2,
                   border: const OutlineInputBorder()),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? t.validateName : null,
@@ -580,6 +598,12 @@ class _PersonFormPageState extends State<PersonFormPage> {
               controller: _appellation,
               decoration: InputDecoration(
                   labelText: t.fieldAppellation,
+                  // 灰字显示推算结果；留空即用推算值，填了才覆盖（仅"我"的视角）。
+                  hintText: _autoTitle,
+                  helperText: _autoTitle != null
+                      ? t.appellationAuto(_autoTitle!)
+                      : t.appellationHelp,
+                  helperMaxLines: 2,
                   border: const OutlineInputBorder()),
             ),
             const SizedBox(height: Dim.gap),
@@ -598,7 +622,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
             ),
             const SizedBox(height: Dim.gap),
             // 关系下拉：仅常规家族录入显示；从"添加关系→新建"进来时隐藏，避免套娃。
-            if (_isFamily && widget.showRelations) ...[
+            if (_isFamily && widget.showRelations && _membersLoaded) ...[
               _RelationPicker(
                 label: t.relationFather,
                 members: _familyMembers,

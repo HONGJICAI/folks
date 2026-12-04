@@ -161,6 +161,51 @@ void main() {
       expect((await repo.getPerson(m.id))!.spouseId, isNull); // 生母未被强连
     });
 
+    test('setParent：加父+母 → 槽位写入 + 性别强制 + 父母自动成对', () async {
+      final repo = FakeRepository();
+      final me = await repo.addPerson(const Person(id: 0, name: '我'));
+      final dad = await repo.addPerson(const Person(id: 0, name: 'dad'));
+      final mom = await repo.addPerson(const Person(id: 0, name: 'mom'));
+      await repo.setParent(me.id, dad.id, asFather: true);
+      await repo.setParent(me.id, mom.id, asFather: false);
+      final m = await repo.getPerson(me.id);
+      expect(m!.fatherId, dad.id);
+      expect(m.motherId, mom.id);
+      expect((await repo.getPerson(dad.id))!.gender, Gender.male); // 强制
+      expect((await repo.getPerson(mom.id))!.gender, Gender.female);
+      expect((await repo.getPerson(dad.id))!.spouseId, mom.id); // 自动成对
+    });
+
+    test('linkChild：孩子挂到家长并把其配偶补到空着的另一侧', () async {
+      final repo = FakeRepository();
+      final dad =
+          await repo.addPerson(const Person(id: 0, name: 'dad', gender: Gender.male));
+      final mom = await repo
+          .addPerson(const Person(id: 0, name: 'mom', gender: Gender.female));
+      await repo.setSpouse(dad.id, mom.id);
+      final kid = await repo.addPerson(const Person(id: 0, name: 'kid'));
+      await repo.linkChild(dad.id, kid.id, parentIsFather: true);
+      final k = await repo.getPerson(kid.id);
+      expect(k!.fatherId, dad.id);
+      expect(k.motherId, mom.id); // 继承配偶到母槽
+    });
+
+    test('linkChild：不覆盖孩子已有的另一位家长（继子女场景）', () async {
+      final repo = FakeRepository();
+      final dad =
+          await repo.addPerson(const Person(id: 0, name: 'dad', gender: Gender.male));
+      final mom = await repo
+          .addPerson(const Person(id: 0, name: 'mom', gender: Gender.female));
+      await repo.setSpouse(dad.id, mom.id);
+      final bioMom = await repo.addPerson(const Person(id: 0, name: '生母'));
+      final kid =
+          await repo.addPerson(Person(id: 0, name: 'kid', motherId: bioMom.id));
+      await repo.linkChild(dad.id, kid.id, parentIsFather: true);
+      final k = await repo.getPerson(kid.id);
+      expect(k!.fatherId, dad.id);
+      expect(k.motherId, bioMom.id); // 生母不被继母覆盖
+    });
+
     test('任意变更会触发 changes 通知', () async {
       final repo = FakeRepository();
       var fired = 0;

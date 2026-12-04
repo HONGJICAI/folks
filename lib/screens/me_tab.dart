@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../data/repository.dart';
 import '../l10n/l10n.dart';
 import '../locale_controller.dart';
 import '../models/person.dart';
 import '../settings_controller.dart';
+import '../util/repo_watcher.dart';
 import '../theme/app_theme.dart';
 import '../util/dates.dart';
 import '../widgets/avatar.dart';
@@ -19,28 +19,21 @@ class MeTab extends StatefulWidget {
   State<MeTab> createState() => _MeTabState();
 }
 
-class _MeTabState extends State<MeTab> {
-  late final FolksRepository _repo;
+class _MeTabState extends State<MeTab> with RepoWatcherState {
   late Future<List<Person>> _all;
 
   @override
   void initState() {
     super.initState();
-    _repo = context.read<FolksRepository>();
-    _all = _repo.getAllPersons();
-    _repo.changes.addListener(_reload);
+    initRepoWatcher();
+    _all = repo.getAllPersons();
   }
 
   @override
-  void dispose() {
-    _repo.changes.removeListener(_reload);
-    super.dispose();
-  }
-
-  void _reload() {
+  void reload() {
     if (!mounted) return;
     setState(() {
-      _all = _repo.getAllPersons();
+      _all = repo.getAllPersons();
     });
   }
 
@@ -147,7 +140,7 @@ class _MeTabState extends State<MeTab> {
       ),
     );
     if (ok != true) return;
-    await _repo.clearAll(selfName: t.tabMe);
+    await repo.clearAll(selfName: t.tabMe);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(t.clearDataDone)),

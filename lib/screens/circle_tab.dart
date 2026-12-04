@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../data/repository.dart';
 import '../models/person.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
+import '../util/repo_watcher.dart';
 import '../widgets/avatar.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/search_button.dart';
@@ -19,28 +18,23 @@ class CircleTab extends StatefulWidget {
   State<CircleTab> createState() => _CircleTabState();
 }
 
-class _CircleTabState extends State<CircleTab> {
-  late final FolksRepository _repo;
+class _CircleTabState extends State<CircleTab> with RepoWatcherState {
   late Future<List<Person>> _future;
 
   @override
   void initState() {
     super.initState();
-    _repo = context.read<FolksRepository>();
-    _future = _repo.getPersonsByGroup(PersonGroup.circle);
-    _repo.changes.addListener(_reload);
+    initRepoWatcher();
+    _future = _load();
   }
+
+  Future<List<Person>> _load() => repo.getPersonsByGroup(PersonGroup.circle);
 
   @override
-  void dispose() {
-    _repo.changes.removeListener(_reload);
-    super.dispose();
-  }
-
-  void _reload() {
+  void reload() {
     if (!mounted) return;
     setState(() {
-      _future = _repo.getPersonsByGroup(PersonGroup.circle);
+      _future = _load();
     });
   }
 
@@ -49,7 +43,7 @@ class _CircleTabState extends State<CircleTab> {
       MaterialPageRoute(
           builder: (_) => const PersonFormPage(group: PersonGroup.circle)),
     );
-    if (added != null) _reload();
+    if (added != null) reload();
   }
 
   /// 打开详情页，返回后刷新（详情页里可能编辑过资料）。
@@ -57,7 +51,7 @@ class _CircleTabState extends State<CircleTab> {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => PersonDetailPage(personId: personId)),
     );
-    _reload();
+    reload();
   }
 
   @override

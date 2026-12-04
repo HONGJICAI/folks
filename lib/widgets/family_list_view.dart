@@ -4,7 +4,7 @@ import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
 import 'avatar.dart';
-import 'family_forest.dart';
+import 'family_graph.dart';
 
 /// 家族「列表视图」：缩进表达层级，配偶成对、子女去重，与族谱图同一套主副规则。
 class FamilyListView extends StatelessWidget {
@@ -41,22 +41,32 @@ class FamilyListView extends StatelessWidget {
   }
 
   List<Widget> _buildForest(BuildContext context) {
+    // 与家族树图共用同一套单元图（配偶配对、共同父母、出生→男左女右排序一致）；
+    // 列表是树形缩进，故对"双父辈"的单元用 visited 守卫：只在首次遇到处展开。
+    final units = buildFamilyGraph(people);
+    final visited = <FamilyUnit>{};
     final rows = <Widget>[];
-    void walk(FamilyForestNode n, int depth) {
+    void walk(FamilyUnit u, int depth) {
+      if (!visited.add(u)) return;
       rows.add(_FamilyRow(
-        primary: n.primary,
-        secondary: n.secondary,
+        primary: u.primary,
+        secondary: u.secondary,
         depth: depth,
-        onOpen: () => onOpen(n.primary.id),
+        onOpen: () => onOpen(u.primary.id),
         onSwapPersist: onSwap, // 行内乐观翻转 + 静默持久化
       ));
-      for (final c in n.children) {
+      for (final c in u.children) {
         walk(c, depth + 1);
       }
     }
 
-    for (final root in buildFamilyForest(people)) {
-      walk(root, 0);
+    final roots = units.where((u) => u.parents.isEmpty).toList()
+      ..sort((a, b) => compareSiblings(a.primary, b.primary));
+    for (final r in roots) {
+      walk(r, 0);
+    }
+    for (final u in units) {
+      walk(u, 0); // 兜底：环/孤立
     }
     return rows;
   }

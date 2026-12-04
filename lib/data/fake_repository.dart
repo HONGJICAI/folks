@@ -298,36 +298,38 @@ class FakeRepository implements FolksRepository {
       .toList();
 
   @override
-  Future<Person> addFather(int childId, Person father) async {
-    final created = await addPerson(father.copyWith(group: PersonGroup.family));
+  Future<void> setParent(int childId, int parentId,
+      {required bool asFather}) async {
     final child = _persons[childId];
-    if (child != null) {
-      _persons[childId] = child.copyWith(fatherId: created.id);
-    }
-    _notify();
-    return created;
+    if (child == null || _persons[parentId] == null) return;
+    _persons[childId] = asFather
+        ? child.copyWith(fatherId: parentId)
+        : child.copyWith(motherId: parentId);
+    _notify(); // 强制父/母性别收敛
+    await linkCoParentsIfUnset(childId); // 父母由此双全且都未婚配 → 自动成对
   }
 
   @override
-  Future<Person> addMother(int childId, Person mother) async {
-    final created = await addPerson(mother.copyWith(group: PersonGroup.family));
+  Future<void> linkChild(int parentId, int childId,
+      {required bool parentIsFather}) async {
     final child = _persons[childId];
-    if (child != null) {
-      _persons[childId] = child.copyWith(motherId: created.id);
+    final parent = _persons[parentId];
+    if (child == null || parent == null) return;
+    // 把孩子挂到这位家长（按父/母槽）。
+    var updated = parentIsFather
+        ? child.copyWith(fatherId: parentId)
+        : child.copyWith(motherId: parentId);
+    // 家长的配偶 = 另一位家长：仅补到孩子的空位，不覆盖已有家长。
+    final coParentId = parent.spouseId;
+    if (coParentId != null) {
+      if (parentIsFather && updated.motherId == null) {
+        updated = updated.copyWith(motherId: coParentId);
+      } else if (!parentIsFather && updated.fatherId == null) {
+        updated = updated.copyWith(fatherId: coParentId);
+      }
     }
+    _persons[childId] = updated;
     _notify();
-    return created;
-  }
-
-  @override
-  Future<Person> addChild(int parentId, Person child,
-      {bool throughFather = true}) async {
-    final created = await addPerson(child.copyWith(
-      group: PersonGroup.family,
-      fatherId: throughFather ? parentId : null,
-      motherId: throughFather ? null : parentId,
-    ));
-    return created;
   }
 
   @override

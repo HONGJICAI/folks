@@ -11,6 +11,7 @@ import '../l10n/l10n.dart';
 import '../util/dates.dart';
 import '../widgets/avatar.dart';
 import '../widgets/event_card.dart';
+import '../widgets/family_graph.dart';
 import 'event_detail.dart';
 import 'event_form.dart';
 import 'person_form.dart';
@@ -169,14 +170,14 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     final isFather = await _resolveParentRole(parent);
     if (isFather == null || !mounted) return;
     final all = await _repo.getAllPersons();
-    final exclude = {parent.id, ..._ancestorIds(parent.id, all)};
+    final exclude = {parent.id, ...ancestorIds(parent.id, all)};
     final candidates = all.where((c) => !exclude.contains(c.id)).toList();
     if (!mounted) return;
     final pick = await _pickRelative(context.l10n.addChild, candidates);
     if (pick == null || !mounted) return;
-    // 另一位家长 = 该家长的配偶：孩子一并挂到夫妻双方（无配偶则只挂这一位）。
-    final coParentId = parent.spouseId;
+    final int childId;
     if (pick == 'new') {
+      // 表单负责建人（带"添加子女"标题、分组随家长）；关系统一交给 linkChild。
       final created = await Navigator.of(context).push<Person>(
         MaterialPageRoute(
             builder: (_) => PersonFormPage(
@@ -185,36 +186,20 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
                 showRelations: false)),
       );
       if (created == null) return;
-      // 表单已写入这一位家长；再补另一位（配偶）到空着的另一侧。
-      if (coParentId != null) {
-        await _repo.updatePerson(isFather
-            ? created.copyWith(motherId: coParentId)
-            : created.copyWith(fatherId: coParentId));
-      }
-      _reload();
+      childId = created.id;
     } else {
-      final child = all.firstWhere((c) => c.id == pick);
-      var updated = isFather
-          ? child.copyWith(fatherId: parent.id)
-          : child.copyWith(motherId: parent.id);
-      // 仅在另一侧还空着时补配偶，避免覆盖孩子已有的另一位家长。
-      if (coParentId != null) {
-        if (isFather && updated.motherId == null) {
-          updated = updated.copyWith(motherId: coParentId);
-        } else if (!isFather && updated.fatherId == null) {
-          updated = updated.copyWith(fatherId: coParentId);
-        }
-      }
-      await _repo.updatePerson(updated);
-      _reload();
+      childId = pick as int;
     }
+    // 孩子挂到这位家长，并把家长的配偶一并补到另一侧空位（见 linkChild）。
+    await _repo.linkChild(parent.id, childId, parentIsFather: isFather);
+    _reload();
   }
 
   Future<void> _addParent(bool isFather) async {
     final p = _loaded;
     if (p == null) return;
     final all = await _repo.getAllPersons();
-    final exclude = {p.id, ..._descendantIds(p.id, all)};
+    final exclude = {p.id, ...descendantIds(p.id, all)};
     // 软过滤：只排除"明确异性"的候选（父排除女、母排除男），保留同性 + 未知性别。
     final wrongGender = isFather ? Gender.female : Gender.male;
     final candidates = all
@@ -234,11 +219,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     } else {
       parentId = pick as int;
     }
-    await _repo.updatePerson(isFather
-        ? p.copyWith(fatherId: parentId)
-        : p.copyWith(motherId: parentId));
-    // 父母双全且都未婚配时，自动关联为配偶（保守默认；详情页可解除）。
-    await _repo.linkCoParentsIfUnset(p.id);
+    await _repo.setParent(p.id, parentId, asFather: isFather);
     _reload();
   }
 
@@ -260,40 +241,6 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     }
     await _repo.setSpouse(p.id, spouseId);
     _reload();
-  }
-
-  /// 后代 id（含间接），用于"加父母"时排除，避免成环。
-  Set<int> _descendantIds(int id, List<Person> all) {
-    final result = <int>{};
-    final queue = <int>[id];
-    while (queue.isNotEmpty) {
-      final cur = queue.removeLast();
-      for (final p in all) {
-        if ((p.fatherId == cur || p.motherId == cur) && result.add(p.id)) {
-          queue.add(p.id);
-        }
-      }
-    }
-    return result;
-  }
-
-  /// 祖先 id（含间接），用于"加子女"时排除，避免成环。
-  Set<int> _ancestorIds(int id, List<Person> all) {
-    final byId = {for (final p in all) p.id: p};
-    final result = <int>{};
-    final stack = <int>[];
-    void pushParents(Person? x) {
-      if (x?.fatherId != null) stack.add(x!.fatherId!);
-      if (x?.motherId != null) stack.add(x!.motherId!);
-    }
-
-    pushParents(byId[id]);
-    while (stack.isNotEmpty) {
-      final a = stack.removeLast();
-      if (!result.add(a)) continue;
-      pushParents(byId[a]);
-    }
-    return result;
   }
 
   Future<void> _unlinkParent(bool isFather) async {

@@ -39,15 +39,15 @@ abstract class FolksRepository {
   /// 取某人的直接子女（fatherId 或 motherId 指向 [parentId]）。
   Future<List<Person>> getChildren(int parentId);
 
-  /// 引导式录入：为 [childId] 添加父亲。会创建父亲并自动回填 child.fatherId。
-  Future<Person> addFather(int childId, Person father);
+  /// 给 [childId] 设置一位家长：[asFather] 决定写 father 还是 mother 槽。
+  /// 一并保证关系完整性：父/母性别强制收敛、若父母由此双全且都未婚配则自动成对。
+  /// 引导式录入「加父亲/加母亲」的唯一入口。
+  Future<void> setParent(int childId, int parentId, {required bool asFather});
 
-  /// 引导式录入：为 [childId] 添加母亲。
-  Future<Person> addMother(int childId, Person mother);
-
-  /// 引导式录入：为 [parentId] 添加一个孩子（自动回填孩子的 father/mother）。
-  /// [throughFather] 决定挂在父亲还是母亲名下。
-  Future<Person> addChild(int parentId, Person child, {bool throughFather = true});
+  /// 把 [childId] 关联为 [parentId] 的孩子：孩子挂到这位家长（按 [parentIsFather]
+  /// 定父/母槽），并把家长的**配偶**一并补到孩子另一侧的**空位**（不覆盖已有家长）。
+  /// 引导式录入「加子女」的唯一入口（无论新建还是链接已有）。
+  Future<void> linkChild(int parentId, int childId, {required bool parentIsFather});
 
   /// 设置配偶关系（双向写入；并自动解除双方原有的旧配偶，避免悬挂指针）。
   Future<void> setSpouse(int aId, int bId);

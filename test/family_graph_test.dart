@@ -38,6 +38,23 @@ void main() {
       expect(dadMom.sideForParent(waigong), isFalse);
     });
 
+    test('未登记为配偶的共同父母成对、且整支不重复', () {
+      // 本人(1)←爸(2)；爸(2)←爷(3)+奶(4)，但爷奶未设为配偶。
+      final people = [
+        const Person(id: 1, name: '本人', fatherId: 2),
+        const Person(id: 2, name: '爸', fatherId: 3, motherId: 4),
+        const Person(id: 3, name: '爷'),
+        const Person(id: 4, name: '奶'),
+      ];
+      final units = buildFamilyGraph(people);
+      final top = units.firstWhere((u) => u.contains(3));
+      expect(top.contains(4), isTrue); // 爷奶成对
+      final dad = units.where((u) => u.contains(2)).toList();
+      expect(dad.length, 1); // 爸只出现在一个单元
+      expect(top.children.single.contains(2), isTrue); // 爷奶 → 爸
+      expect(dad.single.children.single.contains(1), isTrue); // 爸 → 本人
+    });
+
     test('单侧祖辈：普通合并夫妻只有一个父辈', () {
       final people = [
         const Person(id: 1, name: '我', fatherId: 2, motherId: 5),
@@ -84,6 +101,25 @@ void main() {
       final parent = units.firstWhere((u) => u.contains(1));
       final names = parent.children.map((c) => c.primary.name).toList();
       expect(names, ['老大', '老二', '老三']);
+    });
+  });
+
+  group('成环排除遍历', () {
+    final people = [
+      const Person(id: 1, name: '我', fatherId: 2),
+      const Person(id: 2, name: '爸', fatherId: 3),
+      const Person(id: 3, name: '爷'),
+      const Person(id: 4, name: '弟', fatherId: 2),
+    ];
+
+    test('descendantIds：爷的后代含爸/我/弟', () {
+      expect(descendantIds(3, people), {1, 2, 4});
+      expect(descendantIds(1, people), isEmpty); // 我没有后代
+    });
+
+    test('ancestorIds：我的祖先含爸/爷', () {
+      expect(ancestorIds(1, people), {2, 3});
+      expect(ancestorIds(3, people), isEmpty); // 爷没有祖先
     });
   });
 

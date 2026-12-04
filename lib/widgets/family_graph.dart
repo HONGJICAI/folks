@@ -165,6 +165,40 @@ List<FamilyUnit> buildFamilyGraph(List<Person> people) {
   return units;
 }
 
+/// 某人的全部**后代** id（含间接）。用于"加父母"时排除，避免成环（祖先不能是自己的后代）。
+Set<int> descendantIds(int id, List<Person> people) {
+  final result = <int>{};
+  final queue = <int>[id];
+  while (queue.isNotEmpty) {
+    final cur = queue.removeLast();
+    for (final p in people) {
+      if ((p.fatherId == cur || p.motherId == cur) && result.add(p.id)) {
+        queue.add(p.id);
+      }
+    }
+  }
+  return result;
+}
+
+/// 某人的全部**祖先** id（含间接）。用于"加子女"时排除，避免成环（后代不能是自己的祖先）。
+Set<int> ancestorIds(int id, List<Person> people) {
+  final byId = {for (final p in people) p.id: p};
+  final result = <int>{};
+  final stack = <int>[];
+  void pushParents(Person? x) {
+    if (x?.fatherId != null) stack.add(x!.fatherId!);
+    if (x?.motherId != null) stack.add(x!.motherId!);
+  }
+
+  pushParents(byId[id]);
+  while (stack.isNotEmpty) {
+    final a = stack.removeLast();
+    if (!result.add(a)) continue;
+    pushParents(byId[a]);
+  }
+  return result;
+}
+
 /// 分层布局：按代分行，行内 x 用"父子重心 + 去重叠"迭代松弛。纯函数，写入各单元的 x/y。
 void layoutFamilyGraph(
   List<FamilyUnit> units, {

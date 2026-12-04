@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../data/repository.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../util/repo_watcher.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/family_list_view.dart';
 import '../widgets/family_tree_chart.dart';
@@ -22,41 +21,36 @@ class FamilyTab extends StatefulWidget {
   State<FamilyTab> createState() => _FamilyTabState();
 }
 
-class _FamilyTabState extends State<FamilyTab> {
-  late final FolksRepository _repo;
+class _FamilyTabState extends State<FamilyTab> with RepoWatcherState {
   late Future<List<Person>> _future;
   bool _treeView = true; // 默认族谱图，可切到列表
 
   @override
   void initState() {
     super.initState();
-    _repo = context.read<FolksRepository>();
-    _future = _repo.getPersonsByGroup(PersonGroup.family);
-    _repo.changes.addListener(_reload); // 任意数据变更后自动刷新
+    initRepoWatcher();
+    _future = _load();
   }
+
+  Future<List<Person>> _load() => repo.getPersonsByGroup(PersonGroup.family);
 
   @override
-  void dispose() {
-    _repo.changes.removeListener(_reload);
-    super.dispose();
-  }
-
-  void _reload() {
+  void reload() {
     if (!mounted) return;
     setState(() {
-      _future = _repo.getPersonsByGroup(PersonGroup.family);
+      _future = _load();
     });
   }
 
   /// 树视图：对调后整树重绘（树是一个整体布局）。
   Future<void> _promote(int personId) async {
-    await _repo.setBloodPrimary(personId);
-    _reload();
+    await repo.setBloodPrimary(personId);
+    reload();
   }
 
   /// 列表视图：仅持久化，由行自己乐观就地翻转，不触发整页刷新。
   Future<void> _promoteSilent(int personId) async {
-    await _repo.setBloodPrimary(personId);
+    await repo.setBloodPrimary(personId);
   }
 
   Future<void> _addMember() async {
@@ -64,7 +58,7 @@ class _FamilyTabState extends State<FamilyTab> {
       MaterialPageRoute(
           builder: (_) => const PersonFormPage(group: PersonGroup.family)),
     );
-    if (added != null) _reload();
+    if (added != null) reload();
   }
 
   /// 打开详情页，返回后刷新（详情里可能编辑/删除/调换关系）。
@@ -72,7 +66,7 @@ class _FamilyTabState extends State<FamilyTab> {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => PersonDetailPage(personId: personId)),
     );
-    _reload();
+    reload();
   }
 
   @override

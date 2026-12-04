@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../data/repository.dart';
 import '../models/event.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
+import '../util/repo_watcher.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/event_card.dart';
 import '../widgets/search_button.dart';
@@ -20,8 +19,7 @@ class MemoryTab extends StatefulWidget {
   State<MemoryTab> createState() => _MemoryTabState();
 }
 
-class _MemoryTabState extends State<MemoryTab> {
-  late final FolksRepository _repo;
+class _MemoryTabState extends State<MemoryTab> with RepoWatcherState {
   late Future<(List<Event>, Map<int, Person>)> _future;
   bool _orphanOnly = false; // 仅看无关联回忆
   String? _tagFilter; // 仅看某标签（与 _orphanOnly 互斥）
@@ -29,25 +27,19 @@ class _MemoryTabState extends State<MemoryTab> {
   @override
   void initState() {
     super.initState();
-    _repo = context.read<FolksRepository>();
+    initRepoWatcher();
     _future = _load();
-    _repo.changes.addListener(_reload);
-  }
-
-  @override
-  void dispose() {
-    _repo.changes.removeListener(_reload);
-    super.dispose();
   }
 
   /// 一次取齐事件 + 人物索引（用于把绑定的 person id 还原成人名）。
   Future<(List<Event>, Map<int, Person>)> _load() async {
-    final events = await _repo.getAllEvents();
-    final persons = await _repo.getAllPersons();
+    final events = await repo.getAllEvents();
+    final persons = await repo.getAllPersons();
     return (events, {for (final p in persons) p.id: p});
   }
 
-  void _reload() {
+  @override
+  void reload() {
     if (!mounted) return;
     setState(() {
       _future = _load();
@@ -58,14 +50,14 @@ class _MemoryTabState extends State<MemoryTab> {
     final added = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const EventFormPage()),
     );
-    if (added == true) _reload();
+    if (added == true) reload();
   }
 
   Future<void> _openEvent(Event event) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => EventDetailPage(eventId: event.id)),
     );
-    _reload(); // 详情里可能编辑/删除
+    reload(); // 详情里可能编辑/删除
   }
 
   /// 按 年-月 分组，事件已按日期倒序；月份变化处插入「YYYY年M月」分割标题。

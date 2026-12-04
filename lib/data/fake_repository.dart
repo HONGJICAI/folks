@@ -50,7 +50,6 @@ class FakeRepository implements FolksRepository {
       gender: Gender.male,
       birthDate: DateTime(1968),
       birthPrecision: BirthPrecision.year, // 只知年份：算年龄、不进生日提醒
-      customAppellation: '爸爸',
       group: PersonGroup.family,
       phone: '13800138000', // 与妈妈共用一台老人机：同号可重复，不去重
     ));
@@ -59,7 +58,6 @@ class FakeRepository implements FolksRepository {
       name: '李秀兰',
       gender: Gender.female,
       birthDate: DateTime(1970, 9, 20),
-      customAppellation: '妈妈',
       group: PersonGroup.family,
       phone: '13800138000', // 同上：和爸爸同一个号
     ));
@@ -405,64 +403,109 @@ class FakeRepository implements FolksRepository {
     _notify();
   }
 
+  /// 复杂样例家族的「角色 → id」对照（名字是真名，测试/调试按角色找人）。
+  static const Map<String, int> sampleFamilyRoles = {
+    '太爷爷': 1,
+    '太奶奶': 2,
+    '爷爷': 3,
+    '奶奶': 4,
+    '爸': 5,
+    '大伯': 6,
+    '姑姑': 7,
+    '大伯母': 8,
+    '姑父': 9,
+    '堂哥': 10,
+    '外公': 11,
+    '外婆': 12,
+    '妈': 13,
+    '舅舅': 14,
+    '舅妈': 15,
+    '表妹': 16,
+    '我': 17,
+    '爱人': 18,
+    '岳父': 19,
+    '岳母': 20,
+    '儿子': 21,
+    '女儿': 22,
+    '亲家爷爷': 23,
+    '亲家奶奶': 24,
+    '爱人大伯': 25,
+    '爱人大伯母': 26,
+    '爱人堂姐': 27,
+    '亲家外公': 28,
+    '亲家外婆': 29,
+    '爱人姨妈': 30,
+    '爱人姨父': 31,
+    '爱人表弟': 32,
+    '小舅子': 33,
+    '小舅子媳妇': 34,
+    '内侄': 35,
+    '弟弟': 36,
+    '弟媳': 37,
+    '侄女': 38,
+    '堂嫂': 39,
+    '堂侄': 40,
+  };
+
   @override
   Future<void> loadSampleFamily() async {
     _persons.clear();
     _events.clear();
     _eventSeq = 0;
+    // 名字一律用真名（称呼由 kinship 自动推算）；各人角色见 [sampleFamilyRoles]。
     // 四代、父母双方祖辈齐全、父亲是三兄妹的老二、有姻亲与旁系、女儿缺生日；
     // 爱人那边同样完整（双方祖辈 + 旁系 + 弟弟一家），我也有弟弟一家。
     const fam = PersonGroup.family;
     final people = <Person>[
       // 太祖辈（测"向上开到底"）
-      Person(id: 1, name: '太爷爷', gender: Gender.male, birthDate: DateTime(1920), spouseId: 2, group: fam),
-      Person(id: 2, name: '太奶奶', gender: Gender.female, birthDate: DateTime(1925), spouseId: 1, marriedIn: true, group: fam),
+      Person(id: 1, name: '张德福', gender: Gender.male, birthDate: DateTime(1920), spouseId: 2, group: fam),
+      Person(id: 2, name: '刘桂芝', gender: Gender.female, birthDate: DateTime(1925), spouseId: 1, marriedIn: true, group: fam),
       // 祖辈（父系）
-      Person(id: 3, name: '爷爷', gender: Gender.male, birthDate: DateTime(1948), fatherId: 1, motherId: 2, spouseId: 4, group: fam),
-      Person(id: 4, name: '奶奶', gender: Gender.female, birthDate: DateTime(1950), spouseId: 3, marriedIn: true, group: fam),
+      Person(id: 3, name: '张志刚', gender: Gender.male, birthDate: DateTime(1948), fatherId: 1, motherId: 2, spouseId: 4, group: fam),
+      Person(id: 4, name: '孙秀英', gender: Gender.female, birthDate: DateTime(1950), spouseId: 3, marriedIn: true, group: fam),
       // 父辈：父系三兄妹 大伯(老大)/爸(老二)/姑姑(老三)
-      Person(id: 6, name: '大伯', gender: Gender.male, birthDate: DateTime(1972), fatherId: 3, motherId: 4, spouseId: 8, group: fam),
-      Person(id: 8, name: '大伯母', gender: Gender.female, birthDate: DateTime(1974), spouseId: 6, marriedIn: true, group: fam),
-      Person(id: 5, name: '爸', gender: Gender.male, birthDate: DateTime(1975), fatherId: 3, motherId: 4, spouseId: 13, group: fam),
-      Person(id: 7, name: '姑姑', gender: Gender.female, birthDate: DateTime(1978), fatherId: 3, motherId: 4, spouseId: 9, group: fam),
-      Person(id: 9, name: '姑父', gender: Gender.male, birthDate: DateTime(1976), spouseId: 7, marriedIn: true, group: fam),
-      Person(id: 10, name: '堂哥', gender: Gender.male, birthDate: DateTime(2000), fatherId: 6, motherId: 8, spouseId: 39, group: fam),
-      Person(id: 39, name: '堂嫂', gender: Gender.female, birthDate: DateTime(2001), spouseId: 10, marriedIn: true, group: fam),
-      Person(id: 40, name: '堂侄', gender: Gender.male, birthDate: DateTime(2023), fatherId: 10, motherId: 39, group: fam),
+      Person(id: 6, name: '张建军', gender: Gender.male, birthDate: DateTime(1972), fatherId: 3, motherId: 4, spouseId: 8, group: fam),
+      Person(id: 8, name: '何丽华', gender: Gender.female, birthDate: DateTime(1974), spouseId: 6, marriedIn: true, group: fam),
+      Person(id: 5, name: '张建国', gender: Gender.male, birthDate: DateTime(1975), fatherId: 3, motherId: 4, spouseId: 13, group: fam),
+      Person(id: 7, name: '张建红', gender: Gender.female, birthDate: DateTime(1978), fatherId: 3, motherId: 4, spouseId: 9, group: fam),
+      Person(id: 9, name: '周海涛', gender: Gender.male, birthDate: DateTime(1976), spouseId: 7, marriedIn: true, group: fam),
+      Person(id: 10, name: '张伟', gender: Gender.male, birthDate: DateTime(2000), fatherId: 6, motherId: 8, spouseId: 39, group: fam),
+      Person(id: 39, name: '吴静', gender: Gender.female, birthDate: DateTime(2001), spouseId: 10, marriedIn: true, group: fam),
+      Person(id: 40, name: '张子轩', gender: Gender.male, birthDate: DateTime(2023), fatherId: 10, motherId: 39, group: fam),
       // 祖辈（母系）
-      Person(id: 11, name: '外公', gender: Gender.male, birthDate: DateTime(1950), spouseId: 12, group: fam),
-      Person(id: 12, name: '外婆', gender: Gender.female, birthDate: DateTime(1952), spouseId: 11, marriedIn: true, group: fam),
+      Person(id: 11, name: '王保国', gender: Gender.male, birthDate: DateTime(1950), spouseId: 12, group: fam),
+      Person(id: 12, name: '赵淑兰', gender: Gender.female, birthDate: DateTime(1952), spouseId: 11, marriedIn: true, group: fam),
       // 母 + 舅舅一家（旁系）
-      Person(id: 13, name: '妈', gender: Gender.female, birthDate: DateTime(1977), fatherId: 11, motherId: 12, spouseId: 5, marriedIn: true, group: fam),
-      Person(id: 14, name: '舅舅', gender: Gender.male, birthDate: DateTime(1980), fatherId: 11, motherId: 12, spouseId: 15, group: fam),
-      Person(id: 15, name: '舅妈', gender: Gender.female, birthDate: DateTime(1982), spouseId: 14, marriedIn: true, group: fam),
-      Person(id: 16, name: '表妹', gender: Gender.female, birthDate: DateTime(2005), fatherId: 14, motherId: 15, group: fam),
+      Person(id: 13, name: '王秀梅', gender: Gender.female, birthDate: DateTime(1977), fatherId: 11, motherId: 12, spouseId: 5, marriedIn: true, group: fam),
+      Person(id: 14, name: '王志强', gender: Gender.male, birthDate: DateTime(1980), fatherId: 11, motherId: 12, spouseId: 15, group: fam),
+      Person(id: 15, name: '林小燕', gender: Gender.female, birthDate: DateTime(1982), spouseId: 14, marriedIn: true, group: fam),
+      Person(id: 16, name: '王思琪', gender: Gender.female, birthDate: DateTime(2005), fatherId: 14, motherId: 15, group: fam),
       // 我这一代 + 配偶（配偶那边的祖辈：岳父母）
-      Person(id: 17, name: '我', gender: Gender.male, birthDate: DateTime(2000, 6, 1), fatherId: 5, motherId: 13, spouseId: 18, isSelf: true, group: fam),
-      Person(id: 18, name: '爱人', gender: Gender.female, birthDate: DateTime(2001, 3, 3), fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true, group: fam),
-      Person(id: 19, name: '岳父', gender: Gender.male, birthDate: DateTime(1973), fatherId: 23, motherId: 24, spouseId: 20, group: fam),
-      Person(id: 20, name: '岳母', gender: Gender.female, birthDate: DateTime(1975), fatherId: 28, motherId: 29, spouseId: 19, marriedIn: true, group: fam),
+      Person(id: 17, name: '张明', gender: Gender.male, birthDate: DateTime(2000, 6, 1), fatherId: 5, motherId: 13, spouseId: 18, isSelf: true, group: fam),
+      Person(id: 18, name: '李婷', gender: Gender.female, birthDate: DateTime(2001, 3, 3), fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true, group: fam),
+      Person(id: 19, name: '李国华', gender: Gender.male, birthDate: DateTime(1973), fatherId: 23, motherId: 24, spouseId: 20, group: fam),
+      Person(id: 20, name: '陈美玲', gender: Gender.female, birthDate: DateTime(1975), fatherId: 28, motherId: 29, spouseId: 19, marriedIn: true, group: fam),
       // 【超复杂】爱人那边也完整：双方祖辈、岳父/岳母的兄弟姐妹及子女、爱人的弟弟一家。
-      Person(id: 23, name: '亲家爷爷', gender: Gender.male, birthDate: DateTime(1945), spouseId: 24, group: fam),
-      Person(id: 24, name: '亲家奶奶', gender: Gender.female, birthDate: DateTime(1947), spouseId: 23, marriedIn: true, group: fam),
-      Person(id: 25, name: '爱人大伯', gender: Gender.male, birthDate: DateTime(1970), fatherId: 23, motherId: 24, spouseId: 26, group: fam),
-      Person(id: 26, name: '爱人大伯母', gender: Gender.female, birthDate: DateTime(1971), spouseId: 25, marriedIn: true, group: fam),
-      Person(id: 27, name: '爱人堂姐', gender: Gender.female, birthDate: DateTime(1996), fatherId: 25, motherId: 26, group: fam),
-      Person(id: 28, name: '亲家外公', gender: Gender.male, birthDate: DateTime(1948), spouseId: 29, group: fam),
-      Person(id: 29, name: '亲家外婆', gender: Gender.female, birthDate: DateTime(1950), spouseId: 28, marriedIn: true, group: fam),
-      Person(id: 30, name: '爱人姨妈', gender: Gender.female, birthDate: DateTime(1978), fatherId: 28, motherId: 29, spouseId: 31, group: fam),
-      Person(id: 31, name: '爱人姨父', gender: Gender.male, birthDate: DateTime(1977), spouseId: 30, marriedIn: true, group: fam),
-      Person(id: 32, name: '爱人表弟', gender: Gender.male, birthDate: DateTime(2003), fatherId: 31, motherId: 30, group: fam),
-      Person(id: 33, name: '小舅子', gender: Gender.male, birthDate: DateTime(2004), fatherId: 19, motherId: 20, spouseId: 34, group: fam),
-      Person(id: 34, name: '小舅子媳妇', gender: Gender.female, birthDate: DateTime(2004), spouseId: 33, marriedIn: true, group: fam),
-      Person(id: 35, name: '内侄', gender: Gender.male, birthDate: DateTime(2025), fatherId: 33, motherId: 34, group: fam),
+      Person(id: 23, name: '李长青', gender: Gender.male, birthDate: DateTime(1945), spouseId: 24, group: fam),
+      Person(id: 24, name: '郑玉珍', gender: Gender.female, birthDate: DateTime(1947), spouseId: 23, marriedIn: true, group: fam),
+      Person(id: 25, name: '李国庆', gender: Gender.male, birthDate: DateTime(1970), fatherId: 23, motherId: 24, spouseId: 26, group: fam),
+      Person(id: 26, name: '马红梅', gender: Gender.female, birthDate: DateTime(1971), spouseId: 25, marriedIn: true, group: fam),
+      Person(id: 27, name: '李娜', gender: Gender.female, birthDate: DateTime(1996), fatherId: 25, motherId: 26, group: fam),
+      Person(id: 28, name: '陈永福', gender: Gender.male, birthDate: DateTime(1948), spouseId: 29, group: fam),
+      Person(id: 29, name: '黄素珍', gender: Gender.female, birthDate: DateTime(1950), spouseId: 28, marriedIn: true, group: fam),
+      Person(id: 30, name: '陈美华', gender: Gender.female, birthDate: DateTime(1978), fatherId: 28, motherId: 29, spouseId: 31, group: fam),
+      Person(id: 31, name: '高建平', gender: Gender.male, birthDate: DateTime(1977), spouseId: 30, marriedIn: true, group: fam),
+      Person(id: 32, name: '高峰', gender: Gender.male, birthDate: DateTime(2003), fatherId: 31, motherId: 30, group: fam),
+      Person(id: 33, name: '李磊', gender: Gender.male, birthDate: DateTime(2004), fatherId: 19, motherId: 20, spouseId: 34, group: fam),
+      Person(id: 34, name: '徐佳', gender: Gender.female, birthDate: DateTime(2004), spouseId: 33, marriedIn: true, group: fam),
+      Person(id: 35, name: '李一航', gender: Gender.male, birthDate: DateTime(2025), fatherId: 33, motherId: 34, group: fam),
       // 我的弟弟一家（我这边的同辈旁系）
-      Person(id: 36, name: '弟弟', gender: Gender.male, birthDate: DateTime(2003), fatherId: 5, motherId: 13, spouseId: 37, group: fam),
-      Person(id: 37, name: '弟媳', gender: Gender.female, birthDate: DateTime(2004), spouseId: 36, marriedIn: true, group: fam),
-      Person(id: 38, name: '侄女', gender: Gender.female, birthDate: DateTime(2024), fatherId: 36, motherId: 37, group: fam),
+      Person(id: 36, name: '张亮', gender: Gender.male, birthDate: DateTime(2003), fatherId: 5, motherId: 13, spouseId: 37, group: fam),
+      Person(id: 37, name: '宋雨', gender: Gender.female, birthDate: DateTime(2004), spouseId: 36, marriedIn: true, group: fam),
+      Person(id: 38, name: '张可可', gender: Gender.female, birthDate: DateTime(2024), fatherId: 36, motherId: 37, group: fam),
       // 子辈：女儿无生日 → 测"无生日靠后"
-      Person(id: 21, name: '儿子', gender: Gender.male, birthDate: DateTime(2024), fatherId: 17, motherId: 18, group: fam),
-      const Person(id: 22, name: '女儿', gender: Gender.female, fatherId: 17, motherId: 18, group: fam),
+      Person(id: 21, name: '张浩然', gender: Gender.male, birthDate: DateTime(2024), fatherId: 17, motherId: 18, group: fam),
+      const Person(id: 22, name: '张欣怡', gender: Gender.female, fatherId: 17, motherId: 18, group: fam),
     ];
     for (final p in people) {
       _persons[p.id] = p;

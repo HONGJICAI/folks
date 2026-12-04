@@ -233,10 +233,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editProfile => '编辑资料';
 
   @override
-  String get fieldDisplayName => '显示名 *';
+  String get fieldDisplayName => '名字 *';
 
   @override
-  String get fieldRealName => '真名（选填）';
+  String get fieldRealName => '全名 / 证件名（选填）';
 
   @override
   String get validateName => '请填写名字';
@@ -245,7 +245,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldNickname => '小名 / 乳名';
 
   @override
-  String get fieldAppellation => '自定义称呼（如 大表姐）';
+  String get fieldAppellation => '称呼（选填）';
 
   @override
   String get fieldPhone => '电话';
@@ -447,4 +447,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get toastDeleted => '已删除';
+
+  @override
+  String kinYouCall(String title) {
+    return '你叫 TA：$title';
+  }
+
+  @override
+  String kinCallsYou(String title) {
+    return 'TA 叫你：$title';
+  }
+
+  @override
+  String viewpoint(String name) {
+    return '视角：$name';
+  }
+
+  @override
+  String get viewAsThis => '以 TA 的视角看';
+
+  @override
+  String get backToMe => '回到我';
+
+  @override
+  String get chooseViewpoint => '以谁的视角看家族';
+
+  @override
+  String get viewpointSelf => '视角';
+
+  @override
+  String get genGreatGrand => '曾祖辈';
+
+  @override
+  String get genGrand => '祖辈';
+
+  @override
+  String get genParent => '父辈';
+
+  @override
+  String get genSame => '同辈';
+
+  @override
+  String get genChild => '晚辈';
+
+  @override
+  String get genGrandchild => '孙辈';
+
+  @override
+  String get genGreatGrandchild => '曾孙辈';
+
+  @override
+  String get genUnlinked => '未关联';
+
+  @override
+  String get genGreatGreatGrand => '高祖辈';
+
+  @override
+  String get genGreatGreatGrandchild => '玄孙辈';
+
+  @override
+  String get fieldNameHelp => '真名或家里常叫的名字。称呼会自动算出，不用填\"大伯\"';
+
+  @override
+  String appellationAuto(String title) {
+    return '自动推算：$title。算错了或家里另有叫法再填';
+  }
+
+  @override
+  String get appellationHelp => '会按关系自动推算，一般不用填';
 }

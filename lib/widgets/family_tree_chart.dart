@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../kinship/kin_view.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
 import 'avatar.dart';
 import 'family_graph.dart';
+import 'viewpoint_bar.dart';
 
 // 节点与间距尺寸。
 const double _nodeW = 150; // 单人节点宽
@@ -27,11 +29,17 @@ class FamilyTreeChart extends StatefulWidget {
     required this.people,
     required this.onOpen,
     required this.onSwap,
+    this.viewerId,
+    this.onViewerChanged,
   });
 
   final List<Person> people;
   final void Function(int personId) onOpen; // 点节点进详情
-  final void Function(int secondaryId) onSwap; // 长按把副位提升为主位
+  final void Function(int secondaryId) onSwap; // 长按菜单「主副对调」：把副位提升为主位
+
+  /// 称呼视角（null = "我"）。由外层持有时与列表视图共享；不传则树自己管。
+  final int? viewerId;
+  final ValueChanged<int?>? onViewerChanged;
 
   @override
   State<FamilyTreeChart> createState() => _FamilyTreeChartState();
@@ -43,6 +51,20 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
 
   /// 已展开的旁系单元（以主位 person id 为键）。默认折叠，点角标加入/移出。
   final Set<int> _expanded = {};
+
+  /// 称呼视角：以谁的身份看全家的称呼。null = "我"。
+  late int? _viewerId = widget.viewerId;
+
+  @override
+  void didUpdateWidget(FamilyTreeChart old) {
+    super.didUpdateWidget(old);
+    if (widget.viewerId != old.viewerId) _viewerId = widget.viewerId;
+  }
+
+  void _setViewer(int? id) {
+    setState(() => _viewerId = id);
+    widget.onViewerChanged?.call(id);
+  }
 
   @override
   void dispose() {
@@ -58,10 +80,15 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
 
   @override
   Widget build(BuildContext context) {
+    // 称呼视角：默认"我"；选中的人被删了则回到"我"。格子窄，用紧凑称呼。
+    final view = KinView.of(widget.people, _viewerId);
+    String? titleOf(Person p) => view.titleOf(p, compact: true);
+
     // 只渲染"可见集"：默认直系+子孙+配偶两边，叠加已展开放出的旁系。
     final visible = visibleIds(widget.people, _expanded);
-    final visiblePeople =
-        widget.people.where((p) => visible.contains(p.id)).toList();
+    final visiblePeople = widget.people
+        .where((p) => visible.contains(p.id))
+        .toList();
 
     // 各单元被折叠的子女数（基于完整 people），用于角标 "+N"。
     int hiddenChildrenOf(FamilyUnit u) {
@@ -88,66 +115,109 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     final width = units.isEmpty
         ? _nodeW
         : units.map((u) => u.x + _widthOf(u)).reduce(math.max);
-    final maxGen = units.isEmpty
-        ? 0
-        : units.map((u) => u.gen).reduce(math.max);
+    final maxGen = units.isEmpty ? 0 : units.map((u) => u.gen).reduce(math.max);
     final height = maxGen * (_nodeH + _vGap) + _nodeH;
     final scheme = Theme.of(context).colorScheme;
 
     // 水平锚点：以"我"所在单元的中心为中点（找不到则用整体中点）。
     final selfUnit = units.cast<FamilyUnit?>().firstWhere(
-          (u) => u!.hasSelf,
-          orElse: () => null,
-        );
+      (u) => u!.hasSelf,
+      orElse: () => null,
+    );
     final anchorX = selfUnit != null ? _centerX(selfUnit) : width / 2;
     final anchorY = selfUnit != null ? selfUnit.y + _nodeH / 2 : height / 2;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         _fitOnce(constraints.biggest, width, height, anchorX, anchorY);
-        return InteractiveViewer(
-          transformationController: _tc,
-          constrained: false,
-          boundaryMargin: const EdgeInsets.all(240),
-          minScale: 0.3,
-          maxScale: 2.5,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              children: [
-                CustomPaint(
-                  size: Size(width, height),
-                  painter: _ConnectorPainter(units, scheme.outlineVariant),
-                ),
-                for (final u in units)
-                  Positioned(
-                    left: u.x,
-                    top: u.y,
-                    child: _UnitBox(
-                      unit: u,
-                      onOpenPerson: widget.onOpen,
-                      onSwap: u.secondary == null
-                          ? null
-                          : () => widget.onSwap(u.secondary!.id),
-                      hiddenChildren: hiddenChildrenOf(u),
-                      expanded: _expanded.contains(u.primary.id),
-                      onToggleExpand: () => _toggleExpand(u.primary.id),
-                    ),
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: InteractiveViewer(
+                transformationController: _tc,
+                constrained: false,
+                boundaryMargin: const EdgeInsets.all(240),
+                minScale: 0.3,
+                maxScale: 2.5,
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: Stack(
+                    children: [
+                      CustomPaint(
+                        size: Size(width, height),
+                        painter: _ConnectorPainter(
+                          units,
+                          scheme.outlineVariant,
+                        ),
+                      ),
+                      for (final u in units)
+                        Positioned(
+                          left: u.x,
+                          top: u.y,
+                          child: _UnitBox(
+                            unit: u,
+                            onOpenPerson: widget.onOpen,
+                            hiddenChildren: hiddenChildrenOf(u),
+                            expanded: _expanded.contains(u.primary.id),
+                            onToggleExpand: () => _toggleExpand(u.primary.id),
+                            viewerId: view.viewerId,
+                            titleOf: titleOf,
+                            onLongPressPerson: (p) => _showPersonMenu(p, u),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
+            Positioned(
+              left: 12,
+              top: 8,
+              right: 12,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: ViewpointBar(
+                  view: view,
+                  candidates: visiblePeople,
+                  onChanged: _setViewer,
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
   }
 
+  /// 长按某人：以 TA 的视角看 / 主副对调（夫妻格）。
+  Future<void> _showPersonMenu(Person p, FamilyUnit unit) => showViewAsMenu(
+        context,
+        person: p,
+        onViewAs: _setViewer,
+        extra: (ctx) => [
+          if (unit.secondary != null)
+            ListTile(
+              leading: const Icon(Icons.swap_horiz),
+              title: Text(ctx.l10n.swapPrimary),
+              onTap: () {
+                Navigator.pop(ctx);
+                widget.onSwap(unit.secondary!.id);
+              },
+            ),
+        ],
+      );
+
   /// 首帧：尽量整体放下（最多缩到 [_minFitScale]，再小字就看不清），
   /// 以"我"为中心，但夹紧平移量：放得下时整棵树不出屏，放不下时至少"我"在视口内。
   /// 之后保留用户的平移/缩放。
   void _fitOnce(
-      Size viewport, double w, double h, double anchorX, double anchorY) {
+    Size viewport,
+    double w,
+    double h,
+    double anchorX,
+    double anchorY,
+  ) {
     if (_fitted || viewport.isEmpty || w <= 0 || h <= 0) return;
     _fitted = true;
     final scale = math
@@ -210,7 +280,10 @@ class _ConnectorPainter extends CustomPainter {
       byGap.putIfAbsent(k.$2, () => []).add(k);
     }
     (double, double) span((FamilyUnit, double) k) {
-      final xs = [_centerX(k.$1), for (final c in groups[k]!) _childAnchorX(c, k.$1)];
+      final xs = [
+        _centerX(k.$1),
+        for (final c in groups[k]!) _childAnchorX(c, k.$1),
+      ];
       return (xs.reduce(math.min), xs.reduce(math.max));
     }
 
@@ -255,18 +328,22 @@ class _UnitBox extends StatelessWidget {
   const _UnitBox({
     required this.unit,
     required this.onOpenPerson,
-    this.onSwap,
     this.hiddenChildren = 0,
     this.expanded = false,
     this.onToggleExpand,
+    this.viewerId,
+    required this.titleOf,
+    required this.onLongPressPerson,
   });
 
   final FamilyUnit unit;
   final void Function(int personId) onOpenPerson; // 点哪个名字进哪个详情
-  final VoidCallback? onSwap; // 长按对调主副
   final int hiddenChildren; // 被折叠的子女数（>0 显示 "+N" 角标）
   final bool expanded; // 当前是否已展开旁系
   final VoidCallback? onToggleExpand;
+  final int? viewerId; // 当前称呼视角（该人格子标"视角"）
+  final String? Function(Person p) titleOf; // 相对视角的称呼
+  final void Function(Person p) onLongPressPerson; // 长按菜单
 
   @override
   Widget build(BuildContext context) {
@@ -295,10 +372,12 @@ class _UnitBox extends StatelessWidget {
                 ? Row(
                     children: [
                       Expanded(
-                          child: _cell(context, unit.primary, spouse: false)),
+                        child: _cell(context, unit.primary, spouse: false),
+                      ),
                       Icon(Icons.favorite, size: 13, color: scheme.primary),
                       Expanded(
-                          child: _cell(context, unit.secondary!, spouse: true)),
+                        child: _cell(context, unit.secondary!, spouse: true),
+                      ),
                     ],
                   )
                 : _cell(context, unit.primary, spouse: false, single: true),
@@ -318,49 +397,61 @@ class _UnitBox extends StatelessWidget {
     );
   }
 
-  /// 一个可点的人格（点进详情、长按对调）。夫妻左右各一格，单人独占整格并显示称呼/年龄。
-  Widget _cell(BuildContext context, Person p,
-      {required bool spouse, bool single = false}) {
+  /// 一个可点的人格（点进详情、长按出菜单：换视角 / 主副对调）。夫妻左右各一格，单人独占整格并显示称呼/年龄。
+  Widget _cell(
+    BuildContext context,
+    Person p, {
+    required bool spouse,
+    bool single = false,
+  }) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final age = p.ageAt(DateTime.now());
-    final meta = single
-        ? [
-            if (p.customAppellation != null) p.customAppellation!,
-            if (age != null) context.l10n.ageYears(age),
-          ].join(' · ')
-        : '';
+    final isViewer = p.id == viewerId;
+    final meta = [
+      if (isViewer) context.l10n.viewpointSelf else ?titleOf(p),
+      if (single && age != null) context.l10n.ageYears(age),
+    ].join(' · ');
 
     return InkWell(
       onTap: () => onOpenPerson(p.id),
-      onLongPress: onSwap,
+      onLongPress: () => onLongPressPerson(p),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: [
             Avatar(
-                name: p.name,
-                photoPath: p.photoPath,
-                radius: single ? 14 : 12),
+              name: p.name,
+              photoPath: p.photoPath,
+              radius: single ? 14 : 12,
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(p.displayName,
+                  Text(
+                    p.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: spouse ? FontWeight.w400 : FontWeight.w600,
+                      color: spouse ? scheme.onSurfaceVariant : null,
+                    ),
+                  ),
+                  if (meta.isNotEmpty)
+                    Text(
+                      meta,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight:
-                              spouse ? FontWeight.w400 : FontWeight.w600,
-                          color: spouse ? scheme.onSurfaceVariant : null)),
-                  if (meta.isNotEmpty)
-                    Text(meta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: isViewer
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                        fontWeight: isViewer ? FontWeight.w700 : null,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -373,8 +464,7 @@ class _UnitBox extends StatelessWidget {
 
 /// 节点角标：折叠时显示 "+N"（还有 N 支旁系），已展开时显示收起图标。点击切换。
 class _ExpandBadge extends StatelessWidget {
-  const _ExpandBadge(
-      {required this.count, required this.expanded, this.onTap});
+  const _ExpandBadge({required this.count, required this.expanded, this.onTap});
 
   final int count;
   final bool expanded;
@@ -404,11 +494,14 @@ class _ExpandBadge extends StatelessWidget {
             if (!expanded && count > 0)
               Padding(
                 padding: const EdgeInsets.only(left: 1),
-                child: Text('$count',
-                    style: TextStyle(
-                        color: scheme.onPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    color: scheme.onPrimary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
           ],
         ),

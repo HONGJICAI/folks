@@ -10,7 +10,8 @@ import '../widgets/search_button.dart';
 import 'person_detail.dart';
 import 'person_form.dart';
 
-/// 家族 Tab：横向族谱图（节点框 + 连线，可平移/缩放）。
+/// 家族 Tab：横向族谱图（节点框 + 连线，可平移/缩放），可切到按辈分分组的亲戚列表。
+/// 两种视图共享"称呼视角"。
 ///
 /// 夫妻主副规则：**血亲为主、姻亲为副**（按 [Person.marriedIn]），
 /// 两边都是血亲（如父母）时按 id 稳定兜底；长按节点可手动「主副对调」。
@@ -27,6 +28,7 @@ class FamilyTab extends StatefulWidget {
 class _FamilyTabState extends State<FamilyTab> with RepoWatcherState {
   late Future<List<Person>> _future;
   bool _treeView = true; // 默认族谱图，可切到列表
+  int? _viewerId; // 称呼视角（null = "我"），树与列表共享
 
   @override
   void initState() {
@@ -45,16 +47,13 @@ class _FamilyTabState extends State<FamilyTab> with RepoWatcherState {
     });
   }
 
-  /// 树视图：对调后整树重绘（树是一个整体布局）。
+  /// 主副对调（树的长按菜单）：对调后整树重绘（树是一个整体布局）。
   Future<void> _promote(int personId) async {
     await repo.setBloodPrimary(personId);
     reload();
   }
 
-  /// 列表视图：仅持久化，由行自己乐观就地翻转，不触发整页刷新。
-  Future<void> _promoteSilent(int personId) async {
-    await repo.setBloodPrimary(personId);
-  }
+  void _setViewer(int? id) => setState(() => _viewerId = id);
 
   Future<void> _addMember() async {
     final added = await Navigator.of(context).push<Person>(
@@ -106,11 +105,14 @@ class _FamilyTabState extends State<FamilyTab> with RepoWatcherState {
                   people: people,
                   onOpen: _openPerson,
                   onSwap: _promote,
+                  viewerId: _viewerId,
+                  onViewerChanged: _setViewer,
                 )
               : FamilyListView(
                   people: people,
                   onOpen: _openPerson,
-                  onSwap: _promoteSilent,
+                  viewerId: _viewerId,
+                  onViewerChanged: _setViewer,
                 );
         },
       ),

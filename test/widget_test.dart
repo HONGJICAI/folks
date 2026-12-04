@@ -66,11 +66,12 @@ void main() {
 
   testWidgets('未登记为配偶的共同父母不会重复整支', (WidgetTester tester) async {
     _useChinese(tester);
-    // 本人←爸爸；爸爸←阿公(父)+阿婆(母)，但阿公阿婆未设为配偶。
-    // 用多字名，避免与头像首字（单字）撞，影响 find.text 计数。
+    // 本人←阿爸；阿爸←阿公(父)+阿婆(母)，但阿公阿婆未设为配偶。
+    // 用多字名，避免与头像首字（单字）撞，影响 find.text 计数；
+    // 也避开称呼用词（格子下会显示"爸爸""爷爷"等推算出的称呼）。
     final people = [
       const Person(id: 1, name: '本人', isSelf: true, fatherId: 2),
-      const Person(id: 2, name: '爸爸', fatherId: 3, motherId: 4),
+      const Person(id: 2, name: '阿爸', fatherId: 3, motherId: 4),
       const Person(id: 3, name: '阿公'),
       const Person(id: 4, name: '阿婆'),
     ];
@@ -84,10 +85,81 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // 爸爸 / 本人 各只出现一次（修复前会各出现两次）。
-    expect(find.text('爸爸'), findsOneWidget);
+    // 阿爸 / 本人 各只出现一次（修复前会各出现两次）。
+    expect(find.text('阿爸'), findsOneWidget);
     expect(find.text('本人'), findsOneWidget);
     expect(find.text('阿公'), findsOneWidget);
     expect(find.text('阿婆'), findsOneWidget);
+  });
+
+  testWidgets('家族树：格子显示称呼，长按可换视角、可回到我', (WidgetTester tester) async {
+    _useChinese(tester);
+    final people = [
+      const Person(
+          id: 1, name: '本人', gender: Gender.male, isSelf: true, fatherId: 2),
+      const Person(id: 2, name: '阿爸', gender: Gender.male, fatherId: 3),
+      const Person(id: 3, name: '阿公', gender: Gender.male),
+    ];
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: FamilyTreeChart(people: people, onOpen: (_) {}, onSwap: (_) {}),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    // 以"我"为视角
+    expect(find.text('视角：本人'), findsOneWidget);
+    expect(find.text('爸爸'), findsOneWidget);
+    expect(find.text('爷爷'), findsOneWidget);
+
+    // 长按阿爸 → 以 TA 的视角看
+    await tester.longPress(find.text('阿爸'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('以 TA 的视角看'));
+    await tester.pumpAndSettle();
+    expect(find.text('视角：阿爸'), findsOneWidget);
+    expect(find.text('儿子'), findsOneWidget); // 本人
+    expect(find.text('爸爸'), findsOneWidget); // 阿公
+
+    // 回到我
+    await tester.tap(find.text('回到我'));
+    await tester.pumpAndSettle();
+    expect(find.text('视角：本人'), findsOneWidget);
+    expect(find.text('爷爷'), findsOneWidget);
+  });
+
+  testWidgets('树里换的视角，切到列表后保持', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('张建国'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('以 TA 的视角看'));
+    await tester.pumpAndSettle();
+    expect(find.text('视角：张建国'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.list)); // 切到列表
+    await tester.pumpAndSettle();
+    expect(find.text('视角：张建国'), findsOneWidget);
+    expect(find.textContaining('晚辈'), findsOneWidget); // "我"成了张建国的晚辈
+  });
+
+  testWidgets('人物详情页显示与"我"的互相称呼', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('张建国'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('你叫 TA：'), findsOneWidget);
+    expect(find.textContaining('TA 叫你：'), findsOneWidget);
   });
 }

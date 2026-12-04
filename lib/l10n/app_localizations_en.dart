@@ -238,10 +238,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfile => 'Edit profile';
 
   @override
-  String get fieldDisplayName => 'Display name *';
+  String get fieldDisplayName => 'Name *';
 
   @override
-  String get fieldRealName => 'Real name (optional)';
+  String get fieldRealName => 'Full / legal name (optional)';
 
   @override
   String get validateName => 'Please enter a name';
@@ -250,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldNickname => 'Nickname';
 
   @override
-  String get fieldAppellation => 'Custom appellation (e.g. Big Cousin)';
+  String get fieldAppellation => 'Appellation (optional)';
 
   @override
   String get fieldPhone => 'Phone';
@@ -453,4 +453,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toastDeleted => 'Deleted';
+
+  @override
+  String kinYouCall(String title) {
+    return 'You call them: $title';
+  }
+
+  @override
+  String kinCallsYou(String title) {
+    return 'They call you: $title';
+  }
+
+  @override
+  String viewpoint(String name) {
+    return 'Viewing as: $name';
+  }
+
+  @override
+  String get viewAsThis => 'View tree as this person';
+
+  @override
+  String get backToMe => 'Back to me';
+
+  @override
+  String get chooseViewpoint => 'View the family as…';
+
+  @override
+  String get viewpointSelf => 'Viewer';
+
+  @override
+  String get genGreatGrand => 'Great-grandparents';
+
+  @override
+  String get genGrand => 'Grandparents';
+
+  @override
+  String get genParent => 'Parents\' generation';
+
+  @override
+  String get genSame => 'Same generation';
+
+  @override
+  String get genChild => 'Children\'s generation';
+
+  @override
+  String get genGrandchild => 'Grandchildren';
+
+  @override
+  String get genGreatGrandchild => 'Great-grandchildren';
+
+  @override
+  String get genUnlinked => 'Not linked';
+
+  @override
+  String get genGreatGreatGrand => 'Great-great-grandparents';
+
+  @override
+  String get genGreatGreatGrandchild => 'Great-great-grandchildren';
+
+  @override
+  String get fieldNameHelp =>
+      'Real name or what the family calls them. Relationship titles are worked out automatically.';
+
+  @override
+  String appellationAuto(String title) {
+    return 'Auto: $title. Fill in only to override.';
+  }
+
+  @override
+  String get appellationHelp =>
+      'Worked out from relationships; usually leave blank.';
 }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/repository.dart';
+import '../kinship/kinship.dart';
 import '../models/balance.dart';
 import '../models/event.dart';
 import '../models/person.dart';
@@ -300,6 +301,18 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     );
   }
 
+  /// 与"我"的互相称呼：(我叫 TA, TA 叫我)。本人、无"我"、或与我不相连时为 null。
+  /// 我叫 TA 时，手填的称呼优先于推算结果。
+  (String, String)? _kinWithSelf(Person person, Map<int, Person> byId) {
+    final self = byId.values.where((p) => p.isSelf).firstOrNull;
+    if (self == null || self.id == person.id) return null;
+    final all = byId.values.toList();
+    final mine = kinshipBetween(self.id, person.id, all);
+    final theirs = kinshipBetween(person.id, self.id, all);
+    if (mine == null || theirs == null) return null;
+    return (person.customAppellation ?? mine.title, theirs.title);
+  }
+
   Widget _body(BuildContext context, AsyncSnapshot<_DetailData> snap) {
     if (snap.connectionState != ConnectionState.done) {
       return const Center(child: CircularProgressIndicator());
@@ -312,7 +325,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     return ListView(
             padding: const EdgeInsets.all(Dim.pad),
             children: [
-              _Header(person: person),
+              _Header(person: person, kin: _kinWithSelf(person, data.byId)),
               const SizedBox(height: Dim.gap),
               if (person.group == PersonGroup.family ||
                   person.fatherId != null ||
@@ -464,16 +477,22 @@ class _RelativePickerSheetState extends State<_RelativePickerSheet> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.person});
+  const _Header({required this.person, this.kin});
   final Person person;
+
+  /// (我叫 TA, TA 叫我)，见 `_kinWithSelf`。
+  final (String, String)? kin;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final age = person.ageAt(DateTime.now());
+    final kin = this.kin;
     final meta = [
-      if (person.customAppellation != null) person.customAppellation!,
+      // 有互称行时，手填称呼已体现在"你叫 TA"里，不再重复。
+      if (kin == null && person.customAppellation != null)
+        person.customAppellation!,
       person.gender.label(context.l10n),
       if (age != null) context.l10n.ageYears(age),
     ].join(' · ');
@@ -490,6 +509,17 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 4),
               Text(meta, style: theme.textTheme.bodyMedium
                   ?.copyWith(color: scheme.onSurfaceVariant)),
+              if (kin != null) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _KinPill(context.l10n.kinYouCall(kin.$1)),
+                    _KinPill(context.l10n.kinCallsYou(kin.$2)),
+                  ],
+                ),
+              ],
               if (person.tags.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Wrap(
@@ -510,6 +540,26 @@ class _Header extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 互相称呼的小标签（"你叫 TA：伯父"）。
+class _KinPill extends StatelessWidget {
+  const _KinPill(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(Dim.radius),
+      ),
+      child: Text(text,
+          style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 13)),
     );
   }
 }

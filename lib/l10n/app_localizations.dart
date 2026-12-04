@@ -533,13 +533,13 @@ abstract class AppLocalizations {
   /// No description provided for @fieldDisplayName.
   ///
   /// In en, this message translates to:
-  /// **'Display name *'**
+  /// **'Name *'**
   String get fieldDisplayName;
 
   /// No description provided for @fieldRealName.
   ///
   /// In en, this message translates to:
-  /// **'Real name (optional)'**
+  /// **'Full / legal name (optional)'**
   String get fieldRealName;
 
   /// No description provided for @validateName.
@@ -557,7 +557,7 @@ abstract class AppLocalizations {
   /// No description provided for @fieldAppellation.
   ///
   /// In en, this message translates to:
-  /// **'Custom appellation (e.g. Big Cousin)'**
+  /// **'Appellation (optional)'**
   String get fieldAppellation;
 
   /// No description provided for @fieldPhone.
@@ -925,6 +925,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted'**
   String get toastDeleted;
+
+  /// No description provided for @kinYouCall.
+  ///
+  /// In en, this message translates to:
+  /// **'You call them: {title}'**
+  String kinYouCall(String title);
+
+  /// No description provided for @kinCallsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'They call you: {title}'**
+  String kinCallsYou(String title);
+
+  /// No description provided for @viewpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing as: {name}'**
+  String viewpoint(String name);
+
+  /// No description provided for @viewAsThis.
+  ///
+  /// In en, this message translates to:
+  /// **'View tree as this person'**
+  String get viewAsThis;
+
+  /// No description provided for @backToMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to me'**
+  String get backToMe;
+
+  /// No description provided for @chooseViewpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'View the family as…'**
+  String get chooseViewpoint;
+
+  /// No description provided for @viewpointSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get viewpointSelf;
+
+  /// No description provided for @genGreatGrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Great-grandparents'**
+  String get genGreatGrand;
+
+  /// No description provided for @genGrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandparents'**
+  String get genGrand;
+
+  /// No description provided for @genParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents\' generation'**
+  String get genParent;
+
+  /// No description provided for @genSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same generation'**
+  String get genSame;
+
+  /// No description provided for @genChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Children\'s generation'**
+  String get genChild;
+
+  /// No description provided for @genGrandchild.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandchildren'**
+  String get genGrandchild;
+
+  /// No description provided for @genGreatGrandchild.
+  ///
+  /// In en, this message translates to:
+  /// **'Great-grandchildren'**
+  String get genGreatGrandchild;
+
+  /// No description provided for @genUnlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get genUnlinked;
+
+  /// No description provided for @genGreatGreatGrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Great-great-grandparents'**
+  String get genGreatGreatGrand;
+
+  /// No description provided for @genGreatGreatGrandchild.
+  ///
+  /// In en, this message translates to:
+  /// **'Great-great-grandchildren'**
+  String get genGreatGreatGrandchild;
+
+  /// No description provided for @fieldNameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Real name or what the family calls them. Relationship titles are worked out automatically.'**
+  String get fieldNameHelp;
+
+  /// No description provided for @appellationAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto: {title}. Fill in only to override.'**
+  String appellationAuto(String title);
+
+  /// No description provided for @appellationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked out from relationships; usually leave blank.'**
+  String get appellationHelp;
 }
 
 class _AppLocalizationsDelegate

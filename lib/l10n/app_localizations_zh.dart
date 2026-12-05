@@ -54,12 +54,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get optionDark => '深色';
 
   @override
-  String get settingTheme => '主题风格';
-
-  @override
-  String get themeClean => '清爽';
-
-  @override
   String get settingAppearance => '深色模式';
 
   @override
@@ -449,14 +443,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get toastDeleted => '已删除';
 
   @override
-  String kinYouCall(String title) {
-    return '你叫 TA：$title';
-  }
+  String get kinYouCall => '你叫 TA';
 
   @override
-  String kinCallsYou(String title) {
-    return 'TA 叫你：$title';
-  }
+  String get kinCallsYou => 'TA 叫你';
 
   @override
   String viewpoint(String name) {
@@ -517,10 +507,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingKinDialect => '称呼习惯';
 
   @override
-  String showAllCount(int count) {
-    return '全部 $count 条';
+  String get greetingMorning => '早上好';
+
+  @override
+  String get greetingAfternoon => '下午好';
+
+  @override
+  String get greetingEvening => '晚上好';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting，$name';
   }
 
   @override
-  String get showLess => '收起';
+  String get daysLater => '天后';
+
+  @override
+  String reminderBirthdayAge(int age) {
+    return '生日 · $age 岁';
+  }
 }

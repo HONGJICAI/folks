@@ -31,8 +31,8 @@ class FolksApp extends StatelessWidget {
         builder: (context, localeCtrl, settings, _) => MaterialApp(
           onGenerateTitle: (ctx) => ctx.l10n.appTitle,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(settings.style),
-          darkTheme: AppTheme.dark(settings.style),
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
           themeMode: settings.themeMode,
           locale: localeCtrl.locale, // null = 跟随系统
           supportedLocales: AppLocalizations.supportedLocales,
@@ -70,7 +70,14 @@ class _HomeShellState extends State<HomeShell> {
           const MeTab(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      // 顶部一条细线把导航和内容分开（主题里导航是白底、无药丸）。
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+              top: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant)),
+        ),
+        child: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: [
@@ -95,6 +102,7 @@ class _HomeShellState extends State<HomeShell> {
             label: t.tabMe,
           ),
         ],
+      ),
       ),
     );
   }

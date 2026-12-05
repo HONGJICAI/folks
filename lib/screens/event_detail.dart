@@ -6,6 +6,7 @@ import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
+import '../widgets/event_style.dart';
 import '../widgets/local_image.dart';
 import 'event_form.dart';
 import 'person_detail.dart';
@@ -120,7 +121,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
             children: [
               Row(
                 children: [
-                  Text(event.type.emoji, style: const TextStyle(fontSize: 22)),
+                  Icon(eventTypeIcon(event.type),
+                      size: 24, color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(event.title,
@@ -238,19 +240,20 @@ class _MoneyLine extends StatelessWidget {
           isExpense ? context.l10n.giftGiven : context.l10n.giftReceived;
       return Row(
         children: [
-          const Text('🎁 ', style: TextStyle(fontSize: 18)),
+          Icon(Icons.redeem_outlined, size: 20, color: scheme.primary),
+          const SizedBox(width: 6),
           Text(label,
               style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 16)),
         ],
       );
     }
 
-    final color = isExpense ? scheme.error : Colors.green.shade600;
+    final color = moneyColor(scheme, isExpense: isExpense);
     final dirLabel = event.direction?.label(context.l10n) ?? '';
     return Row(
       children: [
         Text('$dirLabel  ', style: TextStyle(color: color)),
-        Text('¥${event.amount!.toStringAsFixed(0)}',
+        Text(formatYuan(event.amount!),
             style: TextStyle(
                 color: color, fontWeight: FontWeight.w700, fontSize: 20)),
       ],

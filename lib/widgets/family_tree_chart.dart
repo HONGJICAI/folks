@@ -163,7 +163,7 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
                         size: Size(width, height),
                         painter: _ConnectorPainter(
                           units,
-                          scheme.outlineVariant,
+                          scheme.outline,
                         ),
                       ),
                       if (islandLabelY != null)
@@ -386,7 +386,7 @@ class _UnitBox extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(
                 color: isSelf ? scheme.primary : scheme.outlineVariant,
-                width: isSelf ? 2 : 1,
+                width: isSelf ? 1.5 : 1,
               ),
             ),
             clipBehavior: Clip.antiAlias,
@@ -396,7 +396,9 @@ class _UnitBox extends StatelessWidget {
                       Expanded(
                         child: _cell(context, unit.primary, spouse: false),
                       ),
-                      Icon(Icons.favorite, size: 13, color: scheme.primary),
+                      Icon(Icons.favorite,
+                          size: 12,
+                          color: isSelf ? scheme.primary : scheme.outline),
                       Expanded(
                         child: _cell(context, unit.secondary!, spouse: true),
                       ),
@@ -442,12 +444,14 @@ class _UnitBox extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: [
-            Avatar(
-              name: p.name,
-              photoPath: p.photoPath,
-              radius: single ? 14 : 12,
-            ),
-            const SizedBox(width: 6),
+            if (p.photoPath != null && p.photoPath!.isNotEmpty) ...[
+              Avatar(
+                name: p.name,
+                photoPath: p.photoPath,
+                radius: single ? 14 : 12,
+              ),
+              const SizedBox(width: 6),
+            ],
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -458,8 +462,7 @@ class _UnitBox extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: spouse ? FontWeight.w400 : FontWeight.w600,
-                      color: spouse ? scheme.onSurfaceVariant : null,
+                      fontWeight: spouse ? FontWeight.w400 : FontWeight.w500,
                     ),
                   ),
                   if (meta.isNotEmpty)
@@ -468,9 +471,7 @@ class _UnitBox extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: isViewer
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
+                        color: scheme.primary,
                         fontWeight: isViewer ? FontWeight.w700 : null,
                       ),
                     ),
@@ -501,7 +502,7 @@ class _ExpandBadge extends StatelessWidget {
         height: 20,
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
-          color: scheme.primary,
+          color: scheme.inverseSurface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: scheme.surface, width: 1.5),
         ),
@@ -511,7 +512,7 @@ class _ExpandBadge extends StatelessWidget {
             Icon(
               expanded ? Icons.remove : Icons.add,
               size: 12,
-              color: scheme.onPrimary,
+              color: scheme.onInverseSurface,
             ),
             if (!expanded && count > 0)
               Padding(
@@ -519,7 +520,7 @@ class _ExpandBadge extends StatelessWidget {
                 child: Text(
                   '$count',
                   style: TextStyle(
-                    color: scheme.onPrimary,
+                    color: scheme.onInverseSurface,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),

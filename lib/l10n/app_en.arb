@@ -18,8 +18,6 @@
   "optionSystem": "System",
   "optionLight": "Light",
   "optionDark": "Dark",
-  "settingTheme": "Theme",
-  "themeClean": "Clean",
   "settingAppearance": "Dark mode",
   "settingAppLock": "App lock",
   "settingBackup": "Backup & export",
@@ -169,10 +167,8 @@
 
   "toastSaved": "Saved",
   "toastDeleted": "Deleted",
-  "kinYouCall": "You call them: {title}",
-  "@kinYouCall": {"placeholders": {"title": {"type": "String"}}},
-  "kinCallsYou": "They call you: {title}",
-  "@kinCallsYou": {"placeholders": {"title": {"type": "String"}}},
+  "kinYouCall": "You call them",
+  "kinCallsYou": "They call you",
   "viewpoint": "Viewing as: {name}",
   "@viewpoint": {"placeholders": {"name": {"type": "String"}}},
   "viewAsThis": "View tree as this person",
@@ -193,7 +189,12 @@
   "@appellationAuto": {"placeholders": {"title": {"type": "String"}}},
   "appellationHelp": "Worked out from relationships; usually leave blank.",
   "settingKinDialect": "Kinship terms",
-  "showAllCount": "All {count}",
-  "showLess": "Show less",
-  "@showAllCount": {"placeholders": {"count": {"type": "int"}}}
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingWithName": "{greeting}, {name}",
+  "daysLater": "days",
+  "reminderBirthdayAge": "Birthday · {age}",
+  "@greetingWithName": {"placeholders": {"greeting": {"type": "String"}, "name": {"type": "String"}}},
+  "@reminderBirthdayAge": {"placeholders": {"age": {"type": "int"}}}
 }

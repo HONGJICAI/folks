@@ -58,7 +58,6 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
           const SizedBox(height: 8),
           _SectionLabel(t.settingsSection),
           const _LanguageSetting(),
-          const _ThemeSetting(),
           const _DarkModeSetting(),
           const _KinDialectSetting(),
           const Divider(height: 24),
@@ -198,31 +197,6 @@ class _LanguageSetting extends StatelessWidget {
           context.read<LocaleController>().setLocale(
               v == 'system' ? null : Locale(v));
         },
-      ),
-    );
-  }
-}
-
-class _ThemeSetting extends StatelessWidget {
-  const _ThemeSetting();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.l10n;
-    final settings = context.watch<SettingsController>();
-    return ListTile(
-      leading: const Icon(Icons.palette_outlined),
-      title: Text(t.settingTheme),
-      trailing: SegmentedButton<AppStyle>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: AppStyle.clean, label: Text(t.themeClean)),
-          const ButtonSegment(
-              value: AppStyle.play, label: Text('Material You')),
-        ],
-        selected: {settings.style},
-        onSelectionChanged: (s) =>
-            context.read<SettingsController>().setStyle(s.first),
       ),
     );
   }

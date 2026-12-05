@@ -188,18 +188,6 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get optionDark;
 
-  /// No description provided for @settingTheme.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme'**
-  String get settingTheme;
-
-  /// No description provided for @themeClean.
-  ///
-  /// In en, this message translates to:
-  /// **'Clean'**
-  String get themeClean;
-
   /// No description provided for @settingAppearance.
   ///
   /// In en, this message translates to:
@@ -929,14 +917,14 @@ abstract class AppLocalizations {
   /// No description provided for @kinYouCall.
   ///
   /// In en, this message translates to:
-  /// **'You call them: {title}'**
-  String kinYouCall(String title);
+  /// **'You call them'**
+  String get kinYouCall;
 
   /// No description provided for @kinCallsYou.
   ///
   /// In en, this message translates to:
-  /// **'They call you: {title}'**
-  String kinCallsYou(String title);
+  /// **'They call you'**
+  String get kinCallsYou;
 
   /// No description provided for @viewpoint.
   ///
@@ -1046,17 +1034,41 @@ abstract class AppLocalizations {
   /// **'Kinship terms'**
   String get settingKinDialect;
 
-  /// No description provided for @showAllCount.
+  /// No description provided for @greetingMorning.
   ///
   /// In en, this message translates to:
-  /// **'All {count}'**
-  String showAllCount(int count);
+  /// **'Good morning'**
+  String get greetingMorning;
 
-  /// No description provided for @showLess.
+  /// No description provided for @greetingAfternoon.
   ///
   /// In en, this message translates to:
-  /// **'Show less'**
-  String get showLess;
+  /// **'Good afternoon'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get greetingEvening;
+
+  /// No description provided for @greetingWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingWithName(String greeting, String name);
+
+  /// No description provided for @daysLater.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysLater;
+
+  /// No description provided for @reminderBirthdayAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday · {age}'**
+  String reminderBirthdayAge(int age);
 }
 
 class _AppLocalizationsDelegate

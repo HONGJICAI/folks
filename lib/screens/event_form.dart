@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
+import '../widgets/event_style.dart';
 import '../widgets/local_image.dart';
 import '../widgets/tag_suggestions.dart';
 
@@ -206,7 +207,8 @@ class _EventFormPageState extends State<EventFormPage> {
                 for (final type in EventType.values)
                   ButtonSegment(
                       value: type,
-                      label: Text('${type.emoji}${type.label(t)}')),
+                      icon: Icon(eventTypeIcon(type), size: 18),
+                      label: Text(type.label(t))),
               ],
               selected: {_type},
               onSelectionChanged: (s) => setState(() {

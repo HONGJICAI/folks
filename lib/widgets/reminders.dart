@@ -4,7 +4,6 @@ import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../screens/person_detail.dart';
 import '../util/dates.dart';
-import 'avatar.dart';
 
 /// 一条近期提醒：某人的生日或某个纪念日。
 class Reminder {
@@ -55,38 +54,82 @@ List<Reminder> upcomingReminders(List<Person> people,
   return list;
 }
 
-class ReminderTile extends StatelessWidget {
-  const ReminderTile({super.key, required this.item});
+/// 首页一张提醒小卡：大号数字写"还有几天"，下面是人名和事由。
+/// [highlight] 的那张（最近的）用实心品牌色。文案保持中性：生日写岁数，
+/// 纪念日只写"N 周年"，忌日也不冒犯。
+class ReminderCard extends StatelessWidget {
+  const ReminderCard({super.key, required this.item, this.highlight = false});
   final Reminder item;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final today = item.days == 0;
-    final when = today
-        ? (item.isBirthday ? t.birthdayToday : t.dateToday)
-        : t.birthdayInDays(item.days);
-    final subtitle = item.isBirthday
-        ? '${t.labelBirthday} · ${t.turnsAge(item.count)}'
-        : '${item.anniLabel} · ${t.anniversaryYears(item.count)}';
-    return ListTile(
-      leading: Avatar(
-          name: item.person.name,
-          photoPath: item.person.photoPath,
-          radius: 18),
-      title: Text(item.person.displayName),
-      subtitle: Text(subtitle),
-      trailing: Text(
-        when,
-        style: TextStyle(
-          color: today ? scheme.primary : scheme.onSurfaceVariant,
-          fontWeight: today ? FontWeight.w700 : FontWeight.normal,
+    final fg = highlight ? scheme.onPrimary : scheme.onSurface;
+    final sub = highlight
+        ? scheme.onPrimary.withValues(alpha: 0.8)
+        : scheme.onSurfaceVariant;
+    final what = item.isBirthday
+        ? t.reminderBirthdayAge(item.count)
+        // 名称可能较长：周年数另起一行
+        : '${item.anniLabel}\n${t.anniversaryYears(item.count)}';
+
+    return SizedBox(
+      width: 132,
+      child: Material(
+        color: highlight ? scheme.primary : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: highlight
+              ? BorderSide.none
+              : BorderSide(color: scheme.outlineVariant),
         ),
-      ),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-            builder: (_) => PersonDetailPage(personId: item.person.id)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => PersonDetailPage(personId: item.person.id))),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (item.days == 0)
+                  Text(t.dateToday,
+                      style: TextStyle(
+                          color: fg, fontSize: 22, fontWeight: FontWeight.w700))
+                else
+                  Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                          text: '${item.days}',
+                          style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                              fontFeatures: [FontFeature.tabularFigures()])),
+                      TextSpan(
+                          text: ' ${t.daysLater}',
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w500)),
+                    ]),
+                    style: TextStyle(color: fg),
+                  ),
+                const Spacer(),
+                Text(item.person.displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: fg, fontSize: 15, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 2),
+                Text(what,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: sub, fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

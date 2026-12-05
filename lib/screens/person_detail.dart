@@ -382,14 +382,15 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
                   ),
                 )
               else
-                for (final e in data.events) ...[
-                  EventCard(
-                    event: e,
+                for (var i = 0; i < data.events.length; i++)
+                  EventTimelineRow(
+                    event: data.events[i],
                     byId: data.byId,
-                    onTap: () => _openEvent(e),
+                    first: i == 0,
+                    last: i == data.events.length - 1,
+                    padding: EdgeInsets.zero,
+                    onTap: () => _openEvent(data.events[i]),
                   ),
-                  const SizedBox(height: Dim.gap),
-                ],
             ],
     );
   }
@@ -500,69 +501,97 @@ class _Header extends StatelessWidget {
       if (age != null) context.l10n.ageYears(age),
     ].join(' · ');
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Avatar(name: person.name, photoPath: person.photoPath, radius: 32),
-        const SizedBox(width: Dim.pad),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(person.displayName, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(meta, style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant)),
-              if (kin != null) ...[
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _KinPill(context.l10n.kinYouCall(kin.$1)),
-                    _KinPill(context.l10n.kinCallsYou(kin.$2)),
+        Row(
+          children: [
+            Avatar(name: person.name, photoPath: person.photoPath, radius: 32),
+            const SizedBox(width: Dim.pad),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(person.displayName,
+                      style: theme.textTheme.headlineSmall),
+                  const SizedBox(height: 4),
+                  Text(meta,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  if (person.tags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final t in person.tags)
+                          Chip(
+                            label: Text('#$t'),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                          ),
+                      ],
+                    ),
                   ],
-                ),
-              ],
-              if (person.tags.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final t in person.tags)
-                      Chip(
-                        label: Text('#$t'),
-                        visualDensity: VisualDensity.compact,
-                        materialTapTargetSize:
-                            MaterialTapTargetSize.shrinkWrap,
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+                ],
+              ),
+            ),
+          ],
         ),
+        if (kin != null) ...[
+          const SizedBox(height: Dim.pad),
+          _KinCard(youCall: kin.$1, callsYou: kin.$2),
+        ],
       ],
     );
   }
 }
 
-/// 互相称呼的小标签（"你叫 TA：伯父"）。
-class _KinPill extends StatelessWidget {
-  const _KinPill(this.text);
-  final String text;
+/// 互相称呼：一张两格卡片，左"你叫 TA"、右"TA 叫你"，称呼用大字。
+class _KinCard extends StatelessWidget {
+  const _KinCard({required this.youCall, required this.callsYou});
+  final String youCall;
+  final String callsYou;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(Dim.radius),
+    Widget half(String label, String title, {required bool accent}) =>
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style:
+                        TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 4),
+                Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: accent ? scheme.primary : scheme.onSurface,
+                    )),
+              ],
+            ),
+          ),
+        );
+    return Card(
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            half(t.kinYouCall, youCall, accent: true),
+            VerticalDivider(width: 1, color: scheme.outlineVariant),
+            half(t.kinCallsYou, callsYou, accent: false),
+          ],
+        ),
       ),
-      child: Text(text,
-          style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 13)),
     );
   }
 }

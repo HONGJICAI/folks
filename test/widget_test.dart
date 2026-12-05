@@ -181,8 +181,9 @@ void main() {
     await tester.tap(find.text('张建国'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('你叫 TA：'), findsOneWidget);
-    expect(find.textContaining('TA 叫你：'), findsOneWidget);
+    expect(find.text('你叫 TA'), findsOneWidget);
+    expect(find.text('TA 叫你'), findsOneWidget);
+    expect(find.text('爸爸'), findsOneWidget); // 张建国是"我"的爸爸
   });
 
   testWidgets('我 Tab 切换称呼习惯 → 家族树里外公变姥爷', (WidgetTester tester) async {
@@ -213,12 +214,8 @@ void main() {
     expect(find.text('外公'), findsNothing);
   });
 
-  testWidgets('首页提醒最多 5 条，其余折叠在"全部 N 条"', (WidgetTester tester) async {
+  testWidgets('首页提醒是一排横向小卡，最近的在最前', (WidgetTester tester) async {
     _useChinese(tester);
-    // 视口拉高，展开后的列表才会全部构建（ListView 懒加载）。
-    tester.view.physicalSize = const Size(800, 3000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     await tester.pumpWidget(const FolksApp());
     await tester.pumpAndSettle();
     final ctx = tester.element(find.byType(Scaffold).first);
@@ -233,16 +230,13 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    final total = find.byType(ReminderTile).evaluate().length;
-    expect(total, 5);
-    final more = find.textContaining(RegExp(r'^全部 \d+ 条$'));
-    expect(more, findsOneWidget);
-    await tester.tap(more);
-    await tester.pumpAndSettle();
-    expect(find.byType(ReminderTile).evaluate().length, greaterThan(5));
-    await tester.tap(find.text('收起'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ReminderTile).evaluate().length, 5);
+    // 一排横向卡片，不把页面撑长；最前面一张是最近的提醒
+    final strip = find.ancestor(
+        of: find.byType(ReminderCard).first, matching: find.byType(ListView));
+    expect(
+        tester.widget<ListView>(strip.first).scrollDirection, Axis.horizontal);
+    final first = tester.widget<ReminderCard>(find.byType(ReminderCard).first);
+    expect(first.highlight, isTrue);
+    expect(first.item.days, 2);
   });
 }
-

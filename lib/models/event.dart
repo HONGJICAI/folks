@@ -8,12 +8,6 @@ enum EventType {
   material, // 💰 物质往来（金钱 / 人情账本）
   experience, // 🚗 共同经历（陪伴记录）
   milestone; // 🎯 重要里程碑（关注事件）
-
-  String get emoji => switch (this) {
-        EventType.material => '💰',
-        EventType.experience => '🚗',
-        EventType.milestone => '🎯',
-      };
 }
 
 /// 资金流向。仅 [EventType.material] 有意义；其余类型为 null（无金钱交互）。

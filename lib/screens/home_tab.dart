@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/l10n.dart';
 import '../models/event.dart';
@@ -24,10 +25,6 @@ class HomeTab extends StatefulWidget {
 
 class _HomeTabState extends State<HomeTab> with RepoWatcherState {
   static const _recentCount = 3;
-
-  /// 首页提醒默认最多显示几条；更多的折叠在"全部 N 条"后面。
-  static const _reminderCount = 5;
-  bool _allReminders = false;
 
   late Future<(List<Person>, List<Event>)> _future;
 
@@ -67,79 +64,126 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.tabHome),
-        actions: const [SearchButton()],
-      ),
-      body: FutureBuilder<(List<Person>, List<Event>)>(
-        future: _future,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final (people, events) = snap.data!;
-          final reminders = upcomingReminders(people);
-          final byId = {for (final p in people) p.id: p};
-          final recent = [...events]
-            ..sort((a, b) => b.occurDate.compareTo(a.occurDate));
+      body: SafeArea(
+        child: FutureBuilder<(List<Person>, List<Event>)>(
+          future: _future,
+          builder: (context, snap) {
+            if (snap.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final (people, events) = snap.data!;
+            final reminders = upcomingReminders(people);
+            final byId = {for (final p in people) p.id: p};
+            final self = people.where((p) => p.isSelf).firstOrNull;
+            final recent = ([...events]
+                  ..sort((a, b) => b.occurDate.compareTo(a.occurDate)))
+                .take(_recentCount)
+                .toList();
 
-          return ListView(
-            padding: const EdgeInsets.only(bottom: Dim.fabClearance),
-            children: [
-              _Header(
-                t.sectionReminders,
-                action: reminders.length <= _reminderCount
-                    ? null
-                    : TextButton(
-                        onPressed: () =>
-                            setState(() => _allReminders = !_allReminders),
-                        child: Text(_allReminders
-                            ? t.showLess
-                            : t.showAllCount(reminders.length)),
-                      ),
-              ),
-              if (reminders.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: Dim.pad, vertical: 8),
-                  child: Text(t.homeNoReminders,
-                      style: TextStyle(color: scheme.onSurfaceVariant)),
-                )
-              else
-                for (final r in _allReminders
-                    ? reminders
-                    : reminders.take(_reminderCount))
-                  ReminderTile(item: r),
-              if (recent.isNotEmpty) ...[
-                const SizedBox(height: Dim.gap),
-                _Header(
-                  t.recentMemories,
-                  action: widget.onSeeAllMemories == null
-                      ? null
-                      : TextButton(
-                          onPressed: widget.onSeeAllMemories,
-                          child: Text(t.seeAll),
-                        ),
-                ),
-                for (final e in recent.take(_recentCount))
+            return ListView(
+              padding: const EdgeInsets.only(bottom: Dim.fabClearance),
+              children: [
+                _Greeting(selfName: self?.displayName),
+                _Header(t.sectionReminders),
+                if (reminders.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        Dim.pad, 0, Dim.pad, Dim.gap),
-                    child: EventCard(
-                        event: e, byId: byId, onTap: () => _openEvent(e)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: Dim.pad + 4, vertical: 8),
+                    child: Text(t.homeNoReminders,
+                        style: TextStyle(color: scheme.onSurfaceVariant)),
+                  )
+                else
+                  // 横向一排小卡：最近的一张实心强调；30 天内的都在，横滑查看。
+                  SizedBox(
+                    height: 132,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: Dim.pad + 4),
+                      itemCount: reminders.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) =>
+                          ReminderCard(item: reminders[i], highlight: i == 0),
+                    ),
                   ),
+                if (recent.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  _Header(
+                    t.recentMemories,
+                    action: widget.onSeeAllMemories == null
+                        ? null
+                        : TextButton(
+                            onPressed: widget.onSeeAllMemories,
+                            child: Text(t.seeAll),
+                          ),
+                  ),
+                  for (var i = 0; i < recent.length; i++)
+                    EventTimelineRow(
+                      event: recent[i],
+                      byId: byId,
+                      first: i == 0,
+                      last: i == recent.length - 1,
+                      onTap: () => _openEvent(recent[i]),
+                    ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'fab_home',
         onPressed: _addEvent,
         icon: const Icon(Icons.edit_note),
         label: Text(t.recordEntry),
+      ),
+    );
+  }
+}
+
+/// 顶部：日期 + 问候 + 搜索。
+class _Greeting extends StatelessWidget {
+  const _Greeting({this.selfName});
+
+  /// "我"的显示名；没起名（还叫"我"）时只问好不带名字。
+  final String? selfName;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+    final hello = switch (now.hour) {
+      < 11 => t.greetingMorning,
+      < 18 => t.greetingAfternoon,
+      _ => t.greetingEvening,
+    };
+    final name = selfName;
+    final title = name == null || name.isEmpty || name == '我'
+        ? hello
+        : t.greetingWithName(hello, name);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dim.pad + 4, 16, 12, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(DateFormat.MMMEd(locale).format(now),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 2),
+                Text(title, style: theme.textTheme.headlineSmall),
+              ],
+            ),
+          ),
+          const SearchButton(),
+        ],
       ),
     );
   }
@@ -152,16 +196,17 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Dim.pad, 8, 8, 4),
+      padding: EdgeInsets.fromLTRB(Dim.pad + 4, 8, 8, action == null ? 10 : 0),
       child: Row(
         children: [
           Expanded(
             child: Text(text,
                 style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13)),
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14)),
           ),
           ?action,
         ],

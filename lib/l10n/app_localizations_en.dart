@@ -55,12 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optionDark => 'Dark';
 
   @override
-  String get settingTheme => 'Theme';
-
-  @override
-  String get themeClean => 'Clean';
-
-  @override
   String get settingAppearance => 'Dark mode';
 
   @override
@@ -455,14 +449,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toastDeleted => 'Deleted';
 
   @override
-  String kinYouCall(String title) {
-    return 'You call them: $title';
-  }
+  String get kinYouCall => 'You call them';
 
   @override
-  String kinCallsYou(String title) {
-    return 'They call you: $title';
-  }
+  String get kinCallsYou => 'They call you';
 
   @override
   String viewpoint(String name) {
@@ -524,10 +514,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingKinDialect => 'Kinship terms';
 
   @override
-  String showAllCount(int count) {
-    return 'All $count';
+  String get greetingMorning => 'Good morning';
+
+  @override
+  String get greetingAfternoon => 'Good afternoon';
+
+  @override
+  String get greetingEvening => 'Good evening';
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
   }
 
   @override
-  String get showLess => 'Show less';
+  String get daysLater => 'days';
+
+  @override
+  String reminderBirthdayAge(int age) {
+    return 'Birthday · $age';
+  }
 }

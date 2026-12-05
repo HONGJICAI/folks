@@ -18,8 +18,6 @@
   "optionSystem": "跟随系统",
   "optionLight": "浅色",
   "optionDark": "深色",
-  "settingTheme": "主题风格",
-  "themeClean": "清爽",
   "settingAppearance": "深色模式",
   "settingAppLock": "应用锁",
   "settingBackup": "备份与导出",
@@ -156,8 +154,8 @@
 
   "toastSaved": "已保存",
   "toastDeleted": "已删除",
-  "kinYouCall": "你叫 TA：{title}",
-  "kinCallsYou": "TA 叫你：{title}",
+  "kinYouCall": "你叫 TA",
+  "kinCallsYou": "TA 叫你",
   "viewpoint": "视角：{name}",
   "viewAsThis": "以 TA 的视角看",
   "backToMe": "回到我",
@@ -176,6 +174,10 @@
   "appellationAuto": "自动推算：{title}。算错了或家里另有叫法再填",
   "appellationHelp": "会按关系自动推算，一般不用填",
   "settingKinDialect": "称呼习惯",
-  "showAllCount": "全部 {count} 条",
-  "showLess": "收起"
+  "greetingMorning": "早上好",
+  "greetingAfternoon": "下午好",
+  "greetingEvening": "晚上好",
+  "greetingWithName": "{greeting}，{name}",
+  "daysLater": "天后",
+  "reminderBirthdayAge": "生日 · {age} 岁"
 }

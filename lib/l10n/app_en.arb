@@ -191,5 +191,6 @@
   "genGreatGreatGrandchild": "Great-great-grandchildren",
   "appellationAuto": "Auto: {title}. Fill in only to override.",
   "@appellationAuto": {"placeholders": {"title": {"type": "String"}}},
-  "appellationHelp": "Worked out from relationships; usually leave blank."
+  "appellationHelp": "Worked out from relationships; usually leave blank.",
+  "settingKinDialect": "Kinship terms"
 }

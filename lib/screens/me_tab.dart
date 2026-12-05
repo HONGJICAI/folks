@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../l10n/l10n.dart';
 import '../locale_controller.dart';
 import '../models/person.dart';
+import '../kinship/kinship.dart';
 import '../settings_controller.dart';
 import '../util/repo_watcher.dart';
 import '../theme/app_theme.dart';
@@ -59,6 +60,7 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
           const _LanguageSetting(),
           const _ThemeSetting(),
           const _DarkModeSetting(),
+          const _KinDialectSetting(),
           const Divider(height: 24),
           _ComingSoonTile(icon: Icons.lock_outline, label: t.settingAppLock),
           _ComingSoonTile(
@@ -246,6 +248,30 @@ class _DarkModeSetting extends StatelessWidget {
         selected: {settings.themeMode},
         onSelectionChanged: (s) =>
             context.read<SettingsController>().setThemeMode(s.first),
+      ),
+    );
+  }
+}
+
+/// 称呼习惯：外公外婆 / 姥爷姥姥。称呼本身只有中文，选项不随界面语言翻译。
+class _KinDialectSetting extends StatelessWidget {
+  const _KinDialectSetting();
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<SettingsController>();
+    return ListTile(
+      leading: const Icon(Icons.record_voice_over_outlined),
+      title: Text(context.l10n.settingKinDialect),
+      trailing: SegmentedButton<KinDialect>(
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: KinDialect.standard, label: Text('外公·外婆')),
+          ButtonSegment(value: KinDialect.northern, label: Text('姥爷·姥姥')),
+        ],
+        selected: {settings.kinDialect},
+        onSelectionChanged: (s) =>
+            context.read<SettingsController>().setKinDialect(s.first),
       ),
     );
   }

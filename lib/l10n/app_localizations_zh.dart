@@ -512,4 +512,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appellationHelp => '会按关系自动推算，一般不用填';
+
+  @override
+  String get settingKinDialect => '称呼习惯';
 }

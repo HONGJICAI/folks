@@ -519,4 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appellationHelp =>
       'Worked out from relationships; usually leave blank.';
+
+  @override
+  String get settingKinDialect => 'Kinship terms';
 }

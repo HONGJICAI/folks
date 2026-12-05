@@ -7,6 +7,7 @@ import '../kinship/kinship.dart';
 import '../models/balance.dart';
 import '../models/event.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 import '../util/dates.dart';
@@ -303,12 +304,13 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
 
   /// 与"我"的互相称呼：(我叫 TA, TA 叫我)。本人、无"我"、或与我不相连时为 null。
   /// 我叫 TA 时，手填的称呼优先于推算结果。
-  (String, String)? _kinWithSelf(Person person, Map<int, Person> byId) {
+  (String, String)? _kinWithSelf(
+      Person person, Map<int, Person> byId, KinDialect dialect) {
     final self = byId.values.where((p) => p.isSelf).firstOrNull;
     if (self == null || self.id == person.id) return null;
     final all = byId.values.toList();
-    final mine = kinshipBetween(self.id, person.id, all);
-    final theirs = kinshipBetween(person.id, self.id, all);
+    final mine = kinshipBetween(self.id, person.id, all, dialect: dialect);
+    final theirs = kinshipBetween(person.id, self.id, all, dialect: dialect);
     if (mine == null || theirs == null) return null;
     return (person.customAppellation ?? mine.title, theirs.title);
   }
@@ -325,7 +327,8 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     return ListView(
             padding: const EdgeInsets.all(Dim.pad),
             children: [
-              _Header(person: person, kin: _kinWithSelf(person, data.byId)),
+              _Header(person: person, kin: _kinWithSelf(
+                      person, data.byId, watchKinDialect(context))),
               const SizedBox(height: Dim.gap),
               if (person.group == PersonGroup.family ||
                   person.fatherId != null ||

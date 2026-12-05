@@ -174,5 +174,6 @@
   "genGreatGreatGrand": "高祖辈",
   "genGreatGreatGrandchild": "玄孙辈",
   "appellationAuto": "自动推算：{title}。算错了或家里另有叫法再填",
-  "appellationHelp": "会按关系自动推算，一般不用填"
+  "appellationHelp": "会按关系自动推算，一般不用填",
+  "settingKinDialect": "称呼习惯"
 }

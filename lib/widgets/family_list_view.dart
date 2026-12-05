@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../kinship/kin_view.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import 'avatar.dart';
 import 'viewpoint_bar.dart';
@@ -27,7 +28,8 @@ class FamilyListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final view = KinView.of(people, viewerId);
+    final view =
+        KinView.of(people, viewerId, dialect: watchKinDialect(context));
     final groups = familyListGroups(people, view);
     final t = context.l10n;
     final scheme = Theme.of(context).colorScheme;

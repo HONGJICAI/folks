@@ -1,7 +1,9 @@
 // 冒烟测试：App 能起来，且底部四个 Tab 都在。
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
+import 'package:folks/data/repository.dart';
 import 'package:folks/l10n/l10n.dart';
 import 'package:folks/main.dart';
 import 'package:folks/models/person.dart';
@@ -180,5 +182,33 @@ void main() {
 
     expect(find.textContaining('你叫 TA：'), findsOneWidget);
     expect(find.textContaining('TA 叫你：'), findsOneWidget);
+  });
+
+  testWidgets('我 Tab 切换称呼习惯 → 家族树里外公变姥爷', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    // 给默认样例的妈妈补一位父亲，好让树里出现"外公"
+    final ctx = tester.element(find.byType(Scaffold).first);
+    final repo = Provider.of<FolksRepository>(ctx, listen: false);
+    final mom = (await repo.getAllPersons()).firstWhere((p) => p.name == '李秀兰');
+    final grandpa = await repo.addPerson(const Person(
+        id: 0, name: '李老爷子', gender: Gender.male, group: PersonGroup.family));
+    await repo.setParent(mom.id, grandpa.id, asFather: true);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    expect(find.text('外公'), findsOneWidget);
+
+    await tester.tap(find.text('我').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('姥爷·姥姥'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    expect(find.text('姥爷'), findsOneWidget);
+    expect(find.text('外公'), findsNothing);
   });
 }

@@ -6,14 +6,15 @@ class KinView {
   KinView._(this.viewerId, this.selfId, this.kin, this._byId);
 
   /// [preferredViewerId] 为 null 或已不存在（被删）时回到"我"。
-  factory KinView.of(List<Person> people, int? preferredViewerId) {
+  factory KinView.of(List<Person> people, int? preferredViewerId,
+      {KinDialect dialect = KinDialect.standard}) {
     final byId = {for (final p in people) p.id: p};
     final selfId = people.where((p) => p.isSelf).firstOrNull?.id;
     final viewerId =
         byId.containsKey(preferredViewerId) ? preferredViewerId : selfId;
     final kin = viewerId == null
         ? const <int, Kinship>{}
-        : kinshipFrom(viewerId, people);
+        : kinshipFrom(viewerId, people, dialect: dialect);
     return KinView._(viewerId, selfId, kin, byId);
   }
 

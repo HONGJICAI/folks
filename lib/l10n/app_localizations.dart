@@ -1039,6 +1039,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Worked out from relationships; usually leave blank.'**
   String get appellationHelp;
+
+  /// No description provided for @settingKinDialect.
+  ///
+  /// In en, this message translates to:
+  /// **'Kinship terms'**
+  String get settingKinDialect;
 }
 
 class _AppLocalizationsDelegate

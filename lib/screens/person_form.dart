@@ -6,6 +6,7 @@ import '../data/repository.dart';
 import '../kinship/kinship.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar.dart';
 import '../widgets/tag_suggestions.dart';
@@ -115,10 +116,12 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name.text = e.name;
       _realName.text = e.realName ?? '';
       _appellation.text = e.customAppellation ?? '';
+      final dialect = readKinDialect(context);
       _repo.getAllPersons().then((all) {
         final self = all.where((p) => p.isSelf).firstOrNull;
         if (self == null || self.id == e.id || !mounted) return;
-        setState(() => _autoTitle = kinshipBetween(self.id, e.id, all)?.title);
+        setState(() => _autoTitle =
+            kinshipBetween(self.id, e.id, all, dialect: dialect)?.title);
       });
       _phone.text = e.phone ?? '';
       _email.text = e.email ?? '';

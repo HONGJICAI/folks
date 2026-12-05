@@ -522,4 +522,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingKinDialect => 'Kinship terms';
+
+  @override
+  String showAllCount(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String get showLess => 'Show less';
 }

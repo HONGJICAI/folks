@@ -25,6 +25,10 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> with RepoWatcherState {
   static const _recentCount = 3;
 
+  /// 首页提醒默认最多显示几条；更多的折叠在"全部 N 条"后面。
+  static const _reminderCount = 5;
+  bool _allReminders = false;
+
   late Future<(List<Person>, List<Event>)> _future;
 
   @override
@@ -84,7 +88,18 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
           return ListView(
             padding: const EdgeInsets.only(bottom: Dim.fabClearance),
             children: [
-              _Header(t.sectionReminders),
+              _Header(
+                t.sectionReminders,
+                action: reminders.length <= _reminderCount
+                    ? null
+                    : TextButton(
+                        onPressed: () =>
+                            setState(() => _allReminders = !_allReminders),
+                        child: Text(_allReminders
+                            ? t.showLess
+                            : t.showAllCount(reminders.length)),
+                      ),
+              ),
               if (reminders.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -93,7 +108,10 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
                       style: TextStyle(color: scheme.onSurfaceVariant)),
                 )
               else
-                for (final r in reminders) ReminderTile(item: r),
+                for (final r in _allReminders
+                    ? reminders
+                    : reminders.take(_reminderCount))
+                  ReminderTile(item: r),
               if (recent.isNotEmpty) ...[
                 const SizedBox(height: Dim.gap),
                 _Header(

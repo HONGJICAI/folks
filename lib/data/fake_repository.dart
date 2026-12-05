@@ -510,7 +510,7 @@ class FakeRepository implements FolksRepository {
       Person(id: 5, name: '张建国', gender: Gender.male, birthDate: DateTime(1975), fatherId: 3, motherId: 4, spouseId: 13, group: fam),
       Person(id: 7, name: '张建红', gender: Gender.female, birthDate: DateTime(1978), fatherId: 3, motherId: 4, spouseId: 9, group: fam),
       Person(id: 9, name: '周海涛', gender: Gender.male, birthDate: DateTime(1976), spouseId: 7, marriedIn: true, group: fam),
-      Person(id: 10, name: '张伟', gender: Gender.male, birthDate: DateTime(2000), fatherId: 6, motherId: 8, spouseId: 39, group: fam),
+      Person(id: 10, name: '张伟', gender: Gender.male, birthDate: DateTime(2000, 1, 15), fatherId: 6, motherId: 8, spouseId: 39, group: fam),
       Person(id: 39, name: '吴静', gender: Gender.female, birthDate: DateTime(2001), spouseId: 10, marriedIn: true, group: fam),
       Person(id: 40, name: '张子轩', gender: Gender.male, birthDate: DateTime(2023), fatherId: 10, motherId: 39, group: fam),
       // 祖辈（母系）
@@ -549,9 +549,51 @@ class FakeRepository implements FolksRepository {
       const Person(id: 22, name: '张欣怡', gender: Gender.female, fatherId: 17, motherId: 18, group: fam),
     ];
     for (final p in people) {
+      // 只写了年份的（DateTime(1990) → 1月1日）标成"只知年份"：
+      // 否则会被当成 1 月 1 日的确切生日，年底时首页提醒一下子冒出几十条。
+      final b = p.birthDate;
+      _persons[p.id] = b != null && b.month == 1 && b.day == 1
+          ? p.copyWith(birthPrecision: BirthPrecision.year)
+          : p;
+    }
+
+    // 圈子：朋友、同事、邻居、老师……平面 + 标签。生日有近有远，演示首页提醒。
+    final now = DateTime.now();
+    DateTime inDays(int year, int days) {
+      final d = now.add(Duration(days: days));
+      return DateTime(year, d.month, d.day);
+    }
+
+    const circle = PersonGroup.circle;
+    final friends = <Person>[
+      Person(id: 41, name: '周子豪', gender: Gender.male, birthDate: DateTime(1999, 8, 12), phone: '13700001111', tags: const ['大学室友', '骑行搭子'], group: circle),
+      Person(id: 42, name: '林思雨', gender: Gender.female, birthDate: inDays(2000, 3), tags: const ['大学室友'], group: circle),
+      Person(id: 43, name: '赵一鸣', gender: Gender.male, birthDate: DateTime(1988, 3, 20), tags: const ['前公司同事', '导师'], group: circle),
+      Person(id: 44, name: '孙佳', gender: Gender.female, birthDate: inDays(1995, 12), tags: const ['现同事'], group: circle),
+      Person(id: 45, name: '吴建', gender: Gender.male, birthDate: DateTime(1975), birthPrecision: BirthPrecision.year, tags: const ['邻居'], group: circle),
+      Person(id: 46, name: '何晴', gender: Gender.female, birthDate: DateTime(1998, 11, 2), email: 'heqing@example.com', tags: const ['高中同学'], group: circle),
+      Person(id: 47, name: '郭磊', gender: Gender.male, birthDate: inDays(1990, 20), tags: const ['客户'], group: circle),
+      Person(id: 48, name: '唐小雅', gender: Gender.female, birthDate: DateTime(2001, 7, 7), tags: const ['骑行搭子'], group: circle),
+      Person(id: 49, name: '马文', realName: '马文娟', gender: Gender.female, birthDate: DateTime(1965), birthPrecision: BirthPrecision.year, tags: const ['高中老师'], group: circle),
+      const Person(id: 50, name: '钱多多', gender: Gender.male, tags: ['球友', '现同事'], group: circle),
+    ];
+    for (final p in friends) {
       _persons[p.id] = p;
     }
-    _personSeq = 40;
+    _personSeq = 50;
+
+    // 回忆：家人与圈子都有，含人情往来（有/无金额）。
+    for (final e in [
+      Event(id: _nextEventId, type: EventType.experience, title: '大学室友毕业五周年聚会', occurDate: DateTime(2025, 6, 21), boundPersonIds: const [41, 42], tags: const ['聚会']),
+      Event(id: _nextEventId, type: EventType.material, title: '子豪结婚随礼', occurDate: DateTime(2025, 10, 1), direction: MoneyDirection.expense, amount: 1000, boundPersonIds: const [41], tags: const ['婚礼']),
+      Event(id: _nextEventId, type: EventType.experience, title: '和老赵吃饭聊职业规划', occurDate: DateTime(2025, 3, 8), boundPersonIds: const [43], detail: '建议先把手上的项目做深。'),
+      Event(id: _nextEventId, type: EventType.material, title: '邻居吴叔送的腊肉', occurDate: DateTime(2026, 1, 20), direction: MoneyDirection.income, boundPersonIds: const [45]),
+      Event(id: _nextEventId, type: EventType.experience, title: '周末骑行环湖', occurDate: DateTime(2026, 4, 12), boundPersonIds: const [41, 48], tags: const ['骑行']),
+      Event(id: _nextEventId, type: EventType.experience, title: '回老家给爷爷奶奶过金婚', occurDate: DateTime(2025, 10, 5), boundPersonIds: const [3, 4, 5, 13, 21, 22], tags: const ['家宴']),
+      Event(id: _nextEventId, type: EventType.material, title: '给张浩然的满月红包（爷爷给）', occurDate: DateTime(2024, 2, 1), direction: MoneyDirection.income, amount: 2000, boundPersonIds: const [5, 21]),
+    ]) {
+      _put2(e);
+    }
     _notify();
   }
 

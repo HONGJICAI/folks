@@ -14,7 +14,7 @@ void main() {
   setUp(() async {
     final repo = FakeRepository();
     await repo.loadSampleFamily();
-    people = await repo.getAllPersons();
+    people = await repo.getPersonsByGroup(PersonGroup.family);
   });
 
   List<String> namesIn(List<(int?, List<Person>)> groups, int? gen) => groups

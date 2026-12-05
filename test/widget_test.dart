@@ -8,6 +8,7 @@ import 'package:folks/l10n/l10n.dart';
 import 'package:folks/main.dart';
 import 'package:folks/models/person.dart';
 import 'package:folks/widgets/family_tree_chart.dart';
+import 'package:folks/widgets/reminders.dart';
 
 /// 把测试固定到中文 locale，断言才稳定（否则默认英文）。
 void _useChinese(WidgetTester tester) {
@@ -211,4 +212,37 @@ void main() {
     expect(find.text('姥爷'), findsOneWidget);
     expect(find.text('外公'), findsNothing);
   });
+
+  testWidgets('首页提醒最多 5 条，其余折叠在"全部 N 条"', (WidgetTester tester) async {
+    _useChinese(tester);
+    // 视口拉高，展开后的列表才会全部构建（ListView 懒加载）。
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    final ctx = tester.element(find.byType(Scaffold).first);
+    final repo = Provider.of<FolksRepository>(ctx, listen: false);
+    final soon = DateTime.now().add(const Duration(days: 2));
+    for (var i = 0; i < 6; i++) {
+      await repo.addPerson(Person(
+          id: 0,
+          name: '寿星$i',
+          birthDate: DateTime(1990, soon.month, soon.day),
+          group: PersonGroup.circle));
+    }
+    await tester.pumpAndSettle();
+
+    final total = find.byType(ReminderTile).evaluate().length;
+    expect(total, 5);
+    final more = find.textContaining(RegExp(r'^全部 \d+ 条$'));
+    expect(more, findsOneWidget);
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReminderTile).evaluate().length, greaterThan(5));
+    await tester.tap(find.text('收起'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReminderTile).evaluate().length, 5);
+  });
 }
+

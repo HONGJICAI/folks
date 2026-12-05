@@ -515,4 +515,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingKinDialect => '称呼习惯';
+
+  @override
+  String showAllCount(int count) {
+    return '全部 $count 条';
+  }
+
+  @override
+  String get showLess => '收起';
 }

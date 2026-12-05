@@ -192,5 +192,8 @@
   "appellationAuto": "Auto: {title}. Fill in only to override.",
   "@appellationAuto": {"placeholders": {"title": {"type": "String"}}},
   "appellationHelp": "Worked out from relationships; usually leave blank.",
-  "settingKinDialect": "Kinship terms"
+  "settingKinDialect": "Kinship terms",
+  "showAllCount": "All {count}",
+  "showLess": "Show less",
+  "@showAllCount": {"placeholders": {"count": {"type": "int"}}}
 }

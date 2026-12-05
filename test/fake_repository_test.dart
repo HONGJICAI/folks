@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:folks/data/fake_repository.dart';
 import 'package:folks/models/event.dart';
 import 'package:folks/models/person.dart';
+import 'package:folks/widgets/reminders.dart';
 
 void main() {
   group('FakeRepository 关系一致性', () {
@@ -214,4 +215,16 @@ void main() {
       expect(fired, greaterThan(0));
     });
   });
+
+  test('复杂样例：只写了年份的生日不进提醒（年底不会冒出一堆 1 月 1 日）', () async {
+    final repo = FakeRepository();
+    await repo.loadSampleFamily();
+    final people = await repo.getAllPersons();
+    final yearEnd = upcomingReminders(people, now: DateTime(2026, 12, 5));
+    expect(yearEnd.where((r) => r.person.group == PersonGroup.family), isEmpty);
+    // 圈子朋友也在样例里
+    expect(people.where((p) => p.group == PersonGroup.circle).length,
+        greaterThanOrEqualTo(8));
+  });
 }
+

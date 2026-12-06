@@ -98,6 +98,55 @@ void main() {
     expect(find.text('林婷'), findsNothing);
   });
 
+  testWidgets('快速添加多人：每人选性别才能添加，统一打标签，加完筛到这批人',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('圈子').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.person_add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('快速添加多人'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextField, '名字'), '周子豪 林思雨，赵一鸣、陈晓明');
+    await tester.pumpAndSettle();
+    expect(find.text('还有 4 人没选性别'), findsOneWidget);
+    expect(find.text('圈子里已经有叫这个名字的人'), findsOneWidget); // 陈晓明
+    final submit = find.widgetWithText(FilledButton, '添加 4 人');
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+
+    // 删掉两行，剩下的先全设为男，再把林思雨改成女
+    Finder rowOf(String name) =>
+        find.ancestor(of: find.text(name), matching: find.byType(Row)).first;
+    for (final n in ['赵一鸣', '陈晓明']) {
+      await tester.tap(
+          find.descendant(of: rowOf(n), matching: find.byIcon(Icons.close)));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('全设为男'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: rowOf('林思雨'), matching: find.text('女')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('没选性别'), findsNothing);
+
+    await tester.enterText(
+        find.widgetWithText(TextField, '标签（这批人都会打上）'), '大学室友');
+    await tester.tap(find.widgetWithText(FilledButton, '添加 2 人'));
+    await tester.pumpAndSettle();
+
+    // 回到圈子，已筛到 #大学室友：陈晓明 + 新加的两位，林婷不在
+    expect(find.text('已添加 2 人'), findsOneWidget);
+    expect(find.text('周子豪'), findsOneWidget);
+    expect(find.text('林思雨'), findsOneWidget);
+    expect(find.text('陈晓明'), findsOneWidget);
+    expect(find.text('林婷'), findsNothing);
+  });
+
   testWidgets('复杂样例：随行家人的几种情况', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());

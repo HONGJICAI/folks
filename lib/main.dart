@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'backup/backup_controller.dart';
 import 'data/fake_repository.dart';
 import 'data/repository.dart';
 import 'l10n/l10n.dart';
 import 'locale_controller.dart';
+import 'lock/biometrics.dart';
+import 'lock/lock_controller.dart';
+import 'lock/lock_screen.dart';
 import 'screens/home_tab.dart';
 import 'screens/me_tab.dart';
 import 'screens/memory_tab.dart';
@@ -26,6 +30,10 @@ class FolksApp extends StatelessWidget {
         Provider<FolksRepository>(create: (_) => FakeRepository()),
         ChangeNotifierProvider(create: (_) => LocaleController()),
         ChangeNotifierProvider(create: (_) => SettingsController()),
+        ChangeNotifierProvider(create: (_) => BackupController()),
+        ChangeNotifierProvider(
+            create: (_) =>
+                LockController(biometrics: FakeBiometrics())..lockOnLaunch()),
       ],
       child: Consumer2<LocaleController, SettingsController>(
         builder: (context, localeCtrl, settings, _) => MaterialApp(
@@ -37,6 +45,8 @@ class FolksApp extends StatelessWidget {
           locale: localeCtrl.locale, // null = 跟随系统
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
+          // 应用锁盖在所有页面之上（含弹出的页面），见 LockGate。
+          builder: (context, child) => LockGate(child: child!),
           home: const HomeShell(),
         ),
       ),

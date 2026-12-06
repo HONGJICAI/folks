@@ -63,9 +63,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingBackup => '备份与导出';
 
   @override
-  String get settingImport => '从通讯录导入';
-
-  @override
   String get settingAbout => '关于';
 
   @override
@@ -79,9 +76,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearDataDone => '数据已清空';
-
-  @override
-  String get comingSoon => '待实现';
 
   @override
   String get meNoSelf => '还没设置\"我\"。打开某位家族成员，把 TA 标记为你自己。';
@@ -566,5 +560,240 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String unlinkConfirmBody(String who, String owner, String relation) {
     return '$who将不再是$owner的$relation。两个人都还在，之后可以重新关联。';
+  }
+
+  @override
+  String get lockEnable => '开启应用锁';
+
+  @override
+  String get lockEnableHint => '打开 App 时需要输入 PIN';
+
+  @override
+  String get lockChangePin => '修改 PIN';
+
+  @override
+  String get lockBiometric => '指纹 / 面容解锁';
+
+  @override
+  String get lockRelockAfter => '离开多久后上锁';
+
+  @override
+  String get relockImmediately => '立即';
+
+  @override
+  String relockMinutes(int n) {
+    return '$n 分钟';
+  }
+
+  @override
+  String get lockNow => '现在锁定';
+
+  @override
+  String get lockForgetNote => 'PIN 只保存在这台设备上，忘了没法找回，只能清空数据重来，或者用备份恢复。';
+
+  @override
+  String get lockOn => '应用锁已开启';
+
+  @override
+  String get lockOff => '应用锁已关闭';
+
+  @override
+  String get lockPinChanged => 'PIN 已修改';
+
+  @override
+  String get statusOn => '已开启';
+
+  @override
+  String get statusOff => '未开启';
+
+  @override
+  String get pinEnterToUnlock => '输入 PIN 解锁';
+
+  @override
+  String get pinCreate => '设置 4 位 PIN';
+
+  @override
+  String get pinConfirm => '再输入一次';
+
+  @override
+  String get pinMismatch => '两次输入不一样，请重新设置';
+
+  @override
+  String get pinEnterCurrent => '输入当前 PIN';
+
+  @override
+  String pinWrong(int left) {
+    return 'PIN 不对，还可以试 $left 次';
+  }
+
+  @override
+  String pinLockedOut(int seconds) {
+    return '试错太多次，请 $seconds 秒后再试';
+  }
+
+  @override
+  String get pinForgot => '忘记 PIN？';
+
+  @override
+  String get pinForgotBody => 'PIN 只保存在这台设备上，没法找回。\n\n可以清空所有数据并关闭应用锁，之后再从备份恢复。';
+
+  @override
+  String get pinForgotClear => '清空数据';
+
+  @override
+  String get pinForgotClearConfirm => '确定清空？所有人和回忆都会被删除，不可撤销。';
+
+  @override
+  String get biometricUnlock => '用指纹解锁';
+
+  @override
+  String get biometricFakeTitle => '模拟指纹验证';
+
+  @override
+  String get biometricFakeBody => '这是演示用的模拟验证，接入真实指纹后会换成系统的验证界面。';
+
+  @override
+  String get biometricFakeOk => '验证成功';
+
+  @override
+  String backupLast(String when) {
+    return '上次备份：$when';
+  }
+
+  @override
+  String get backupNever => '还没有备份过';
+
+  @override
+  String get backupOverdue => '已经很久没备份了。换手机或误删时，没有备份就找不回来。';
+
+  @override
+  String get backupNow => '立即备份';
+
+  @override
+  String get backupDone => '备份已生成';
+
+  @override
+  String backupContents(int people, int events, int photos) {
+    return '$people 人 · $events 条回忆 · $photos 张照片';
+  }
+
+  @override
+  String get backupShare => '分享…';
+
+  @override
+  String get backupSaveTo => '保存到…';
+
+  @override
+  String get backupDemo => '演示：接入存储后会打开系统面板';
+
+  @override
+  String get backupRestore => '从备份恢复';
+
+  @override
+  String get backupRestoreTitle => '用这份备份替换当前数据？';
+
+  @override
+  String backupRestoreBody(
+    String when,
+    String contents,
+    int people,
+    int events,
+  ) {
+    return '备份时间：$when\n备份内容：$contents\n\n当前的 $people 人、$events 条回忆会被替换，不可撤销。建议先备份一次当前数据。';
+  }
+
+  @override
+  String get backupRestoreConfirm => '替换';
+
+  @override
+  String get backupRestoreDemo => '演示：接入存储后才会真正恢复';
+
+  @override
+  String get backupAuto => '自动备份';
+
+  @override
+  String get backupAutoHint => '定期在你选的文件夹里存一份，只保留最近 5 份';
+
+  @override
+  String get backupFrequency => '频率';
+
+  @override
+  String get backupDaily => '每天';
+
+  @override
+  String get backupWeekly => '每周';
+
+  @override
+  String get backupFolder => '备份位置';
+
+  @override
+  String get backupFolderNone => '还没选，点一下选择文件夹';
+
+  @override
+  String get backupFakeFolder => '下载/Folks 备份';
+
+  @override
+  String get backupNote => '备份文件包含所有人物、回忆和照片，没有加密，请放在安全的地方。';
+
+  @override
+  String aboutVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get aboutTagline => '记住身边的亲戚朋友，理清彼此的关系，留住共同的回忆。';
+
+  @override
+  String get aboutPrivacyTitle => '隐私';
+
+  @override
+  String get aboutPrivacyLocal => '所有数据只存在这台设备上，不会上传。';
+
+  @override
+  String get aboutLicenses => '开源许可';
+
+  @override
+  String get quickAddTitle => '快速添加';
+
+  @override
+  String get quickAddMenu => '快速添加多人';
+
+  @override
+  String get quickAddMenuHint => '一次输入好几个名字，统一打标签';
+
+  @override
+  String get addOneMenuHint => '填写完整资料';
+
+  @override
+  String get quickAddNamesLabel => '名字';
+
+  @override
+  String get quickAddNamesHint => '输入或粘贴名字，用空格、逗号或换行隔开';
+
+  @override
+  String get quickAddAllMale => '全设为男';
+
+  @override
+  String get quickAddAllFemale => '全设为女';
+
+  @override
+  String get quickAddSameName => '圈子里已经有叫这个名字的人';
+
+  @override
+  String get quickAddTagsLabel => '标签（这批人都会打上）';
+
+  @override
+  String quickAddSubmit(int n) {
+    return '添加 $n 人';
+  }
+
+  @override
+  String quickAddMissingGender(int n) {
+    return '还有 $n 人没选性别';
+  }
+
+  @override
+  String quickAddDone(int n) {
+    return '已添加 $n 人';
   }
 }

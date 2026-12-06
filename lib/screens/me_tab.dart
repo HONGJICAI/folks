@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../backup/backup_controller.dart';
 import '../l10n/l10n.dart';
 import '../locale_controller.dart';
+import '../lock/lock_controller.dart';
 import '../models/person.dart';
 import '../kinship/kinship.dart';
 import '../settings_controller.dart';
 import '../util/repo_watcher.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar.dart';
+import 'about_page.dart';
+import 'backup_page.dart';
+import 'lock_settings.dart';
 import 'person_detail.dart';
 
 /// 「我」Tab：自我资料卡 + 设置。（近期提醒已移到首页）
@@ -61,12 +66,15 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
           const _DarkModeSetting(),
           const _KinDialectSetting(),
           const Divider(height: 24),
-          _ComingSoonTile(icon: Icons.lock_outline, label: t.settingAppLock),
-          _ComingSoonTile(
-              icon: Icons.backup_outlined, label: t.settingBackup),
-          _ComingSoonTile(
-              icon: Icons.contacts_outlined, label: t.settingImport),
-          _ComingSoonTile(icon: Icons.info_outline, label: t.settingAbout),
+          const _LockTile(),
+          const _BackupTile(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(t.settingAbout),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const AboutPage())),
+          ),
           const Divider(height: 24),
           ListTile(
             leading: Icon(Icons.delete_forever_outlined,
@@ -251,22 +259,52 @@ class _KinDialectSetting extends StatelessWidget {
   }
 }
 
-class _ComingSoonTile extends StatelessWidget {
-  const _ComingSoonTile({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
+class _LockTile extends StatelessWidget {
+  const _LockTile();
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final t = context.l10n;
+    final on = context.select<LockController, bool>((c) => c.enabled);
     return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: Text(context.l10n.comingSoon,
-          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
-      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$label · ${context.l10n.comingSoon}')),
-      ),
+      leading: const Icon(Icons.lock_outline),
+      title: Text(t.settingAppLock),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(on ? t.statusOn : t.statusOff,
+            style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const Icon(Icons.chevron_right),
+      ]),
+      onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const LockSettingsPage())),
+    );
+  }
+}
+
+/// 备份入口：副标题是上次备份时间；太久没备份就标红。
+class _BackupTile extends StatelessWidget {
+  const _BackupTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final backup = context.watch<BackupController>();
+    final scheme = Theme.of(context).colorScheme;
+    final last = backup.lastBackupAt;
+    return ListTile(
+      leading: Icon(
+          backup.overdue ? Icons.warning_amber_rounded : Icons.backup_outlined,
+          color: backup.overdue ? scheme.error : null),
+      title: Text(t.settingBackup),
+      subtitle: Text(
+          last == null
+              ? t.backupNever
+              : t.backupLast(lastBackupLabel(context, last)),
+          style: backup.overdue ? TextStyle(color: scheme.error) : null),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const BackupPage())),
     );
   }
 }

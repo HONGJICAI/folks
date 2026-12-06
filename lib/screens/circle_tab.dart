@@ -12,6 +12,7 @@ import '../widgets/search_button.dart';
 import '../widgets/rebuild_on_fonts_change.dart';
 import 'person_detail.dart';
 import 'person_form.dart';
+import 'quick_add_page.dart';
 
 /// 圈子 Tab：平铺展示朋友，每人一行、标签挂在名下；顶部按标签筛选。
 class CircleTab extends StatefulWidget {
@@ -26,6 +27,10 @@ class CircleTab extends StatefulWidget {
 
 class _CircleTabState extends State<CircleTab> with RepoWatcherState {
   late Future<List<Person>> _future;
+
+  /// 快速添加后让列表筛到这批人打的标签；[_focusSeq] 每次加一，重复同一标签也能生效。
+  String? _focusTag;
+  int _focusSeq = 0;
 
   @override
   void initState() {
@@ -42,6 +47,44 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
     setState(() {
       _future = _load();
     });
+  }
+
+  /// "+"：添加一个人（完整表单）或快速添加多人。
+  Future<void> _chooseAdd() async {
+    final t = context.l10n;
+    final quick = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.person_add_alt),
+              title: Text(t.addFriend),
+              subtitle: Text(t.addOneMenuHint),
+              onTap: () => Navigator.pop(ctx, false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.group_add_outlined),
+              title: Text(t.quickAddMenu),
+              subtitle: Text(t.quickAddMenuHint),
+              onTap: () => Navigator.pop(ctx, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (quick == null || !mounted) return;
+    if (!quick) return _addFriend();
+    final tag = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => const QuickAddPage()));
+    if (tag == null) return;
+    setState(() {
+      // 打了标签就筛到这批人；没打标签就回到"全部"。
+      _focusTag = tag.isEmpty ? null : tag;
+      _focusSeq++;
+    });
+    reload();
   }
 
   Future<void> _addFriend() async {
@@ -70,10 +113,12 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
       body: FutureBuilder<List<Person>>(
         future: _future,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
+          // 只有第一次加载转圈；之后刷新保留旧列表直到新数据到（不拆掉列表，
+          // 筛选、滚动位置都留着）。
+          if (!snap.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-          final people = snap.data ?? const <Person>[];
+          final people = snap.data!;
           if (people.isEmpty) {
             return EmptyHint(
               icon: Icons.groups_outlined,
@@ -82,12 +127,16 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
               onAction: _addFriend,
             );
           }
-          return _FriendList(people: people, onOpen: _openPerson);
+          return _FriendList(
+              people: people,
+              onOpen: _openPerson,
+              focusTag: _focusTag,
+              focusSeq: _focusSeq);
         },
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'fab_circle',
-        onPressed: _addFriend,
+        onPressed: _chooseAdd,
         child: const Icon(Icons.person_add),
       ),
     );
@@ -97,9 +146,18 @@ class _CircleTabState extends State<CircleTab> with RepoWatcherState {
 /// 平铺列表：每人只出现一次，标签挂在名字下方；顶部单选标签筛选条。
 /// （旧版按标签分组，多标签的人会在多个分组里重复出现。）
 class _FriendList extends StatefulWidget {
-  const _FriendList({required this.people, required this.onOpen});
+  const _FriendList({
+    required this.people,
+    required this.onOpen,
+    this.focusTag,
+    this.focusSeq = 0,
+  });
   final List<Person> people;
   final void Function(int personId) onOpen;
+
+  /// 外面要求筛到的标签（null = 全部），[focusSeq] 变了才生效。
+  final String? focusTag;
+  final int focusSeq;
 
   @override
   State<_FriendList> createState() => _FriendListState();
@@ -108,6 +166,13 @@ class _FriendList extends StatefulWidget {
 class _FriendListState extends State<_FriendList> {
   /// null = 全部；'' = 未分组（无标签）；其它 = 某个标签。
   String? _tagFilter;
+
+  @override
+  void didUpdateWidget(_FriendList old) {
+    super.didUpdateWidget(old);
+    // 外面要求筛到某个标签（快速添加完成后）。
+    if (widget.focusSeq != old.focusSeq) _tagFilter = widget.focusTag;
+  }
 
   @override
   Widget build(BuildContext context) {

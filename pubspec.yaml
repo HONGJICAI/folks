@@ -49,6 +49,7 @@ dependencies:
   # 导出/打开原图（web 新标签页可另存；移动端外部打开）。
   url_launcher: ^6.3.0
   lpinyin: ^2.0.3
+  clock: ^1.1.2
 
 dev_dependencies:
   flutter_test:

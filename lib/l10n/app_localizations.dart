@@ -206,12 +206,6 @@ abstract class AppLocalizations {
   /// **'Backup & export'**
   String get settingBackup;
 
-  /// No description provided for @settingImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Import from contacts'**
-  String get settingImport;
-
   /// No description provided for @settingAbout.
   ///
   /// In en, this message translates to:
@@ -241,12 +235,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All data cleared'**
   String get clearDataDone;
-
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
 
   /// No description provided for @meNoSelf.
   ///
@@ -1141,6 +1129,431 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{who} will no longer be {owner}\'s {relation}. Both people stay and can be linked again later.'**
   String unlinkConfirmBody(String who, String owner, String relation);
+
+  /// No description provided for @lockEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get lockEnable;
+
+  /// No description provided for @lockEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a PIN to open the app'**
+  String get lockEnableHint;
+
+  /// No description provided for @lockChangePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get lockChangePin;
+
+  /// No description provided for @lockBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint / face unlock'**
+  String get lockBiometric;
+
+  /// No description provided for @lockRelockAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after leaving for'**
+  String get lockRelockAfter;
+
+  /// No description provided for @relockImmediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get relockImmediately;
+
+  /// No description provided for @relockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} min'**
+  String relockMinutes(int n);
+
+  /// No description provided for @lockNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock now'**
+  String get lockNow;
+
+  /// No description provided for @lockForgetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN is stored only on this device. If you forget it, it can\'t be recovered: you can only clear all data or restore from a backup.'**
+  String get lockForgetNote;
+
+  /// No description provided for @lockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on'**
+  String get lockOn;
+
+  /// No description provided for @lockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is off'**
+  String get lockOff;
+
+  /// No description provided for @lockPinChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN changed'**
+  String get lockPinChanged;
+
+  /// No description provided for @statusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get statusOn;
+
+  /// No description provided for @statusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get statusOff;
+
+  /// No description provided for @pinEnterToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN to unlock'**
+  String get pinEnterToUnlock;
+
+  /// No description provided for @pinCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a 4-digit PIN'**
+  String get pinCreate;
+
+  /// No description provided for @pinConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter it again'**
+  String get pinConfirm;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs didn\'t match. Try again.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinEnterCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get pinEnterCurrent;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. {left} tries left.'**
+  String pinWrong(int left);
+
+  /// No description provided for @pinLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Try again in {seconds}s.'**
+  String pinLockedOut(int seconds);
+
+  /// No description provided for @pinForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get pinForgot;
+
+  /// No description provided for @pinForgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN is stored only on this device and can\'t be recovered.\n\nYou can clear all data and turn off the app lock, then restore from a backup.'**
+  String get pinForgotBody;
+
+  /// No description provided for @pinForgotClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data'**
+  String get pinForgotClear;
+
+  /// No description provided for @pinForgotClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear everything? All people and memories will be deleted. This can\'t be undone.'**
+  String get pinForgotClearConfirm;
+
+  /// No description provided for @biometricUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get biometricUnlock;
+
+  /// No description provided for @biometricFakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated fingerprint'**
+  String get biometricFakeTitle;
+
+  /// No description provided for @biometricFakeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a simulated check for the demo. It will be replaced by the system prompt once real fingerprint support is added.'**
+  String get biometricFakeBody;
+
+  /// No description provided for @biometricFakeOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeed'**
+  String get biometricFakeOk;
+
+  /// No description provided for @backupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {when}'**
+  String backupLast(String when);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get backupNever;
+
+  /// No description provided for @backupOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s been a while since your last backup. Without one, a lost phone or an accidental delete can\'t be undone.'**
+  String get backupOverdue;
+
+  /// No description provided for @backupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backupNow;
+
+  /// No description provided for @backupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup created'**
+  String get backupDone;
+
+  /// No description provided for @backupContents.
+  ///
+  /// In en, this message translates to:
+  /// **'{people} people · {events} memories · {photos} photos'**
+  String backupContents(int people, int events, int photos);
+
+  /// No description provided for @backupShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get backupShare;
+
+  /// No description provided for @backupSaveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to…'**
+  String get backupSaveTo;
+
+  /// No description provided for @backupDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: this opens the system sheet once storage is wired up'**
+  String get backupDemo;
+
+  /// No description provided for @backupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get backupRestore;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current data with this backup?'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up: {when}\nContents: {contents}\n\nYour current {people} people and {events} memories will be replaced. This can\'t be undone. Consider backing up first.'**
+  String backupRestoreBody(
+    String when,
+    String contents,
+    int people,
+    int events,
+  );
+
+  /// No description provided for @backupRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupRestoreConfirm;
+
+  /// No description provided for @backupRestoreDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: nothing is restored until storage is wired up'**
+  String get backupRestoreDemo;
+
+  /// No description provided for @backupAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto backup'**
+  String get backupAuto;
+
+  /// No description provided for @backupAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves a copy to a folder you choose, keeping the latest 5'**
+  String get backupAutoHint;
+
+  /// No description provided for @backupFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency'**
+  String get backupFrequency;
+
+  /// No description provided for @backupDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get backupDaily;
+
+  /// No description provided for @backupWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get backupWeekly;
+
+  /// No description provided for @backupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get backupFolder;
+
+  /// No description provided for @backupFolderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set. Tap to choose a folder'**
+  String get backupFolderNone;
+
+  /// No description provided for @backupFakeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Download/Folks backups'**
+  String get backupFakeFolder;
+
+  /// No description provided for @backupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.'**
+  String get backupNote;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember the people around you, keep track of how they\'re related, and hold on to the moments you share.'**
+  String get aboutTagline;
+
+  /// No description provided for @aboutPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get aboutPrivacyTitle;
+
+  /// No description provided for @aboutPrivacyLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device and is never uploaded.'**
+  String get aboutPrivacyLocal;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get aboutLicenses;
+
+  /// No description provided for @quickAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get quickAddTitle;
+
+  /// No description provided for @quickAddMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add several at once'**
+  String get quickAddMenu;
+
+  /// No description provided for @quickAddMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type several names and tag them together'**
+  String get quickAddMenuHint;
+
+  /// No description provided for @addOneMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the full profile'**
+  String get addOneMenuHint;
+
+  /// No description provided for @quickAddNamesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get quickAddNamesLabel;
+
+  /// No description provided for @quickAddNamesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste names, separated by spaces, commas or new lines'**
+  String get quickAddNamesHint;
+
+  /// No description provided for @quickAddAllMale.
+  ///
+  /// In en, this message translates to:
+  /// **'All male'**
+  String get quickAddAllMale;
+
+  /// No description provided for @quickAddAllFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'All female'**
+  String get quickAddAllFemale;
+
+  /// No description provided for @quickAddSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone in your circle already has this name'**
+  String get quickAddSameName;
+
+  /// No description provided for @quickAddTagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags (applied to everyone)'**
+  String get quickAddTagsLabel;
+
+  /// No description provided for @quickAddSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {n}'**
+  String quickAddSubmit(int n);
+
+  /// No description provided for @quickAddMissingGender.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} still need a gender'**
+  String quickAddMissingGender(int n);
+
+  /// No description provided for @quickAddDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {n}'**
+  String quickAddDone(int n);
 }
 
 class _AppLocalizationsDelegate

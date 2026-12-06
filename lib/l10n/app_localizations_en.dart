@@ -64,9 +64,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingBackup => 'Backup & export';
 
   @override
-  String get settingImport => 'Import from contacts';
-
-  @override
   String get settingAbout => 'About';
 
   @override
@@ -81,9 +78,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearDataDone => 'All data cleared';
-
-  @override
-  String get comingSoon => 'Coming soon';
 
   @override
   String get meNoSelf =>
@@ -573,5 +567,252 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String unlinkConfirmBody(String who, String owner, String relation) {
     return '$who will no longer be $owner\'s $relation. Both people stay and can be linked again later.';
+  }
+
+  @override
+  String get lockEnable => 'App lock';
+
+  @override
+  String get lockEnableHint => 'Require a PIN to open the app';
+
+  @override
+  String get lockChangePin => 'Change PIN';
+
+  @override
+  String get lockBiometric => 'Fingerprint / face unlock';
+
+  @override
+  String get lockRelockAfter => 'Lock after leaving for';
+
+  @override
+  String get relockImmediately => 'Immediately';
+
+  @override
+  String relockMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get lockNow => 'Lock now';
+
+  @override
+  String get lockForgetNote =>
+      'The PIN is stored only on this device. If you forget it, it can\'t be recovered: you can only clear all data or restore from a backup.';
+
+  @override
+  String get lockOn => 'App lock is on';
+
+  @override
+  String get lockOff => 'App lock is off';
+
+  @override
+  String get lockPinChanged => 'PIN changed';
+
+  @override
+  String get statusOn => 'On';
+
+  @override
+  String get statusOff => 'Off';
+
+  @override
+  String get pinEnterToUnlock => 'Enter PIN to unlock';
+
+  @override
+  String get pinCreate => 'Set a 4-digit PIN';
+
+  @override
+  String get pinConfirm => 'Enter it again';
+
+  @override
+  String get pinMismatch => 'The PINs didn\'t match. Try again.';
+
+  @override
+  String get pinEnterCurrent => 'Enter your current PIN';
+
+  @override
+  String pinWrong(int left) {
+    return 'Wrong PIN. $left tries left.';
+  }
+
+  @override
+  String pinLockedOut(int seconds) {
+    return 'Too many tries. Try again in ${seconds}s.';
+  }
+
+  @override
+  String get pinForgot => 'Forgot PIN?';
+
+  @override
+  String get pinForgotBody =>
+      'The PIN is stored only on this device and can\'t be recovered.\n\nYou can clear all data and turn off the app lock, then restore from a backup.';
+
+  @override
+  String get pinForgotClear => 'Clear data';
+
+  @override
+  String get pinForgotClearConfirm =>
+      'Clear everything? All people and memories will be deleted. This can\'t be undone.';
+
+  @override
+  String get biometricUnlock => 'Use fingerprint';
+
+  @override
+  String get biometricFakeTitle => 'Simulated fingerprint';
+
+  @override
+  String get biometricFakeBody =>
+      'This is a simulated check for the demo. It will be replaced by the system prompt once real fingerprint support is added.';
+
+  @override
+  String get biometricFakeOk => 'Succeed';
+
+  @override
+  String backupLast(String when) {
+    return 'Last backup: $when';
+  }
+
+  @override
+  String get backupNever => 'No backup yet';
+
+  @override
+  String get backupOverdue =>
+      'It\'s been a while since your last backup. Without one, a lost phone or an accidental delete can\'t be undone.';
+
+  @override
+  String get backupNow => 'Back up now';
+
+  @override
+  String get backupDone => 'Backup created';
+
+  @override
+  String backupContents(int people, int events, int photos) {
+    return '$people people · $events memories · $photos photos';
+  }
+
+  @override
+  String get backupShare => 'Share…';
+
+  @override
+  String get backupSaveTo => 'Save to…';
+
+  @override
+  String get backupDemo =>
+      'Demo: this opens the system sheet once storage is wired up';
+
+  @override
+  String get backupRestore => 'Restore from backup';
+
+  @override
+  String get backupRestoreTitle => 'Replace current data with this backup?';
+
+  @override
+  String backupRestoreBody(
+    String when,
+    String contents,
+    int people,
+    int events,
+  ) {
+    return 'Backed up: $when\nContents: $contents\n\nYour current $people people and $events memories will be replaced. This can\'t be undone. Consider backing up first.';
+  }
+
+  @override
+  String get backupRestoreConfirm => 'Replace';
+
+  @override
+  String get backupRestoreDemo =>
+      'Demo: nothing is restored until storage is wired up';
+
+  @override
+  String get backupAuto => 'Auto backup';
+
+  @override
+  String get backupAutoHint =>
+      'Saves a copy to a folder you choose, keeping the latest 5';
+
+  @override
+  String get backupFrequency => 'Frequency';
+
+  @override
+  String get backupDaily => 'Daily';
+
+  @override
+  String get backupWeekly => 'Weekly';
+
+  @override
+  String get backupFolder => 'Location';
+
+  @override
+  String get backupFolderNone => 'Not set. Tap to choose a folder';
+
+  @override
+  String get backupFakeFolder => 'Download/Folks backups';
+
+  @override
+  String get backupNote =>
+      'Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutTagline =>
+      'Remember the people around you, keep track of how they\'re related, and hold on to the moments you share.';
+
+  @override
+  String get aboutPrivacyTitle => 'Privacy';
+
+  @override
+  String get aboutPrivacyLocal =>
+      'Everything stays on this device and is never uploaded.';
+
+  @override
+  String get aboutLicenses => 'Open-source licenses';
+
+  @override
+  String get quickAddTitle => 'Quick add';
+
+  @override
+  String get quickAddMenu => 'Add several at once';
+
+  @override
+  String get quickAddMenuHint => 'Type several names and tag them together';
+
+  @override
+  String get addOneMenuHint => 'Fill in the full profile';
+
+  @override
+  String get quickAddNamesLabel => 'Names';
+
+  @override
+  String get quickAddNamesHint =>
+      'Type or paste names, separated by spaces, commas or new lines';
+
+  @override
+  String get quickAddAllMale => 'All male';
+
+  @override
+  String get quickAddAllFemale => 'All female';
+
+  @override
+  String get quickAddSameName => 'Someone in your circle already has this name';
+
+  @override
+  String get quickAddTagsLabel => 'Tags (applied to everyone)';
+
+  @override
+  String quickAddSubmit(int n) {
+    return 'Add $n';
+  }
+
+  @override
+  String quickAddMissingGender(int n) {
+    return '$n still need a gender';
+  }
+
+  @override
+  String quickAddDone(int n) {
+    return 'Added $n';
   }
 }

@@ -9,6 +9,8 @@ import '../models/person.dart';
 import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/avatar.dart';
+import '../widgets/family_graph.dart' show ancestorIds, descendantIds;
+import '../widgets/family_tiles.dart';
 import '../widgets/tag_suggestions.dart';
 
 /// 成员表单：新增或编辑。
@@ -61,7 +63,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
 
   /// 编辑已有成员时，相对"我"自动推算出的称呼（作为称呼栏的提示；手填才覆盖）。
   String? _autoTitle;
-  final _phone = TextEditingController();
   final _email = TextEditingController();
   final _tags = TextEditingController();
   final _memo = TextEditingController();
@@ -78,10 +79,14 @@ class _PersonFormPageState extends State<PersonFormPage> {
   int? _fatherId;
   int? _motherId;
   int? _spouseId;
+
+  /// 子女：父/母指向这个人的成员。新建时先记下，保存拿到 id 后再挂上去；
+  /// 编辑时和 [_initialChildIds] 比对，只改动有变化的孩子。
+  List<int> _childIds = [];
+  Set<int> _initialChildIds = const {};
   List<Person> _familyMembers = const [];
 
-  /// 家族成员是否已加载。关系下拉要等它：DropdownButtonFormField 只在首帧读一次初值，
-  /// 若首帧候选为空而初值非空（编辑已有配偶的人），会断言失败；之后也不会再显示正确的值。
+  /// 家族成员是否已加载。家人小块要靠它把 id 显示成名字，加载完再显示。
   bool _membersLoaded = false;
   List<String> _tagSuggestions = const [];
   bool _dirty = false;
@@ -123,7 +128,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
         setState(() => _autoTitle =
             kinshipBetween(self.id, e.id, all, dialect: dialect)?.title);
       });
-      _phone.text = e.phone ?? '';
       _email.text = e.email ?? '';
       _tags.text = e.tags.join(' ');
       _memo.text = e.memo ?? '';
@@ -163,6 +167,14 @@ class _PersonFormPageState extends State<PersonFormPage> {
           setState(() {
             _familyMembers =
                 list.where((p) => p.id != widget.existing?.id).toList();
+            final id = widget.existing?.id;
+            if (id != null) {
+              _childIds = [
+                for (final m in _familyMembers)
+                  if (m.fatherId == id || m.motherId == id) m.id,
+              ];
+              _initialChildIds = _childIds.toSet();
+            }
             _membersLoaded = true;
           });
         }
@@ -178,7 +190,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name,
       _realName,
       _appellation,
-      _phone,
       _email,
       _tags,
       _memo
@@ -193,7 +204,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name,
       _realName,
       _appellation,
-      _phone,
       _email,
       _tags,
       _memo
@@ -276,6 +286,146 @@ class _PersonFormPageState extends State<PersonFormPage> {
   static int _daysIn(int year, int month) => DateTime(year, month + 1, 0).day;
 
   /// 生日：年(必填) + 月(可选) + 日(可选)。填到哪算到哪，精度自动判定。
+  // ── 家人小块：父 / 母 / 配偶 / 子女。只从已有家人里挑，改动随「保存」一起写入 ──
+
+  Widget _buildRelations(AppLocalizations t) {
+    final byId = {for (final m in _familyMembers) m.id: m};
+    final slots = <(String, int?, _Slot)>[
+      (t.relationFather, _fatherId, _Slot.father),
+      (t.relationMother, _motherId, _Slot.mother),
+      (t.relationSpouse, _spouseId, _Slot.spouse),
+    ];
+    // 年份已知且未满 18 不显示「+ 子女」（与详情页同一道软门槛）；未知照常显示。
+    final canAddChild =
+        _birthYear == null || DateTime.now().year - _birthYear! >= 18;
+    return FamilyTileGrid(tiles: [
+      for (final (label, id, slot) in slots)
+        if (byId[id] case final p?)
+          FamilyTile(
+            name: p.displayName,
+            relation: label,
+            onTap: () => _relationMenu(p, label, slot: slot),
+          )
+        else
+          FamilyAddTile(label: label, onTap: () => _pickSlot(slot)),
+      for (final id in _childIds)
+        if (byId[id] case final c?)
+          FamilyTile(
+            name: c.displayName,
+            relation: _childLabel(t, c),
+            onTap: () => _relationMenu(c, _childLabel(t, c)),
+          ),
+      if (canAddChild || _childIds.isNotEmpty)
+        FamilyAddTile(label: t.sectionChildren, onTap: _pickChild),
+    ]);
+  }
+
+  String _childLabel(AppLocalizations t, Person c) => switch (c.gender) {
+        Gender.male => t.relationSon,
+        Gender.female => t.relationDaughter,
+        _ => t.sectionChildren,
+      };
+
+  /// 点已填的小块：换成别人 / 解除（不提供"查看"，免得跳走丢了正在填的内容）。
+  /// [slot] 为空表示子女：可以有多个，只能解除。
+  Future<void> _relationMenu(Person other, String label, {_Slot? slot}) async {
+    final name = _name.text.trim();
+    final action = await showModalBottomSheet<FamilyMenuAction>(
+      context: context,
+      builder: (ctx) => FamilyMenuSheet(
+        name: other.displayName,
+        subtitle: name.isEmpty ? label : ctx.l10n.relationOf(name, label),
+        canView: false,
+        canReplace: slot != null,
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case FamilyMenuAction.replace:
+        await _pickSlot(slot!);
+      case FamilyMenuAction.unlink:
+        if (slot != null) {
+          _setSlot(slot, null);
+        } else {
+          setState(() {
+            _childIds.remove(other.id);
+            _dirty = true;
+          });
+        }
+      case FamilyMenuAction.view:
+        break;
+    }
+  }
+
+  /// 这个人的后代（已存的 + 表单里刚挑的子女及其后代）：不能再当父母或配偶。
+  Set<int> get _descendants {
+    final selfId = widget.existing?.id;
+    return {
+      if (selfId != null) ...descendantIds(selfId, _familyMembers),
+      for (final c in _childIds) ...{c, ...descendantIds(c, _familyMembers)},
+    };
+  }
+
+  Future<int?> _pickFrom(List<Person> candidates) async {
+    final pick = await showModalBottomSheet<Object>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => RelativePickerSheet(candidates: candidates),
+    );
+    return pick is int && mounted ? pick : null;
+  }
+
+  Future<void> _pickSlot(_Slot slot) async {
+    // 父排除明确的女性、母排除明确的男性；后代不能当父母（会成环），也不当配偶。
+    final descendants = _descendants;
+    final wrongGender = switch (slot) {
+      _Slot.father => Gender.female,
+      _Slot.mother => Gender.male,
+      _Slot.spouse => null,
+    };
+    final id = await _pickFrom([
+      for (final m in _familyMembers)
+        if (!descendants.contains(m.id) &&
+            (wrongGender == null || m.gender != wrongGender))
+          m,
+    ]);
+    if (id != null) _setSlot(slot, id);
+  }
+
+  Future<void> _pickChild() async {
+    // 祖辈、父母、配偶和已经挑过的孩子都不能再当子女。
+    final exclude = <int>{
+      for (final pid in [_fatherId, _motherId])
+        if (pid != null) ...{pid, ...ancestorIds(pid, _familyMembers)},
+      ?_spouseId,
+      ..._childIds,
+    };
+    final id = await _pickFrom([
+      for (final m in _familyMembers)
+        if (!exclude.contains(m.id)) m,
+    ]);
+    if (id != null) {
+      setState(() {
+        _childIds.add(id);
+        _dirty = true;
+      });
+    }
+  }
+
+  void _setSlot(_Slot slot, int? id) {
+    setState(() {
+      switch (slot) {
+        case _Slot.father:
+          _fatherId = id;
+        case _Slot.mother:
+          _motherId = id;
+        case _Slot.spouse:
+          _spouseId = id;
+      }
+      _dirty = true;
+    });
+  }
+
   Widget _buildBirthday(AppLocalizations t) {
     final nowYear = DateTime.now().year;
     final maxDay = (_birthYear != null && _birthMonth != null)
@@ -362,6 +512,27 @@ class _PersonFormPageState extends State<PersonFormPage> {
     );
   }
 
+  /// 子女的增删：去掉的孩子清掉指向这个人的父/母；新加的按这个人的性别挂到父或母，
+  /// 并把配偶补到孩子另一侧的空位（见 linkChild）。
+  Future<void> _saveChildren(int id, {required bool isFather}) async {
+    final removed = _initialChildIds.difference(_childIds.toSet());
+    if (removed.isNotEmpty) {
+      final byId = {for (final p in await _repo.getAllPersons()) p.id: p};
+      for (final cid in removed) {
+        final c = byId[cid];
+        if (c == null) continue;
+        await _repo.updatePerson(c.copyWith(
+          fatherId: c.fatherId == id ? null : c.fatherId,
+          motherId: c.motherId == id ? null : c.motherId,
+        ));
+      }
+    }
+    for (final cid in _childIds) {
+      if (_initialChildIds.contains(cid)) continue;
+      await _repo.linkChild(id, cid, parentIsFather: isFather);
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -414,7 +585,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       marriedIn: widget.existing?.marriedIn ?? false,
       isSelf: widget.existing?.isSelf ?? false, // "我"固定，新增的人都不是
       photoPath: _photoPath,
-      phone: nn(_phone),
       email: nn(_email),
       tags: _isFamily ? const [] : tags,
     );
@@ -433,6 +603,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
       } else {
         await _repo.setSpouse(saved.id, _spouseId!);
       }
+    }
+    if (_isFamily && widget.showRelations) {
+      await _saveChildren(saved.id, isFather: effGender == Gender.male);
     }
     // 同时填了父亲和母亲、且双方都未婚配时，自动把这对父母关联为配偶。
     if (_isFamily) await _repo.linkCoParentsIfUnset(saved.id);
@@ -540,6 +713,14 @@ class _PersonFormPageState extends State<PersonFormPage> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 6),
+                    child: Text(t.fieldGender,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: scheme.onSurfaceVariant)),
+                  ),
                   SegmentedButton<Gender>(
                     // 性别必选：去掉"未知"项；未选时空着，逼用户选。
                     emptySelectionAllowed: true,
@@ -610,52 +791,15 @@ class _PersonFormPageState extends State<PersonFormPage> {
             ),
             const SizedBox(height: Dim.gap),
             TextFormField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                  labelText: t.fieldPhone, border: const OutlineInputBorder()),
-            ),
-            const SizedBox(height: Dim.gap),
-            TextFormField(
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                   labelText: t.fieldEmail, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: Dim.gap),
-            // 关系下拉：仅常规家族录入显示；从"添加关系→新建"进来时隐藏，避免套娃。
+            // 家人小块：仅常规家族录入显示；从"添加关系→新建"进来时隐藏，避免套娃。
             if (_isFamily && widget.showRelations && _membersLoaded) ...[
-              _RelationPicker(
-                label: t.relationFather,
-                members: _familyMembers,
-                value: _fatherId,
-                excludeGender: Gender.female,
-                onChanged: (v) => setState(() {
-                  _fatherId = v;
-                  _dirty = true;
-                }),
-              ),
-              const SizedBox(height: Dim.gap),
-              _RelationPicker(
-                label: t.relationMother,
-                members: _familyMembers,
-                value: _motherId,
-                excludeGender: Gender.male,
-                onChanged: (v) => setState(() {
-                  _motherId = v;
-                  _dirty = true;
-                }),
-              ),
-              const SizedBox(height: Dim.gap),
-              _RelationPicker(
-                label: t.relationSpouse,
-                members: _familyMembers,
-                value: _spouseId,
-                onChanged: (v) => setState(() {
-                  _spouseId = v;
-                  _dirty = true;
-                }),
-              ),
+              _buildRelations(t),
               const SizedBox(height: Dim.gap),
             ],
             if (!_isFamily) ...[
@@ -716,44 +860,4 @@ class _PersonFormPageState extends State<PersonFormPage> {
   }
 }
 
-/// 关系选择下拉：从已有家族成员里选，可留空。
-class _RelationPicker extends StatelessWidget {
-  const _RelationPicker({
-    required this.label,
-    required this.members,
-    required this.value,
-    required this.onChanged,
-    this.excludeGender,
-  });
-
-  final String label;
-  final List<Person> members;
-  final int? value;
-  final ValueChanged<int?> onChanged;
-
-  /// 软过滤：隐藏明确为该性别的候选（父排除女、母排除男），保留同性 + 未知。
-  /// 当前已选中的成员始终保留，避免历史数据导致下拉项缺失。
-  final Gender? excludeGender;
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = [
-      for (final m in members)
-        if (excludeGender == null ||
-            m.gender != excludeGender ||
-            m.id == value)
-          m,
-    ];
-    return DropdownButtonFormField<int?>(
-      initialValue: value,
-      decoration:
-          InputDecoration(labelText: label, border: const OutlineInputBorder()),
-      items: [
-        const DropdownMenuItem<int?>(value: null, child: Text('—')),
-        for (final m in shown)
-          DropdownMenuItem<int?>(value: m.id, child: Text(m.displayName)),
-      ],
-      onChanged: onChanged,
-    );
-  }
-}
+enum _Slot { father, mother, spouse }

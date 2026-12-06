@@ -195,9 +195,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addSpouse => 'Add spouse';
 
   @override
-  String get removeLink => 'Remove';
-
-  @override
   String get chooseParentRole => 'Is this parent the father or mother?';
 
   @override
@@ -235,6 +232,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDisplayName => 'Display name *';
 
   @override
+  String get fieldGender => 'Gender *';
+
+  @override
   String get fieldRealName => 'Full name (optional)';
 
   @override
@@ -245,9 +245,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldAppellation => 'Appellation (optional)';
-
-  @override
-  String get fieldPhone => 'Phone';
 
   @override
   String get fieldEmail => 'Email';
@@ -533,5 +530,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reminderBirthdayAge(int age) {
     return 'Birthday · $age';
+  }
+
+  @override
+  String get sectionFamily => 'Family';
+
+  @override
+  String get relationSon => 'Son';
+
+  @override
+  String get relationDaughter => 'Daughter';
+
+  @override
+  String relationOf(String name, String relation) {
+    return '$name\'s $relation';
+  }
+
+  @override
+  String get familyHint => 'Tap to open · long-press to change or unlink';
+
+  @override
+  String get actionViewPerson => 'View';
+
+  @override
+  String get actionReplaceLink => 'Replace with someone else';
+
+  @override
+  String get unlinkTitle => 'Unlink';
+
+  @override
+  String get unlinkHint => 'Only this link is removed; both people stay';
+
+  @override
+  String unlinkConfirmBody(String who, String owner, String relation) {
+    return '$who will no longer be $owner\'s $relation. Both people stay and can be linked again later.';
   }
 }

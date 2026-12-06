@@ -190,9 +190,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addSpouse => '添加配偶';
 
   @override
-  String get removeLink => '解除';
-
-  @override
   String get chooseParentRole => '这位家长是孩子的父亲还是母亲？';
 
   @override
@@ -230,6 +227,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldDisplayName => '显示名 *';
 
   @override
+  String get fieldGender => '性别 *';
+
+  @override
   String get fieldRealName => '全名（选填）';
 
   @override
@@ -240,9 +240,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fieldAppellation => '称呼（选填）';
-
-  @override
-  String get fieldPhone => '电话';
 
   @override
   String get fieldEmail => '邮箱';
@@ -526,5 +523,39 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String reminderBirthdayAge(int age) {
     return '生日 · $age 岁';
+  }
+
+  @override
+  String get sectionFamily => '家人';
+
+  @override
+  String get relationSon => '儿子';
+
+  @override
+  String get relationDaughter => '女儿';
+
+  @override
+  String relationOf(String name, String relation) {
+    return '$name的$relation';
+  }
+
+  @override
+  String get familyHint => '点一下看 TA · 长按可更换或解除';
+
+  @override
+  String get actionViewPerson => '查看 TA';
+
+  @override
+  String get actionReplaceLink => '换成别人';
+
+  @override
+  String get unlinkTitle => '解除关联';
+
+  @override
+  String get unlinkHint => '只拆开这层关系，两个人都还在';
+
+  @override
+  String unlinkConfirmBody(String who, String owner, String relation) {
+    return '$who将不再是$owner的$relation。两个人都还在，之后可以重新关联。';
   }
 }

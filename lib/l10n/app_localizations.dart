@@ -452,12 +452,6 @@ abstract class AppLocalizations {
   /// **'Add spouse'**
   String get addSpouse;
 
-  /// No description provided for @removeLink.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get removeLink;
-
   /// No description provided for @chooseParentRole.
   ///
   /// In en, this message translates to:
@@ -524,6 +518,12 @@ abstract class AppLocalizations {
   /// **'Display name *'**
   String get fieldDisplayName;
 
+  /// No description provided for @fieldGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender *'**
+  String get fieldGender;
+
   /// No description provided for @fieldRealName.
   ///
   /// In en, this message translates to:
@@ -547,12 +547,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appellation (optional)'**
   String get fieldAppellation;
-
-  /// No description provided for @fieldPhone.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone'**
-  String get fieldPhone;
 
   /// No description provided for @fieldEmail.
   ///
@@ -1069,6 +1063,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Birthday · {age}'**
   String reminderBirthdayAge(int age);
+
+  /// No description provided for @sectionFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get sectionFamily;
+
+  /// No description provided for @relationSon.
+  ///
+  /// In en, this message translates to:
+  /// **'Son'**
+  String get relationSon;
+
+  /// No description provided for @relationDaughter.
+  ///
+  /// In en, this message translates to:
+  /// **'Daughter'**
+  String get relationDaughter;
+
+  /// No description provided for @relationOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s {relation}'**
+  String relationOf(String name, String relation);
+
+  /// No description provided for @familyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open · long-press to change or unlink'**
+  String get familyHint;
+
+  /// No description provided for @actionViewPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get actionViewPerson;
+
+  /// No description provided for @actionReplaceLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with someone else'**
+  String get actionReplaceLink;
+
+  /// No description provided for @unlinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get unlinkTitle;
+
+  /// No description provided for @unlinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this link is removed; both people stay'**
+  String get unlinkHint;
+
+  /// No description provided for @unlinkConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} will no longer be {owner}\'s {relation}. Both people stay and can be linked again later.'**
+  String unlinkConfirmBody(String who, String owner, String relation);
 }
 
 class _AppLocalizationsDelegate

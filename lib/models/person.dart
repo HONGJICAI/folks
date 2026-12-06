@@ -92,9 +92,6 @@ class Person {
   final String? photoPath;
 
   // --- 联系方式（可选，单值从简）---
-  /// 注意：电话**不是唯一标识**，多个 person 可共用同一号码（如爷爷奶奶共用老人机），
-  /// 导入通讯录时也不按号码去重。主键始终是 [id]。
-  final String? phone;
   final String? email;
 
   // --- 圈子聚类（仅 group == circle 时常用） ---
@@ -119,7 +116,6 @@ class Person {
     this.marriedIn = false,
     this.isSelf = false,
     this.photoPath,
-    this.phone,
     this.email,
     this.tags = const [],
   });
@@ -185,7 +181,6 @@ class Person {
     bool? marriedIn,
     bool? isSelf,
     String? photoPath,
-    String? phone,
     String? email,
     List<String>? tags,
   }) {
@@ -207,7 +202,6 @@ class Person {
       marriedIn: marriedIn ?? this.marriedIn,
       isSelf: isSelf ?? this.isSelf,
       photoPath: photoPath ?? this.photoPath,
-      phone: phone ?? this.phone,
       email: email ?? this.email,
       tags: tags ?? this.tags,
     );
@@ -232,7 +226,6 @@ class Person {
         'married_in': marriedIn ? 1 : 0,
         'is_self': isSelf ? 1 : 0,
         'photo_path': photoPath,
-        'phone': phone,
         'email': email,
         'tags': tags.join(';'),
       };
@@ -263,7 +256,6 @@ class Person {
         marriedIn: (m['married_in'] as int?) == 1,
         isSelf: (m['is_self'] as int?) == 1,
         photoPath: m['photo_path'] as String?,
-        phone: m['phone'] as String?,
         email: m['email'] as String?,
         tags: ((m['tags'] as String?) ?? '')
             .split(';')

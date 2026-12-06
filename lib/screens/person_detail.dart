@@ -14,6 +14,7 @@ import '../util/dates.dart';
 import '../widgets/avatar.dart';
 import '../widgets/event_card.dart';
 import '../widgets/family_graph.dart';
+import '../widgets/family_tiles.dart';
 import 'event_detail.dart';
 import 'event_form.dart';
 import 'person_form.dart';
@@ -137,7 +138,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
       context: context,
       isScrollControlled: true,
       builder: (_) =>
-          _RelativePickerSheet(createLabel: createLabel, candidates: candidates),
+          RelativePickerSheet(createLabel: createLabel, candidates: candidates),
     );
   }
 
@@ -260,7 +261,66 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     _reload();
   }
 
-  /// 从子女区解除某个孩子的链接（清掉孩子指向当前这人的父/母）。
+  /// 长按家人小块：查看 / 换成别人 / 解除关联（解除前再确认一次）。
+  Future<void> _familyMenu(Person me, Person other, _Rel rel) async {
+    final t = context.l10n;
+    final label = _relLabel(context, rel, other);
+    final choice = await showModalBottomSheet<FamilyMenuAction>(
+      context: context,
+      builder: (_) => FamilyMenuSheet(
+        name: other.displayName,
+        subtitle: t.relationOf(me.displayName, label),
+        canReplace: rel != _Rel.child,
+      ),
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case FamilyMenuAction.view:
+        _open(other.id);
+      case FamilyMenuAction.replace:
+        // 父/母/配偶各只有一个位置：重新挑一个人即覆盖原来的。
+        switch (rel) {
+          case _Rel.father:
+            await _addParent(true);
+          case _Rel.mother:
+            await _addParent(false);
+          case _Rel.spouse:
+            await _addSpouseFor();
+          case _Rel.child:
+            break;
+        }
+      case FamilyMenuAction.unlink:
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(ctx.l10n.unlinkTitle),
+            content: Text(ctx.l10n
+                .unlinkConfirmBody(other.displayName, me.displayName, label)),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(ctx.l10n.actionCancel)),
+              FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(ctx.l10n.unlinkTitle)),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        switch (rel) {
+          case _Rel.father:
+            await _unlinkParent(true);
+          case _Rel.mother:
+            await _unlinkParent(false);
+          case _Rel.spouse:
+            await _unlinkSpouseFor();
+          case _Rel.child:
+            await _unlinkChild(other);
+        }
+    }
+  }
+
+  /// 解除某个孩子的链接（清掉孩子指向当前这人的父/母）。
   Future<void> _unlinkChild(Person child) async {
     final me = _loaded;
     if (me == null) return;
@@ -330,31 +390,21 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
               _Header(person: person, kin: _kinWithSelf(
                       person, data.byId, watchKinDialect(context))),
               const SizedBox(height: Dim.gap),
-              if (person.group == PersonGroup.family ||
-                  person.fatherId != null ||
-                  person.motherId != null ||
-                  person.spouseId != null)
-                _Relations(
-                  person: person,
-                  byId: data.byId,
-                  showAdd: person.group == PersonGroup.family,
-                  onOpen: _open,
-                  onAddParent: _addParent,
-                  onAddSpouse: _addSpouseFor,
-                  onUnlinkParent: _unlinkParent,
-                  onUnlinkSpouse: _unlinkSpouseFor,
-                ),
+              _FamilySection(
+                person: person,
+                byId: data.byId,
+                children: data.children,
+                canAddRelations: person.group == PersonGroup.family,
+                // 年龄已知且未满 18 则不显示「+ 子女」（数据合理性软门槛）；年龄未知照常显示。
+                canAddChild: (person.ageAt(DateTime.now()) ?? 99) >= 18,
+                onOpen: _open,
+                onMenu: (other, rel) => _familyMenu(person, other, rel),
+                onAddParent: _addParent,
+                onAddSpouse: _addSpouseFor,
+                onAddChild: () => _addChild(person),
+              ),
               _ContactInfo(person: person),
               _DatesSection(person: person),
-              const SizedBox(height: Dim.gap),
-              _ChildrenSection(
-                children: data.children,
-                // 年龄已知且未满 18 则不显示「添加子女」（数据合理性软门槛）；年龄未知照常显示。
-                showAdd: (person.ageAt(DateTime.now()) ?? 99) >= 18,
-                onOpen: _open,
-                onAdd: () => _addChild(person),
-                onUnlink: _unlinkChild,
-              ),
               if (data.balance.hasAny) ...[
                 const SizedBox(height: Dim.gap),
                 _BalancePanel(balance: data.balance),
@@ -398,84 +448,6 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
   void _open(int personId) {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => PersonDetailPage(personId: personId)),
-    );
-  }
-}
-
-/// 关系选择器底部弹层：顶部「新建」+ 搜索框 + 可链接的已有成员列表。
-class _RelativePickerSheet extends StatefulWidget {
-  const _RelativePickerSheet(
-      {required this.createLabel, required this.candidates});
-  final String createLabel;
-  final List<Person> candidates;
-
-  @override
-  State<_RelativePickerSheet> createState() => _RelativePickerSheetState();
-}
-
-class _RelativePickerSheetState extends State<_RelativePickerSheet> {
-  final _q = TextEditingController();
-
-  @override
-  void dispose() {
-    _q.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final q = _q.text.trim().toLowerCase();
-    final filtered = q.isEmpty
-        ? widget.candidates
-        : widget.candidates.where((c) {
-            return c.name.toLowerCase().contains(q) ||
-                (c.realName?.toLowerCase().contains(q) ?? false) ||
-                (c.customAppellation?.toLowerCase().contains(q) ?? false) ||
-                c.tags.any((t) => t.toLowerCase().contains(q));
-          }).toList();
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height * 0.6,
-          child: Column(
-            children: [
-              ListTile(
-                leading: const Icon(Icons.person_add_alt_1),
-                title: Text(widget.createLabel),
-                onTap: () => Navigator.pop(context, 'new'),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Dim.pad, 0, Dim.pad, 8),
-                child: TextField(
-                  controller: _q,
-                  onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
-                    isDense: true,
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: ListView(
-                  children: [
-                    for (final c in filtered)
-                      ListTile(
-                        leading: Avatar(
-                            name: c.name, photoPath: c.photoPath, radius: 16),
-                        title: Text(c.displayName),
-                        onTap: () => Navigator.pop(context, c.id),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -596,133 +568,86 @@ class _KinCard extends StatelessWidget {
   }
 }
 
-/// 家族关系：父 / 母 / 配偶。已有的可点进、可解除；空槽位（家族）可添加。
-class _Relations extends StatelessWidget {
-  const _Relations({
+/// 这个人和某位家人之间是哪种直接关系（只存父、母、配偶；子女反查得到）。
+enum _Rel { father, mother, spouse, child }
+
+/// 小块上的关系名："这个人是 TA 的谁"——父亲 / 母亲 / 配偶 / 儿子 / 女儿。
+String _relLabel(BuildContext context, _Rel rel, Person other) {
+  final t = context.l10n;
+  return switch (rel) {
+    _Rel.father => t.relationFather,
+    _Rel.mother => t.relationMother,
+    _Rel.spouse => t.relationSpouse,
+    _Rel.child => switch (other.gender) {
+        Gender.male => t.relationSon,
+        Gender.female => t.relationDaughter,
+        _ => t.sectionChildren,
+      },
+  };
+}
+
+/// 家人：父、母、配偶、子女各一个小块（一行四个）。点一下进入 TA 的详情，
+/// 长按弹出菜单（查看 / 换成别人 / 解除关联）。空位用虚线框"+ 父亲"等，
+/// 填上就消失；"+ 子女"一直在。查看和编辑是同一块，不另设编辑模式。
+class _FamilySection extends StatelessWidget {
+  const _FamilySection({
     required this.person,
     required this.byId,
-    required this.showAdd,
+    required this.children,
+    required this.canAddRelations,
+    required this.canAddChild,
     required this.onOpen,
+    required this.onMenu,
     required this.onAddParent,
     required this.onAddSpouse,
-    required this.onUnlinkParent,
-    required this.onUnlinkSpouse,
+    required this.onAddChild,
   });
 
   final Person person;
   final Map<int, Person> byId;
-  final bool showAdd; // 家族才显示「添加父母/配偶」
+  final List<Person> children;
+  final bool canAddRelations; // 家族才有"+ 父亲 / 母亲 / 配偶"
+  final bool canAddChild;
   final void Function(int personId) onOpen;
+  final void Function(Person other, _Rel rel) onMenu;
   final void Function(bool isFather) onAddParent;
   final VoidCallback onAddSpouse;
-  final void Function(bool isFather) onUnlinkParent;
-  final VoidCallback onUnlinkSpouse;
+  final VoidCallback onAddChild;
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
-    final rows = <Widget>[];
+    final entries = <(Person, _Rel)>[
+      if (byId[person.fatherId] case final p?) (p, _Rel.father),
+      if (byId[person.motherId] case final p?) (p, _Rel.mother),
+      if (byId[person.spouseId] case final p?) (p, _Rel.spouse),
+      for (final c in children) (c, _Rel.child),
+    ];
+    final adds = <(String, VoidCallback)>[
+      if (canAddRelations && person.fatherId == null)
+        (t.relationFather, () => onAddParent(true)),
+      if (canAddRelations && person.motherId == null)
+        (t.relationMother, () => onAddParent(false)),
+      if (canAddRelations && person.spouseId == null)
+        (t.relationSpouse, onAddSpouse),
+      if (canAddChild) (t.sectionChildren, onAddChild),
+    ];
+    if (entries.isEmpty && adds.isEmpty) return const SizedBox.shrink();
 
-    void existing(String label, int id, VoidCallback onUnlink) {
-      final p = byId[id];
-      if (p == null) return;
-      rows.add(ListTile(
-        dense: true,
-        leading: const Icon(Icons.link, size: 18),
-        title: Text('$label: ${p.displayName}'),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.link_off, size: 18),
-              tooltip: t.removeLink,
-              onPressed: onUnlink,
+    return Padding(
+      padding: const EdgeInsets.only(top: Dim.pad),
+      child: FamilyTileGrid(
+        hint: entries.isNotEmpty ? t.familyHint : null,
+        tiles: [
+          for (final (p, rel) in entries)
+            FamilyTile(
+              name: p.displayName,
+              relation: _relLabel(context, rel, p),
+              onTap: () => onOpen(p.id),
+              onLongPress: () => onMenu(p, rel),
             ),
-            const Icon(Icons.chevron_right, size: 18),
-          ],
-        ),
-        onTap: () => onOpen(p.id),
-      ));
-    }
-
-    void addBtn(String label, VoidCallback onTap) {
-      rows.add(ListTile(
-        dense: true,
-        leading: const Icon(Icons.person_add_alt, size: 18),
-        title: Text(label),
-        onTap: onTap,
-      ));
-    }
-
-    if (person.fatherId != null) {
-      existing(t.relationFather, person.fatherId!, () => onUnlinkParent(true));
-    } else if (showAdd) {
-      addBtn(t.addFather, () => onAddParent(true));
-    }
-    if (person.motherId != null) {
-      existing(t.relationMother, person.motherId!, () => onUnlinkParent(false));
-    } else if (showAdd) {
-      addBtn(t.addMother, () => onAddParent(false));
-    }
-    if (person.spouseId != null) {
-      existing(t.relationSpouse, person.spouseId!, onUnlinkSpouse);
-    } else if (showAdd) {
-      addBtn(t.addSpouse, onAddSpouse);
-    }
-
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Card(clipBehavior: Clip.antiAlias, child: Column(children: rows));
-  }
-}
-
-/// 子女区：列出父/母指向该人的成员，并提供「添加子女」（家族/圈子通用）。
-class _ChildrenSection extends StatelessWidget {
-  const _ChildrenSection(
-      {required this.children,
-      required this.showAdd,
-      required this.onOpen,
-      required this.onAdd,
-      required this.onUnlink});
-  final List<Person> children;
-  final bool showAdd;
-  final void Function(int personId) onOpen;
-  final VoidCallback onAdd;
-  final void Function(Person child) onUnlink;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.l10n;
-    // 既无子女、又不允许添加 → 整块不显示。
-    if (children.isEmpty && !showAdd) return const SizedBox.shrink();
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final c in children)
-            ListTile(
-              dense: true,
-              leading: Avatar(name: c.name, photoPath: c.photoPath, radius: 16),
-              title: Text(c.displayName),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.link_off, size: 18),
-                    tooltip: t.removeLink,
-                    onPressed: () => onUnlink(c),
-                  ),
-                  const Icon(Icons.chevron_right, size: 18),
-                ],
-              ),
-              onTap: () => onOpen(c.id),
-            ),
-          if (showAdd)
-            ListTile(
-              dense: true,
-              leading: const Icon(Icons.person_add_alt, size: 18),
-              title: Text(t.addChild),
-              onTap: onAdd,
-            ),
+          for (final (label, onTap) in adds)
+            FamilyAddTile(label: label, onTap: onTap),
         ],
       ),
     );
@@ -790,15 +715,6 @@ class _ContactInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
-    if (person.phone != null) {
-      rows.add(ListTile(
-        dense: true,
-        leading: const Icon(Icons.phone_outlined, size: 18),
-        title: Text(person.phone!),
-        trailing: const Icon(Icons.call, size: 16),
-        onTap: () => _launch(context, 'tel:${person.phone}'),
-      ));
-    }
     if (person.email != null) {
       rows.add(ListTile(
         dense: true,

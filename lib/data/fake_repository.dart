@@ -71,7 +71,6 @@ class FakeRepository implements FolksRepository {
       birthDate: DateTime(1968),
       birthPrecision: BirthPrecision.year, // 只知年份：算年龄、不进生日提醒
       group: PersonGroup.family,
-      phone: '13800138000', // 与妈妈共用一台老人机：同号可重复，不去重
     ));
     final mom = _put(Person(
       id: _nextPersonId,
@@ -79,7 +78,6 @@ class FakeRepository implements FolksRepository {
       gender: Gender.female,
       birthDate: DateTime(1970, 9, 20),
       group: PersonGroup.family,
-      phone: '13800138000', // 同上：和爸爸同一个号
     ));
     _persons[me.id] = me.copyWith(fatherId: dad.id, motherId: mom.id);
     _link(dad.id, mom.id); // 父母互为配偶
@@ -149,7 +147,6 @@ class FakeRepository implements FolksRepository {
       gender: Gender.male,
       birthDate: DateTime(1995, 2, 14),
       group: PersonGroup.circle,
-      phone: '13912345678',
       email: 'laochen@example.com',
       photoPath: 'https://picsum.photos/seed/folks-laochen/200/200',
       tags: ['大学室友', '骑行搭子'],
@@ -566,7 +563,7 @@ class FakeRepository implements FolksRepository {
 
     const circle = PersonGroup.circle;
     final friends = <Person>[
-      Person(id: 41, name: '周子豪', gender: Gender.male, birthDate: DateTime(1999, 8, 12), phone: '13700001111', tags: const ['大学室友', '骑行搭子'], group: circle),
+      Person(id: 41, name: '周子豪', gender: Gender.male, birthDate: DateTime(1999, 8, 12), tags: const ['大学室友', '骑行搭子'], group: circle),
       Person(id: 42, name: '林思雨', gender: Gender.female, birthDate: inDays(2000, 3), tags: const ['大学室友'], group: circle),
       Person(id: 43, name: '赵一鸣', gender: Gender.male, birthDate: DateTime(1988, 3, 20), tags: const ['前公司同事', '导师'], group: circle),
       Person(id: 44, name: '孙佳', gender: Gender.female, birthDate: inDays(1995, 12), tags: const ['现同事'], group: circle),

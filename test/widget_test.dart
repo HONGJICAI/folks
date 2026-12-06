@@ -172,6 +172,88 @@ void main() {
     expect(find.textContaining('自动推算：爸爸'), findsOneWidget);
   });
 
+  testWidgets('编辑资料：家人小块可解除、可从已有家人里重新挑',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('张建国'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('李秀兰'), 200,
+        scrollable: find
+            .ancestor(of: find.text('显示名 *'), matching: find.byType(Scrollable))
+            .first);
+    expect(find.text('家人'), findsOneWidget);
+    expect(find.text('+ 配偶'), findsNothing);
+    expect(find.text('儿子'), findsOneWidget); // 已有的孩子「我」
+    expect(find.text('+ 子女'), findsOneWidget);
+
+    // 点一下：菜单里没有"查看 TA"（不跳走），解除后立刻变回空位
+    await tester.tap(find.text('李秀兰'));
+    await tester.pumpAndSettle();
+    expect(find.text('查看 TA'), findsNothing);
+    expect(find.text('张建国的配偶'), findsOneWidget);
+    await tester.tap(find.text('解除关联'));
+    await tester.pumpAndSettle();
+    expect(find.text('+ 配偶'), findsOneWidget);
+
+    // 点空位：从已有家人里挑回来
+    await tester.tap(find.text('+ 配偶'));
+    await tester.pumpAndSettle();
+    expect(find.text('新建'), findsNothing);
+    await tester.tap(find.text('李秀兰').last);
+    await tester.pumpAndSettle();
+    expect(find.text('+ 配偶'), findsNothing);
+    expect(find.text('李秀兰'), findsOneWidget);
+  });
+
+  testWidgets('新建成员时顺手挑子女：保存后孩子挂到这个人名下',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.person_add));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, '显示名 *'), '李老爷');
+    await tester.tap(find.text('男'));
+    await tester.pumpAndSettle();
+
+    final form = find
+        .ancestor(of: find.text('显示名 *'), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(find.text('+ 子女'), 200, scrollable: form);
+    await tester.drag(find.text('+ 子女'), const Offset(0, -200)); // 别贴在屏幕底边上
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ 子女'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(BottomSheet), matching: find.byType(TextField)),
+        '秀兰');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('李秀兰'));
+    await tester.pumpAndSettle();
+    expect(find.text('女儿'), findsOneWidget);
+
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+
+    // 李秀兰的家人里出现了这位父亲
+    await tester.tap(find.text('李秀兰'));
+    await tester.pumpAndSettle();
+    expect(find.text('李老爷'), findsOneWidget);
+    expect(find.text('+ 父亲'), findsNothing);
+  });
+
   testWidgets('人物详情页显示与"我"的互相称呼', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());
@@ -184,6 +266,44 @@ void main() {
     expect(find.text('你叫 TA'), findsOneWidget);
     expect(find.text('TA 叫你'), findsOneWidget);
     expect(find.text('爸爸'), findsOneWidget); // 张建国是"我"的爸爸
+  });
+
+  testWidgets('家人小块：长按 → 解除关联要再确认，确认后变回空位',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('张建国'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('家人'), findsOneWidget);
+    expect(find.text('配偶'), findsOneWidget); // 李秀兰 · 配偶
+    expect(find.text('+ 配偶'), findsNothing); // 已有配偶，不显示空位
+    expect(find.text('+ 子女'), findsOneWidget);
+
+    await tester.longPress(find.text('配偶'));
+    await tester.pumpAndSettle();
+    expect(find.text('张建国的配偶'), findsOneWidget);
+    expect(find.text('换成别人'), findsOneWidget);
+    await tester.tap(find.text('解除关联'));
+    await tester.pumpAndSettle();
+
+    // 先取消：关系还在
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(find.text('配偶'), findsOneWidget);
+
+    // 再来一次并确认：变回"+ 配偶"
+    await tester.longPress(find.text('配偶'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('解除关联'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '解除关联'));
+    await tester.pumpAndSettle();
+    expect(find.text('+ 配偶'), findsOneWidget);
   });
 
   testWidgets('我 Tab 切换称呼习惯 → 家族树里外公变姥爷', (WidgetTester tester) async {

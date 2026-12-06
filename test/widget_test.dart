@@ -42,6 +42,83 @@ void main() {
     expect(find.text('陈晓明'), findsOneWidget); // 多标签也只出现一次
   });
 
+  testWidgets('朋友的家人：圈子列表注明是谁的家人，详情页用家人小块',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('圈子').first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('陈晓明的配偶'), findsOneWidget); // 王晓雯
+    expect(find.textContaining('陈晓明的儿子'), findsOneWidget); // 豆豆
+    expect(find.text('未分组'), findsNothing); // 随行家人不算"未分组"
+
+    // 按标签筛：家人跟着陈晓明一起出现
+    await tester.tap(find.text('#大学室友'));
+    await tester.pumpAndSettle();
+    expect(find.text('王晓雯'), findsOneWidget);
+    expect(find.text('豆豆'), findsOneWidget);
+    await tester.tap(find.text('#前公司同事'));
+    await tester.pumpAndSettle();
+    expect(find.text('王晓雯'), findsNothing);
+    await tester.tap(find.text('全部'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('陈晓明'));
+    await tester.pumpAndSettle();
+    expect(find.text('王晓雯'), findsOneWidget);
+    expect(find.text('豆豆'), findsOneWidget);
+    expect(find.text('+ 子女'), findsOneWidget);
+    expect(find.text('+ 父亲'), findsOneWidget); // 朋友父母过寿、白事也常走动
+
+    // 豆豆的详情页头部注明是谁家的
+    await tester.tap(find.text('豆豆'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('陈晓明的儿子'), findsOneWidget);
+  });
+
+  testWidgets('复杂样例：随行家人的几种情况', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    final ctx = tester.element(find.byType(Scaffold).first);
+    await Provider.of<FolksRepository>(ctx, listen: false).loadSampleFamily();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('圈子').first);
+    await tester.pumpAndSettle();
+
+    // 标签那一排横向滚动：先滚到再点。
+    final chips = find.byWidgetPredicate(
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.right);
+    Future<void> tapChip(String label) async {
+      await tester.drag(chips, const Offset(2000, 0)); // 先回到最左
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text(label), 100,
+          scrollable: chips);
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    // ③ 都没标签的夫妻不互相"随行"，在未分组里各占一行
+    await tapChip('未分组');
+    expect(find.text('老李'), findsOneWidget);
+    expect(find.text('李婶'), findsOneWidget);
+    expect(find.text('赵小满'), findsNothing);
+
+    // ① 夫妻都有标签：筛到只剩妈妈时，孩子跟着妈妈
+    await tapChip('#现同事');
+    expect(find.textContaining('孙佳的女儿'), findsOneWidget);
+
+    // ② 朋友的妈妈挂在朋友名下
+    await tapChip('#骑行搭子');
+    expect(find.textContaining('周子豪的母亲'), findsOneWidget);
+  });
+
   testWidgets('删除家族成员后，家族树里不再显示他', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());

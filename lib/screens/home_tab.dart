@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
+import '../util/companion.dart';
 import '../util/repo_watcher.dart';
 import '../widgets/event_card.dart';
 import '../widgets/reminders.dart';
@@ -106,7 +107,11 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
                       itemCount: reminders.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 10),
                       itemBuilder: (_, i) =>
-                          ReminderCard(item: reminders[i], highlight: i == 0),
+                          ReminderCard(
+                              item: reminders[i],
+                              note: companionNoteOf(
+                                  context, reminders[i].person, byId),
+                              highlight: i == 0),
                     ),
                   ),
                 if (recent.isNotEmpty) ...[

@@ -7,6 +7,16 @@ import 'avatar.dart';
 
 /// 家人区的小块组件：详情页和成员表单共用同一套外观，交互由各自页面决定。
 
+/// 孩子相对家长的关系名：儿子 / 女儿；性别未知时退回"子女"。
+String childRelationLabel(BuildContext context, Person child) {
+  final t = context.l10n;
+  return switch (child.gender) {
+    Gender.male => t.relationSon,
+    Gender.female => t.relationDaughter,
+    _ => t.sectionChildren,
+  };
+}
+
 const double _tileHeight = 58;
 const double _tileGap = 8;
 

@@ -58,8 +58,12 @@ List<Reminder> upcomingReminders(List<Person> people,
 /// [highlight] 的那张（最近的）用实心品牌色。文案保持中性：生日写岁数，
 /// 纪念日只写"N 周年"，忌日也不冒犯。
 class ReminderCard extends StatelessWidget {
-  const ReminderCard({super.key, required this.item, this.highlight = false});
+  const ReminderCard(
+      {super.key, required this.item, this.note, this.highlight = false});
   final Reminder item;
+
+  /// 朋友的随行家人注明是谁家的（"陈晓明的儿子"），免得冒出个陌生名字。
+  final String? note;
   final bool highlight;
 
   @override
@@ -70,10 +74,11 @@ class ReminderCard extends StatelessWidget {
     final sub = highlight
         ? scheme.onPrimary.withValues(alpha: 0.8)
         : scheme.onSurfaceVariant;
+    final prefix = note == null ? '' : '$note · ';
     final what = item.isBirthday
-        ? t.reminderBirthdayAge(item.count)
+        ? '${note == null ? '' : '$note\n'}${t.reminderBirthdayAge(item.count)}'
         // 名称可能较长：周年数另起一行
-        : '${item.anniLabel}\n${t.anniversaryYears(item.count)}';
+        : '$prefix${item.anniLabel}\n${t.anniversaryYears(item.count)}';
 
     return SizedBox(
       width: 132,

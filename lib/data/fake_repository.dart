@@ -141,7 +141,7 @@ class FakeRepository implements FolksRepository {
     ));
 
     // 圈子：朋友（平面 + 标签）
-    _put(Person(
+    final laochen = _put(Person(
       id: _nextPersonId,
       name: '陈晓明',
       gender: Gender.male,
@@ -150,6 +150,27 @@ class FakeRepository implements FolksRepository {
       email: 'laochen@example.com',
       photoPath: 'https://picsum.photos/seed/folks-laochen/200/200',
       tags: ['大学室友', '骑行搭子'],
+    ));
+    // 朋友的家人也记在圈子里：不打标签 → 列表里缩进挂在陈晓明名下，
+    // 首页提醒也注明"陈晓明的配偶"。生日设在约十天后，保证提醒里看得到。
+    final wifeBirthday = DateTime.now().add(const Duration(days: 10));
+    final laochenWife = _put(Person(
+      id: _nextPersonId,
+      name: '王晓雯',
+      gender: Gender.female,
+      birthDate: DateTime(1996, wifeBirthday.month, wifeBirthday.day),
+      group: PersonGroup.circle,
+    ));
+    _link(laochen.id, laochenWife.id);
+    _put(Person(
+      id: _nextPersonId,
+      name: '豆豆',
+      gender: Gender.male,
+      birthDate: DateTime(2022, 10),
+      birthPrecision: BirthPrecision.yearMonth, // 只记得年月：算年龄、不进生日提醒
+      group: PersonGroup.circle,
+      fatherId: laochen.id,
+      motherId: laochenWife.id,
     ));
     // 生日设为"约一周后"（相对当前日期，保证「近期生日」区始终有可演示项）。
     final soon = DateTime.now().add(const Duration(days: 6));
@@ -573,11 +594,21 @@ class FakeRepository implements FolksRepository {
       Person(id: 48, name: '唐小雅', gender: Gender.female, birthDate: DateTime(2001, 7, 7), tags: const ['骑行搭子'], group: circle),
       Person(id: 49, name: '马文', realName: '马文娟', gender: Gender.female, birthDate: DateTime(1965), birthPrecision: BirthPrecision.year, tags: const ['高中老师'], group: circle),
       const Person(id: 50, name: '钱多多', gender: Gender.male, tags: ['球友', '现同事'], group: circle),
+      // 随行家人的几种情况（不存"附属"标记，按有没有标签推出来）：
+      // ① 赵一鸣、孙佳夫妻都有标签 → 各占一行；没标签的孩子跟着认识的家长（父亲优先）。
+      Person(id: 51, name: '赵小满', gender: Gender.female, birthDate: DateTime(2019, 5, 1), fatherId: 43, motherId: 44, group: circle),
+      // ② 朋友的父母：周子豪的妈妈，没标签 → 挂在周子豪名下；生日临近，首页提醒注明"周子豪的母亲"。
+      Person(id: 52, name: '周阿姨', gender: Gender.female, birthDate: inDays(1970, 15), group: circle),
+      // ③ 一对都没标签、也不跟着谁的夫妻 → 互相指不算随行，照旧在"未分组"里各占一行。
+      const Person(id: 53, name: '老李', gender: Gender.male, spouseId: 54, group: circle),
+      const Person(id: 54, name: '李婶', gender: Gender.female, spouseId: 53, group: circle),
     ];
     for (final p in friends) {
       _persons[p.id] = p;
     }
-    _personSeq = 50;
+    _personSeq = 54;
+    _link(43, 44); // 赵一鸣 ⇄ 孙佳
+    _persons[41] = _persons[41]!.copyWith(motherId: 52); // 周子豪的妈妈是周阿姨
 
     // 回忆：家人与圈子都有，含人情往来（有/无金额）。
     for (final e in [

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/person.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
+import '../util/companion.dart';
 import '../util/repo_watcher.dart';
 import '../widgets/avatar.dart';
 import '../widgets/empty_hint.dart';
@@ -110,20 +111,53 @@ class _FriendListState extends State<_FriendList> {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final people = widget.people;
-    final tags = <String>{for (final p in people) ...p.tags}.toList()..sort();
-    final hasUntagged = people.any((p) => p.tags.isEmpty);
+    final byId = {for (final p in people) p.id: p};
+    // 朋友的随行家人（见 companionOf）不单独占行，缩进挂在 TA 跟着的朋友下面。
+    final companions = <int, Companion>{
+      for (final p in people) p.id: ?companionOf(context, p, byId),
+    };
+    final mains = people.where((p) => !companions.containsKey(p.id)).toList();
+
+    final tags = <String>{for (final p in mains) ...p.tags}.toList()..sort();
+    final hasUntagged = mains.any((p) => p.tags.isEmpty);
     // 标签被删光后，原筛选失效则回到"全部"。
     final filter = (_tagFilter == null ||
             (_tagFilter!.isEmpty ? hasUntagged : tags.contains(_tagFilter)))
         ? _tagFilter
         : null;
 
-    final shown = people.where((p) {
+    final shown = mains.where((p) {
       if (filter == null) return true;
       if (filter.isEmpty) return p.tags.isEmpty;
       return p.tags.contains(filter);
     }).toList()
       ..sort((a, b) => a.displayName.compareTo(b.displayName));
+
+    // 随行家人挂在第一位正显示着的家人下面：看"全部"时跟着父亲，
+    // 筛到只剩母亲时就跟着母亲。一个都不在就不显示。
+    final shownIds = {for (final m in shown) m.id};
+    final placed = <int, List<(Person, CompanionLink)>>{};
+    for (final p in people) {
+      final c = companions[p.id];
+      if (c == null) continue;
+      for (final link in c.links) {
+        if (shownIds.contains(link.root.id)) {
+          (placed[link.root.id] ??= []).add((p, link));
+          break;
+        }
+      }
+    }
+    // 每位朋友名下：配偶、子女（按年龄）、父母。
+    List<(Person, CompanionLink)> followersOf(Person main) =>
+        (placed[main.id] ?? [])
+          ..sort((x, y) {
+            final k = _followOrder(x.$1, x.$2.anchor)
+                .compareTo(_followOrder(y.$1, y.$2.anchor));
+            if (k != 0) return k;
+            final bx = x.$1.birthDate, by = y.$1.birthDate;
+            if (bx != null && by != null) return bx.compareTo(by);
+            return x.$1.displayName.compareTo(y.$1.displayName);
+          });
 
     Widget chip(String label, String? value) => Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -155,7 +189,16 @@ class _FriendListState extends State<_FriendList> {
                 Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
             children: [
               if (shown.isNotEmpty)
-                _PeopleCard(people: shown, onOpen: widget.onOpen),
+                _PeopleCard(
+                  rows: [
+                    for (final m in shown) ...[
+                      (m, null),
+                      for (final (p, link) in followersOf(m))
+                        (p, link.note(context)),
+                    ],
+                  ],
+                  onOpen: widget.onOpen,
+                ),
             ],
           ),
         ),
@@ -164,9 +207,19 @@ class _FriendListState extends State<_FriendList> {
   }
 }
 
+/// 随行家人在朋友名下的排序：配偶 → 子女 → 父母 → 其他（如孙辈）。
+int _followOrder(Person p, Person anchor) {
+  if (p.spouseId == anchor.id) return 0;
+  if (p.fatherId == anchor.id || p.motherId == anchor.id) return 1;
+  if (anchor.fatherId == p.id || anchor.motherId == p.id) return 2;
+  return 3;
+}
+
 class _PeopleCard extends StatelessWidget {
-  const _PeopleCard({required this.people, required this.onOpen});
-  final List<Person> people;
+  const _PeopleCard({required this.rows, required this.onOpen});
+
+  /// (人, 随行说明)。说明非空的是随行家人：缩进显示在上一位朋友下面。
+  final List<(Person, String?)> rows;
   final void Function(int personId) onOpen;
 
   @override
@@ -175,9 +228,11 @@ class _PeopleCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          for (var i = 0; i < people.length; i++) ...[
-            if (i > 0) const Divider(),
-            _FriendRow(person: people[i], onOpen: onOpen),
+          for (var i = 0; i < rows.length; i++) ...[
+            // 随行家人和所跟的朋友之间不画分隔线，看起来是一组。
+            if (i > 0 && rows[i].$2 == null) const Divider(),
+            _FriendRow(
+                person: rows[i].$1, note: rows[i].$2, onOpen: onOpen),
           ],
         ],
       ),
@@ -186,8 +241,11 @@ class _PeopleCard extends StatelessWidget {
 }
 
 class _FriendRow extends StatelessWidget {
-  const _FriendRow({required this.person, required this.onOpen});
+  const _FriendRow({required this.person, this.note, required this.onOpen});
   final Person person;
+
+  /// 随行家人的说明（"陈晓明的儿子"）；有值时缩进、头像变小。
+  final String? note;
   final void Function(int personId) onOpen;
 
   @override
@@ -195,8 +253,10 @@ class _FriendRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final age = person.ageAt(DateTime.now());
-    // 年龄 · #标签1 #标签2（标签挂名下，取代按标签分组导致的重复出现）。
+    final follower = note != null;
+    // 谁的家人 · 年龄 · #标签1 #标签2（标签挂名下，取代按标签分组导致的重复出现）。
     final subtitle = [
+      ?note,
       if (age != null) context.l10n.ageYears(age),
       if (person.tags.isNotEmpty) person.tags.map((t) => '#$t').join(' '),
     ].join(' · ');
@@ -204,16 +264,25 @@ class _FriendRow extends StatelessWidget {
     return InkWell(
       onTap: () => onOpen(person.id),
       child: Padding(
-        padding: const EdgeInsets.all(Dim.pad),
+        padding: follower
+            ? const EdgeInsets.fromLTRB(
+                Dim.pad + 40 + Dim.gap, 0, Dim.pad, Dim.pad)
+            : const EdgeInsets.all(Dim.pad),
         child: Row(
           children: [
-            Avatar(name: person.name, photoPath: person.photoPath),
+            Avatar(
+                name: person.name,
+                photoPath: person.photoPath,
+                radius: follower ? 14 : 20),
             const SizedBox(width: Dim.gap),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(person.displayName, style: theme.textTheme.titleMedium),
+                  Text(person.displayName,
+                      style: follower
+                          ? theme.textTheme.bodyLarge
+                          : theme.textTheme.titleMedium),
                   if (subtitle.isNotEmpty)
                     Text(subtitle,
                         maxLines: 1,

@@ -84,9 +84,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
   /// 编辑时和 [_initialChildIds] 比对，只改动有变化的孩子。
   List<int> _childIds = [];
   Set<int> _initialChildIds = const {};
-  List<Person> _familyMembers = const [];
+  List<Person> _others = const []; // 除自己以外的所有人
 
-  /// 家族成员是否已加载。家人小块要靠它把 id 显示成名字，加载完再显示。
+  /// 其他人是否已加载。家人小块要靠它把 id 显示成名字，加载完再显示。
   bool _membersLoaded = false;
   List<String> _tagSuggestions = const [];
   bool _dirty = false;
@@ -99,12 +99,12 @@ class _PersonFormPageState extends State<PersonFormPage> {
   bool get _isFamily => widget.effectiveGroup == PersonGroup.family;
 
   /// 若正在编辑的人已被他人引用为父/母，则其性别被角色锁定（父=男、母=女），
-  /// 不可改。新建中的人不锁。依赖已加载的 [_familyMembers]。
+  /// 不可改。新建中的人不锁。依赖已加载的 [_others]。
   Gender? get _lockedGender {
     if (widget.forcedGender != null) return widget.forcedGender; // 以父/母角色新建
     final id = widget.existing?.id;
     if (id == null) return null;
-    for (final m in _familyMembers) {
+    for (final m in _others) {
       if (m.fatherId == id) return Gender.male;
       if (m.motherId == id) return Gender.female;
     }
@@ -160,26 +160,27 @@ class _PersonFormPageState extends State<PersonFormPage> {
       }
     }
 
-    if (_isFamily) {
-      _repo.getPersonsByGroup(PersonGroup.family).then((list) {
-        if (mounted) {
-          // 编辑时把自己从关系候选里排除（不能做自己的父母/配偶）。
-          setState(() {
-            _familyMembers =
-                list.where((p) => p.id != widget.existing?.id).toList();
-            final id = widget.existing?.id;
-            if (id != null) {
-              _childIds = [
-                for (final m in _familyMembers)
-                  if (m.fatherId == id || m.motherId == id) m.id,
-              ];
-              _initialChildIds = _childIds.toSet();
-            }
-            _membersLoaded = true;
-          });
-        }
-      });
-    } else {
+    // 加载所有人：关系可能跨分组（朋友的配偶恰好是表姐），显示要能找到；
+    // 挑人时再限定同一分组（见 _pickFrom）。
+    _repo.getAllPersons().then((list) {
+      if (mounted) {
+        // 编辑时把自己从关系候选里排除（不能做自己的父母/配偶）。
+        setState(() {
+          _others =
+              list.where((p) => p.id != widget.existing?.id).toList();
+          final id = widget.existing?.id;
+          if (id != null) {
+            _childIds = [
+              for (final m in _others)
+                if (m.fatherId == id || m.motherId == id) m.id,
+            ];
+            _initialChildIds = _childIds.toSet();
+          }
+          _membersLoaded = true;
+        });
+      }
+    });
+    if (!_isFamily) {
       _repo.getAllTags().then((tags) {
         if (mounted) setState(() => _tagSuggestions = tags);
       });
@@ -289,7 +290,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
   // ── 家人小块：父 / 母 / 配偶 / 子女。只从已有家人里挑，改动随「保存」一起写入 ──
 
   Widget _buildRelations(AppLocalizations t) {
-    final byId = {for (final m in _familyMembers) m.id: m};
+    final byId = {for (final m in _others) m.id: m};
     final slots = <(String, int?, _Slot)>[
       (t.relationFather, _fatherId, _Slot.father),
       (t.relationMother, _motherId, _Slot.mother),
@@ -312,19 +313,13 @@ class _PersonFormPageState extends State<PersonFormPage> {
         if (byId[id] case final c?)
           FamilyTile(
             name: c.displayName,
-            relation: _childLabel(t, c),
-            onTap: () => _relationMenu(c, _childLabel(t, c)),
+            relation: childRelationLabel(context, c),
+            onTap: () => _relationMenu(c, childRelationLabel(context, c)),
           ),
       if (canAddChild || _childIds.isNotEmpty)
         FamilyAddTile(label: t.sectionChildren, onTap: _pickChild),
     ]);
   }
-
-  String _childLabel(AppLocalizations t, Person c) => switch (c.gender) {
-        Gender.male => t.relationSon,
-        Gender.female => t.relationDaughter,
-        _ => t.sectionChildren,
-      };
 
   /// 点已填的小块：换成别人 / 解除（不提供"查看"，免得跳走丢了正在填的内容）。
   /// [slot] 为空表示子女：可以有多个，只能解除。
@@ -361,16 +356,19 @@ class _PersonFormPageState extends State<PersonFormPage> {
   Set<int> get _descendants {
     final selfId = widget.existing?.id;
     return {
-      if (selfId != null) ...descendantIds(selfId, _familyMembers),
-      for (final c in _childIds) ...{c, ...descendantIds(c, _familyMembers)},
+      if (selfId != null) ...descendantIds(selfId, _others),
+      for (final c in _childIds) ...{c, ...descendantIds(c, _others)},
     };
   }
 
+  /// 只从同一分组里挑：家族挑家族，朋友的家人也记在圈子里。
   Future<int?> _pickFrom(List<Person> candidates) async {
+    final group = widget.effectiveGroup;
     final pick = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => RelativePickerSheet(candidates: candidates),
+      builder: (_) => RelativePickerSheet(
+          candidates: [for (final c in candidates) if (c.group == group) c]),
     );
     return pick is int && mounted ? pick : null;
   }
@@ -384,7 +382,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _Slot.spouse => null,
     };
     final id = await _pickFrom([
-      for (final m in _familyMembers)
+      for (final m in _others)
         if (!descendants.contains(m.id) &&
             (wrongGender == null || m.gender != wrongGender))
           m,
@@ -396,12 +394,12 @@ class _PersonFormPageState extends State<PersonFormPage> {
     // 祖辈、父母、配偶和已经挑过的孩子都不能再当子女。
     final exclude = <int>{
       for (final pid in [_fatherId, _motherId])
-        if (pid != null) ...{pid, ...ancestorIds(pid, _familyMembers)},
+        if (pid != null) ...{pid, ...ancestorIds(pid, _others)},
       ?_spouseId,
       ..._childIds,
     };
     final id = await _pickFrom([
-      for (final m in _familyMembers)
+      for (final m in _others)
         if (!exclude.contains(m.id)) m,
     ]);
     if (id != null) {
@@ -579,9 +577,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
       customAppellation: nn(_appellation),
       memo: nn(_memo),
       group: widget.effectiveGroup,
-      fatherId: _fatherId, // 圈子的孩子也可有家长链接（仅家族显示选择器）
+      fatherId: _fatherId,
       motherId: _motherId,
-      spouseId: _isFamily ? oldSpouse : null,
+      spouseId: oldSpouse,
       marriedIn: widget.existing?.marriedIn ?? false,
       isSelf: widget.existing?.isSelf ?? false, // "我"固定，新增的人都不是
       photoPath: _photoPath,
@@ -597,18 +595,18 @@ class _PersonFormPageState extends State<PersonFormPage> {
       saved = await _repo.addPerson(person);
     }
     // 配偶有变更时才动它：设置（双向 + 解除旧配偶）或清空。
-    if (_isFamily && _spouseId != oldSpouse) {
+    if (widget.showRelations && _spouseId != oldSpouse) {
       if (_spouseId == null) {
         await _repo.clearSpouse(saved.id);
       } else {
         await _repo.setSpouse(saved.id, _spouseId!);
       }
     }
-    if (_isFamily && widget.showRelations) {
+    if (widget.showRelations) {
       await _saveChildren(saved.id, isFather: effGender == Gender.male);
     }
     // 同时填了父亲和母亲、且双方都未婚配时，自动把这对父母关联为配偶。
-    if (_isFamily) await _repo.linkCoParentsIfUnset(saved.id);
+    await _repo.linkCoParentsIfUnset(saved.id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.toastSaved)),
@@ -797,8 +795,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
                   labelText: t.fieldEmail, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: Dim.gap),
-            // 家人小块：仅常规家族录入显示；从"添加关系→新建"进来时隐藏，避免套娃。
-            if (_isFamily && widget.showRelations && _membersLoaded) ...[
+            // 家人小块：从"添加关系→新建"进来时隐藏，避免套娃。
+            if (widget.showRelations && _membersLoaded) ...[
               _buildRelations(t),
               const SizedBox(height: Dim.gap),
             ],

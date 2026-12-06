@@ -10,6 +10,7 @@ import '../models/person.dart';
 import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
+import '../util/companion.dart';
 import '../util/dates.dart';
 import '../widgets/avatar.dart';
 import '../widgets/event_card.dart';
@@ -162,10 +163,11 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     );
   }
 
-  Future<Person?> _pushAddFamily({Gender? forcedGender}) =>
+  /// 新建一位亲人：分组跟随当前这个人（朋友的家人也记在圈子里）。
+  Future<Person?> _pushAddRelative({Gender? forcedGender}) =>
       Navigator.of(context).push<Person>(MaterialPageRoute(
           builder: (_) => PersonFormPage(
-              group: PersonGroup.family,
+              group: _loaded?.group ?? PersonGroup.family,
               showRelations: false,
               forcedGender: forcedGender)));
 
@@ -215,7 +217,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     int? parentId;
     if (pick == 'new') {
       // 以父/母角色新建：性别在表单里就锁定（父=男、母=女）。
-      final created = await _pushAddFamily(
+      final created = await _pushAddRelative(
           forcedGender: isFather ? Gender.male : Gender.female);
       if (created == null) return;
       parentId = created.id;
@@ -236,7 +238,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     if (pick == null) return;
     int? spouseId;
     if (pick == 'new') {
-      final created = await _pushAddFamily();
+      final created = await _pushAddRelative();
       if (created == null) return;
       spouseId = created.id;
     } else {
@@ -387,14 +389,16 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     return ListView(
             padding: const EdgeInsets.all(Dim.pad),
             children: [
-              _Header(person: person, kin: _kinWithSelf(
-                      person, data.byId, watchKinDialect(context))),
+              _Header(
+                  person: person,
+                  kin: _kinWithSelf(
+                      person, data.byId, watchKinDialect(context)),
+                  note: companionNoteOf(context, person, data.byId)),
               const SizedBox(height: Dim.gap),
               _FamilySection(
                 person: person,
                 byId: data.byId,
                 children: data.children,
-                canAddRelations: person.group == PersonGroup.family,
                 // 年龄已知且未满 18 则不显示「+ 子女」（数据合理性软门槛）；年龄未知照常显示。
                 canAddChild: (person.ageAt(DateTime.now()) ?? 99) >= 18,
                 onOpen: _open,
@@ -453,8 +457,11 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.person, this.kin});
+  const _Header({required this.person, this.kin, this.note});
   final Person person;
+
+  /// 朋友的随行家人：是谁家的（"陈晓明的儿子"），见 companionOf。
+  final String? note;
 
   /// (我叫 TA, TA 叫我)，见 `_kinWithSelf`。
   final (String, String)? kin;
@@ -466,6 +473,7 @@ class _Header extends StatelessWidget {
     final age = person.ageAt(DateTime.now());
     final kin = this.kin;
     final meta = [
+      ?note,
       // 有互称行时，手填称呼已体现在"你叫 TA"里，不再重复。
       if (kin == null && person.customAppellation != null)
         person.customAppellation!,
@@ -578,11 +586,7 @@ String _relLabel(BuildContext context, _Rel rel, Person other) {
     _Rel.father => t.relationFather,
     _Rel.mother => t.relationMother,
     _Rel.spouse => t.relationSpouse,
-    _Rel.child => switch (other.gender) {
-        Gender.male => t.relationSon,
-        Gender.female => t.relationDaughter,
-        _ => t.sectionChildren,
-      },
+    _Rel.child => childRelationLabel(context, other),
   };
 }
 
@@ -594,7 +598,6 @@ class _FamilySection extends StatelessWidget {
     required this.person,
     required this.byId,
     required this.children,
-    required this.canAddRelations,
     required this.canAddChild,
     required this.onOpen,
     required this.onMenu,
@@ -606,7 +609,6 @@ class _FamilySection extends StatelessWidget {
   final Person person;
   final Map<int, Person> byId;
   final List<Person> children;
-  final bool canAddRelations; // 家族才有"+ 父亲 / 母亲 / 配偶"
   final bool canAddChild;
   final void Function(int personId) onOpen;
   final void Function(Person other, _Rel rel) onMenu;
@@ -624,11 +626,11 @@ class _FamilySection extends StatelessWidget {
       for (final c in children) (c, _Rel.child),
     ];
     final adds = <(String, VoidCallback)>[
-      if (canAddRelations && person.fatherId == null)
+      if (person.fatherId == null)
         (t.relationFather, () => onAddParent(true)),
-      if (canAddRelations && person.motherId == null)
+      if (person.motherId == null)
         (t.relationMother, () => onAddParent(false)),
-      if (canAddRelations && person.spouseId == null)
+      if (person.spouseId == null)
         (t.relationSpouse, onAddSpouse),
       if (canAddChild) (t.sectionChildren, onAddChild),
     ];

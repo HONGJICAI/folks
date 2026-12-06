@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:lunar/lunar.dart';
 
 import '../models/balance.dart';
 import '../models/event.dart';
@@ -58,7 +59,9 @@ class FakeRepository implements FolksRepository {
       id: _nextPersonId,
       name: '刘桂兰',
       gender: Gender.female,
-      birthDate: DateTime(1944, 2, 12),
+      // 老人家过农历生日：出生日期按"农历生日约八天后"倒推，首页能看到「农历生日」提醒；
+      // 公历生日在别的日子，详情页两个都显示。
+      birthDate: _bornOnLunarDayOf(1944, DateTime.now().add(const Duration(days: 8))),
       group: PersonGroup.family,
       marriedIn: true,
     ));
@@ -516,8 +519,10 @@ class FakeRepository implements FolksRepository {
       Person(id: 1, name: '张德福', gender: Gender.male, birthDate: DateTime(1920), spouseId: 2, group: fam),
       Person(id: 2, name: '刘桂芝', gender: Gender.female, birthDate: DateTime(1925), spouseId: 1, marriedIn: true, group: fam),
       // 祖辈（父系）
-      Person(id: 3, name: '张志刚', gender: Gender.male, birthDate: DateTime(1948), fatherId: 1, motherId: 2, spouseId: 4, group: fam),
-      Person(id: 4, name: '孙秀英', gender: Gender.female, birthDate: DateTime(1950), spouseId: 3, marriedIn: true, group: fam),
+      Person(id: 3, name: '张志刚', gender: Gender.male, birthDate: DateTime(1948, 10, 2), fatherId: 1, motherId: 2, spouseId: 4, group: fam),
+      // 农历边界：孙秀英生在闰七月（今后多数年份没有闰七月，就在七月过）；
+      // 张志刚生在八月三十（八月只有 29 天的年份在二十九过）。
+      Person(id: 4, name: '孙秀英', gender: Gender.female, birthDate: _solarOf(1949, -7, 8), spouseId: 3, marriedIn: true, group: fam),
       // 父辈：父系三兄妹 大伯(老大)/爸(老二)/姑姑(老三)
       Person(id: 6, name: '张建军', gender: Gender.male, birthDate: DateTime(1972), fatherId: 3, motherId: 4, spouseId: 8, group: fam),
       Person(id: 8, name: '何丽华', gender: Gender.female, birthDate: DateTime(1974), spouseId: 6, marriedIn: true, group: fam),
@@ -537,7 +542,7 @@ class FakeRepository implements FolksRepository {
       Person(id: 16, name: '王思琪', gender: Gender.female, birthDate: DateTime(2005), fatherId: 14, motherId: 15, group: fam),
       // 我这一代 + 配偶（配偶那边的祖辈：岳父母）
       Person(id: 17, name: '张明', gender: Gender.male, birthDate: DateTime(2000, 6, 1), fatherId: 5, motherId: 13, spouseId: 18, isSelf: true, group: fam),
-      Person(id: 18, name: '李婷', gender: Gender.female, birthDate: DateTime(2001, 3, 3), fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true, group: fam),
+      Person(id: 18, name: '李婷', gender: Gender.female, birthDate: DateTime(2001, 3, 3), remindLunarBirthday: false /* 年轻人不过农历生日 */, fatherId: 19, motherId: 20, spouseId: 17, marriedIn: true, group: fam),
       Person(id: 19, name: '李国华', gender: Gender.male, birthDate: DateTime(1973), fatherId: 23, motherId: 24, spouseId: 20, group: fam),
       Person(id: 20, name: '陈美玲', gender: Gender.female, birthDate: DateTime(1975), fatherId: 28, motherId: 29, spouseId: 19, marriedIn: true, group: fam),
       // 【超复杂】爱人那边也完整：双方祖辈、岳父/岳母的兄弟姐妹及子女、爱人的弟弟一家。
@@ -733,4 +738,19 @@ class FakeRepository implements FolksRepository {
     }
     return PersonBalance(totalIncome: income, totalExpense: expense);
   }
+}
+
+/// 农历 [lunarYear] 年 [month] 月 [day] 日对应的公历日期（[month] 为负 = 闰月）。
+DateTime _solarOf(int lunarYear, int month, int day) {
+  final s = Lunar.fromYmd(lunarYear, month, day).getSolar();
+  return DateTime(s.getYear(), s.getMonth(), s.getDay());
+}
+
+/// 生在 [year] 年、农历月日与 [target] 相同的公历日期 —— 演示数据用，
+/// 让某人的农历生日正好落在 [target]。（不取闰月；三十在那年没有就取二十九。）
+DateTime _bornOnLunarDayOf(int year, DateTime target) {
+  final l = Solar.fromYmd(target.year, target.month, target.day).getLunar();
+  final month = l.getMonth().abs();
+  final days = LunarMonth.fromYm(year, month)!.getDayCount();
+  return _solarOf(year, month, l.getDay() > days ? days : l.getDay());
 }

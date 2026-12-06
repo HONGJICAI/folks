@@ -4,6 +4,7 @@ import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../screens/person_detail.dart';
 import '../util/dates.dart';
+import '../util/lunar_birthday.dart';
 
 /// 一条近期提醒：某人的生日或某个纪念日。
 class Reminder {
@@ -12,16 +13,19 @@ class Reminder {
     required this.days,
     required this.isBirthday,
     required this.count,
+    this.lunar = false,
     this.anniLabel,
   });
   final Person person;
   final int days; // 距离还有几天（0 = 今天）
   final bool isBirthday;
+  final bool lunar; // 生日：是不是农历生日
   final int count; // 生日：将满岁数；纪念日：周年数
   final String? anniLabel;
 }
 
-/// 未来 [withinDays] 天内的提醒：生日（若开启）+ 各纪念日，按天数升序。
+/// 未来 [withinDays] 天内的提醒：公历 / 农历生日（各自开着才算）+ 各纪念日，按天数升序。
+/// 两个生日偶尔会落在同一天（某些年份公历农历重合），那就只出一张公历的。
 List<Reminder> upcomingReminders(List<Person> people,
     {DateTime? now, int withinDays = 30}) {
   final today = now ?? DateTime.now();
@@ -36,6 +40,17 @@ List<Reminder> upcomingReminders(List<Person> people,
             days: d,
             isBirthday: true,
             count: nextBirthdayAge(b, today)));
+      }
+    }
+    if (p.canRemindBirthday && p.remindLunarBirthday) {
+      final b = p.birthDate!;
+      final (date, age) = nextLunarBirthday(b, today);
+      final d =
+          date.difference(DateTime(today.year, today.month, today.day)).inDays;
+      final sameDay = p.remindBirthday && d == daysUntilNextBirthday(b, today);
+      if (d <= withinDays && !sameDay) {
+        list.add(Reminder(
+            person: p, days: d, isBirthday: true, lunar: true, count: age));
       }
     }
     for (final a in p.anniversaries) {
@@ -76,7 +91,7 @@ class ReminderCard extends StatelessWidget {
         : scheme.onSurfaceVariant;
     final prefix = note == null ? '' : '$note · ';
     final what = item.isBirthday
-        ? '${note == null ? '' : '$note\n'}${t.reminderBirthdayAge(item.count)}'
+        ? '${note == null ? '' : '$note\n'}${item.lunar ? t.reminderLunarBirthdayAge(item.count) : t.reminderBirthdayAge(item.count)}'
         // 名称可能较长：周年数另起一行
         : '$prefix${item.anniLabel}\n${t.anniversaryYears(item.count)}';
 

@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 import '../util/companion.dart';
 import '../util/dates.dart';
+import '../util/lunar_birthday.dart';
 import '../widgets/avatar.dart';
 import '../widgets/event_card.dart';
 import '../widgets/family_graph.dart';
@@ -664,8 +665,11 @@ class _DatesSection extends StatelessWidget {
   String _fmt(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Widget? _countdown(BuildContext context, DateTime date) {
-    final days = daysUntilNextBirthday(date, DateTime.now());
+  Widget? _countdown(BuildContext context, DateTime date, {bool lunar = false}) {
+    final now = DateTime.now();
+    final days = lunar
+        ? daysUntilNextLunarBirthday(date, now)
+        : daysUntilNextBirthday(date, now);
     final t = context.l10n;
     final text = days == 0 ? t.dateToday : t.birthdayInDays(days);
     return Text(text,
@@ -691,6 +695,16 @@ class _DatesSection extends StatelessWidget {
             ? _countdown(context, person.birthDate!)
             : null,
       ));
+      // 完整日期才能推算农历；只知年 / 年月就只显示公历。
+      if (person.canRemindBirthday) {
+        rows.add(ListTile(
+          dense: true,
+          leading: const Icon(Icons.nightlight_outlined, size: 18),
+          title: Text(t.labelLunarBirthday),
+          subtitle: Text(toLunar(person.birthDate!).text),
+          trailing: _countdown(context, person.birthDate!, lunar: true),
+        ));
+      }
     }
     for (final a in person.anniversaries) {
       rows.add(ListTile(

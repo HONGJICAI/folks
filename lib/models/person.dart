@@ -61,8 +61,11 @@ class Person {
   /// 出生日期精度（只知年 / 年月 / 完整）。算年龄不受影响；只有 full 进生日提醒。
   final BirthPrecision birthPrecision;
 
-  /// 是否在生日当天提醒。出生日期始终用于算年龄；关掉它只是不进"近期提醒"。
+  /// 是否提醒公历生日。出生日期始终用于算年龄；关掉它只是不进"近期提醒"。
   final bool remindBirthday;
+
+  /// 是否提醒农历生日（按公历生日自动推算）。很多人两个生日都过，默认也开着。
+  final bool remindLunarBirthday;
 
   /// 该人的纪念日列表（每年循环），用于提醒。
   final List<Anniversary> anniversaries;
@@ -106,6 +109,7 @@ class Person {
     this.birthDate,
     this.birthPrecision = BirthPrecision.full,
     this.remindBirthday = true,
+    this.remindLunarBirthday = true,
     this.anniversaries = const [],
     this.customAppellation,
     this.memo,
@@ -157,7 +161,7 @@ class Person {
     };
   }
 
-  /// 是否可在生日当天提醒（需要完整日期）。
+  /// 是否可在生日当天提醒、能否推算农历（都需要完整日期）。
   bool get canRemindBirthday =>
       birthDate != null && birthPrecision == BirthPrecision.full;
 
@@ -171,6 +175,7 @@ class Person {
     DateTime? birthDate,
     BirthPrecision? birthPrecision,
     bool? remindBirthday,
+    bool? remindLunarBirthday,
     List<Anniversary>? anniversaries,
     String? customAppellation,
     String? memo,
@@ -192,6 +197,7 @@ class Person {
       birthDate: birthDate ?? this.birthDate,
       birthPrecision: birthPrecision ?? this.birthPrecision,
       remindBirthday: remindBirthday ?? this.remindBirthday,
+      remindLunarBirthday: remindLunarBirthday ?? this.remindLunarBirthday,
       anniversaries: anniversaries ?? this.anniversaries,
       customAppellation: customAppellation ?? this.customAppellation,
       memo: memo ?? this.memo,
@@ -216,6 +222,7 @@ class Person {
         'birth_date': birthDate?.toIso8601String(),
         'birth_precision': birthPrecision.name,
         'remind_birthday': remindBirthday ? 1 : 0,
+        'remind_lunar_birthday': remindLunarBirthday ? 1 : 0,
         'anniversaries': anniversaries.map((a) => a.encode()).join(';;'),
         'custom_appellation': customAppellation,
         'memo': memo,
@@ -241,6 +248,7 @@ class Person {
         birthPrecision: BirthPrecision.values
             .byName((m['birth_precision'] as String?) ?? 'full'),
         remindBirthday: (m['remind_birthday'] as int?) != 0,
+        remindLunarBirthday: (m['remind_lunar_birthday'] as int?) != 0,
         anniversaries: ((m['anniversaries'] as String?) ?? '')
             .split(';;')
             .where((s) => s.isNotEmpty)

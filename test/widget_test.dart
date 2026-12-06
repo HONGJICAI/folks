@@ -525,4 +525,34 @@ void main() {
     expect(first.highlight, isTrue);
     expect(first.item.days, 2);
   });
+
+  testWidgets('农历生日：首页出农历提醒卡，详情两个生日都显示，表单两个开关',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    // 演示数据：奶奶刘桂兰的农历生日在 8 天后
+    final card = find.ancestor(
+        of: find.text('刘桂兰'), matching: find.byType(ReminderCard));
+    expect(tester.widget<ReminderCard>(card).item.lunar, isTrue);
+    expect(tester.widget<ReminderCard>(card).item.days, 8);
+    expect(find.textContaining('农历生日 ·'), findsWidgets);
+    await tester.ensureVisible(card);
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+
+    final scroll = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('农历生日'), 100,
+        scrollable: scroll);
+    expect(find.text('还有8天'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('提醒农历生日'), 200,
+        scrollable: find
+            .ancestor(of: find.text('显示名 *'), matching: find.byType(Scrollable))
+            .first);
+    expect(find.text('提醒公历生日'), findsOneWidget);
+    expect(find.textContaining('农历'), findsWidgets);
+  });
 }

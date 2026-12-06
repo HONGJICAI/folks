@@ -415,7 +415,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get remindBirthday => 'Remind on birthday';
+  String get remindSolarBirthday => 'Remind on birthday';
+
+  @override
+  String get remindLunarBirthday => 'Remind on lunar birthday';
+
+  @override
+  String lunarDate(String date) {
+    return 'Lunar $date';
+  }
+
+  @override
+  String get labelLunarBirthday => 'Lunar birthday';
 
   @override
   String get sectionAnniversaries => 'Anniversaries';
@@ -533,6 +544,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reminderBirthdayAge(int age) {
     return 'Birthday · $age';
+  }
+
+  @override
+  String reminderLunarBirthdayAge(int age) {
+    return 'Lunar birthday · $age';
   }
 
   @override

@@ -854,11 +854,29 @@ abstract class AppLocalizations {
   /// **'{n} yr'**
   String anniversaryYears(int n);
 
-  /// No description provided for @remindBirthday.
+  /// No description provided for @remindSolarBirthday.
   ///
   /// In en, this message translates to:
   /// **'Remind on birthday'**
-  String get remindBirthday;
+  String get remindSolarBirthday;
+
+  /// No description provided for @remindLunarBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind on lunar birthday'**
+  String get remindLunarBirthday;
+
+  /// No description provided for @lunarDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar {date}'**
+  String lunarDate(String date);
+
+  /// No description provided for @labelLunarBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar birthday'**
+  String get labelLunarBirthday;
 
   /// No description provided for @sectionAnniversaries.
   ///
@@ -1069,6 +1087,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Birthday · {age}'**
   String reminderBirthdayAge(int age);
+
+  /// No description provided for @reminderLunarBirthdayAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar birthday · {age}'**
+  String reminderLunarBirthdayAge(int age);
 
   /// No description provided for @sectionFamily.
   ///

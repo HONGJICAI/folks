@@ -409,7 +409,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get remindBirthday => '提醒生日';
+  String get remindSolarBirthday => '提醒公历生日';
+
+  @override
+  String get remindLunarBirthday => '提醒农历生日';
+
+  @override
+  String lunarDate(String date) {
+    return '农历$date';
+  }
+
+  @override
+  String get labelLunarBirthday => '农历生日';
 
   @override
   String get sectionAnniversaries => '纪念日';
@@ -526,6 +537,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String reminderBirthdayAge(int age) {
     return '生日 · $age 岁';
+  }
+
+  @override
+  String reminderLunarBirthdayAge(int age) {
+    return '农历生日 · $age 岁';
   }
 
   @override

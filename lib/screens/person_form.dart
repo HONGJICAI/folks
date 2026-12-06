@@ -8,6 +8,7 @@ import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../settings_controller.dart';
 import '../theme/app_theme.dart';
+import '../util/lunar_birthday.dart';
 import '../widgets/avatar.dart';
 import '../widgets/family_graph.dart' show ancestorIds, descendantIds;
 import '../widgets/family_tiles.dart';
@@ -72,6 +73,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
   int? _birthMonth;
   int? _birthDay;
   bool _remindBirthday = true;
+  bool _remindLunarBirthday = true;
   List<Anniversary> _anniversaries = [];
   String? _photoPath;
 
@@ -142,6 +144,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
         }
       }
       _remindBirthday = e.remindBirthday;
+      _remindLunarBirthday = e.remindLunarBirthday;
       _anniversaries = List.of(e.anniversaries);
       _photoPath = e.photoPath;
       _fatherId = e.fatherId;
@@ -573,6 +576,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
       birthDate: bd,
       birthPrecision: bp,
       remindBirthday: _remindBirthday,
+      remindLunarBirthday: _remindLunarBirthday,
       anniversaries: _anniversaries,
       customAppellation: nn(_appellation),
       memo: nn(_memo),
@@ -764,16 +768,32 @@ class _PersonFormPageState extends State<PersonFormPage> {
             if (_birthYear != null &&
                 _birthMonth != null &&
                 _birthDay != null)
+            ...[
+              // 农历按公历自动推算，不用另填；两个生日都提醒，用不上的关掉即可。
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 secondary: const Icon(Icons.notifications_outlined),
-                title: Text(t.remindBirthday),
+                title: Text(t.remindSolarBirthday),
                 value: _remindBirthday,
                 onChanged: (v) => setState(() {
                   _remindBirthday = v;
                   _dirty = true;
                 }),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                secondary: const Icon(Icons.nightlight_outlined),
+                title: Text(t.remindLunarBirthday),
+                subtitle: Text(t.lunarDate(toLunar(
+                        DateTime(_birthYear!, _birthMonth!, _birthDay!))
+                    .text)),
+                value: _remindLunarBirthday,
+                onChanged: (v) => setState(() {
+                  _remindLunarBirthday = v;
+                  _dirty = true;
+                }),
+              ),
+            ],
             const SizedBox(height: Dim.gap),
             TextFormField(
               controller: _appellation,

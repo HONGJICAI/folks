@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import '../models/balance.dart';
 import '../models/event.dart';
 import '../models/person.dart';
+import '../util/person_match.dart';
 import 'repository.dart';
 
 /// 暴露 notifyListeners 的小通知器（ChangeNotifier 的该方法是 protected）。
@@ -300,14 +301,9 @@ class FakeRepository implements FolksRepository {
 
   @override
   Future<List<Person>> searchPersons(String query) async {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return getAllPersons();
-    return _persons.values.where((p) {
-      return p.name.toLowerCase().contains(q) ||
-          (p.realName?.toLowerCase().contains(q) ?? false) ||
-          (p.customAppellation?.toLowerCase().contains(q) ?? false) ||
-          p.tags.any((t) => t.toLowerCase().contains(q));
-    }).toList();
+    if (query.trim().isEmpty) return getAllPersons();
+    // 名字 / 真名 / 称呼 / 标签，支持拼音全拼、首字母（见 personMatches）。
+    return _persons.values.where((p) => personMatches(p, query)).toList();
   }
 
   @override
@@ -602,11 +598,16 @@ class FakeRepository implements FolksRepository {
       // ③ 一对都没标签、也不跟着谁的夫妻 → 互相指不算随行，照旧在"未分组"里各占一行。
       const Person(id: 53, name: '老李', gender: Gender.male, spouseId: 54, group: circle),
       const Person(id: 54, name: '李婶', gender: Gender.female, spouseId: 53, group: circle),
+      // 拼音排序的边界：多音字姓（曾→Z、单→S，不是 C / D）、英文名、数字开头归 "#" 排最后。
+      const Person(id: 55, name: '曾凡', gender: Gender.male, tags: ['球友'], group: circle),
+      const Person(id: 56, name: '单雨', gender: Gender.female, tags: ['高中同学'], group: circle),
+      const Person(id: 57, name: 'Tony', gender: Gender.male, tags: ['客户'], group: circle),
+      const Person(id: 58, name: '7号', gender: Gender.male, tags: ['球友'], group: circle),
     ];
     for (final p in friends) {
       _persons[p.id] = p;
     }
-    _personSeq = 54;
+    _personSeq = 58;
     _link(43, 44); // 赵一鸣 ⇄ 孙佳
     _persons[41] = _persons[41]!.copyWith(motherId: 52); // 周子豪的妈妈是周阿姨
 

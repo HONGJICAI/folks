@@ -56,6 +56,12 @@ void main() {
     expect(find.textContaining('陈晓明的儿子'), findsOneWidget); // 豆豆
     expect(find.text('未分组'), findsNothing); // 随行家人不算"未分组"
 
+    // 按拼音分组排序：陈(C) 在 林(L) 前面（按编码排时林在前）
+    expect(find.text('C'), findsOneWidget);
+    expect(find.text('L'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('陈晓明')).dy,
+        lessThan(tester.getTopLeft(find.text('林婷')).dy));
+
     // 按标签筛：家人跟着陈晓明一起出现
     await tester.tap(find.text('#大学室友'));
     await tester.pumpAndSettle();
@@ -80,6 +86,18 @@ void main() {
     expect(find.textContaining('陈晓明的儿子'), findsOneWidget);
   });
 
+  testWidgets('全局搜索支持拼音首字母', (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.search).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'cxm');
+    await tester.pumpAndSettle();
+    expect(find.text('陈晓明'), findsOneWidget);
+    expect(find.text('林婷'), findsNothing);
+  });
+
   testWidgets('复杂样例：随行家人的几种情况', (WidgetTester tester) async {
     _useChinese(tester);
     await tester.pumpWidget(const FolksApp());
@@ -100,7 +118,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(find.text(label), 100,
           scrollable: chips);
-      await tester.tap(find.text(label));
+      // 点整个标签块（不是里面的字），并先让它完整露出来，别点到屏幕外。
+      final chip =
+          find.ancestor(of: find.text(label), matching: find.byType(RawChip));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
       await tester.pumpAndSettle();
     }
 
@@ -117,6 +140,23 @@ void main() {
     // ② 朋友的妈妈挂在朋友名下
     await tapChip('#骑行搭子');
     expect(find.textContaining('周子豪的母亲'), findsOneWidget);
+
+    // 标签多了：栏里只放人多的 8 个，其余进"更多"；可拼音搜，选中后临时排到最前
+    expect(find.text('#邻居'), findsNothing);
+    await tapChip('更多');
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(BottomSheet), matching: find.byType(TextField)),
+        'lj');
+    await tester.pumpAndSettle();
+    expect(find.text('#前公司同事'), findsNothing); // 搜索把别的过滤掉了
+    await tester.tap(find.text('#邻居'));
+    await tester.pumpAndSettle();
+    expect(find.text('吴建'), findsOneWidget);
+    expect(find.text('周子豪'), findsNothing);
+    // 再点一下已选中的标签 = 取消筛选
+    await tapChip('#邻居');
+    expect(find.text('#邻居'), findsNothing);
   });
 
   testWidgets('删除家族成员后，家族树里不再显示他', (WidgetTester tester) async {

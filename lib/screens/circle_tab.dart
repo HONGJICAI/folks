@@ -4,10 +4,12 @@ import '../models/person.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../util/companion.dart';
+import '../util/pinyin.dart';
 import '../util/repo_watcher.dart';
 import '../widgets/avatar.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/search_button.dart';
+import '../widgets/rebuild_on_fonts_change.dart';
 import 'person_detail.dart';
 import 'person_form.dart';
 
@@ -118,8 +120,16 @@ class _FriendListState extends State<_FriendList> {
     };
     final mains = people.where((p) => !companions.containsKey(p.id)).toList();
 
-    final tags = <String>{for (final p in mains) ...p.tags}.toList()..sort();
-    final hasUntagged = mains.any((p) => p.tags.isEmpty);
+    // 每个标签下有几位朋友（随行家人没有标签，不计）。
+    final counts = <String, int>{};
+    for (final p in mains) {
+      for (final tag in p.tags) {
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+    final tags = counts.keys.toList();
+    final untagged = mains.where((p) => p.tags.isEmpty).length;
+    final hasUntagged = untagged > 0;
     // 标签被删光后，原筛选失效则回到"全部"。
     final filter = (_tagFilter == null ||
             (_tagFilter!.isEmpty ? hasUntagged : tags.contains(_tagFilter)))
@@ -131,7 +141,7 @@ class _FriendListState extends State<_FriendList> {
       if (filter.isEmpty) return p.tags.isEmpty;
       return p.tags.contains(filter);
     }).toList()
-      ..sort((a, b) => a.displayName.compareTo(b.displayName));
+      ..sort((a, b) => comparePinyin(a.displayName, b.displayName));
 
     // 随行家人挂在第一位正显示着的家人下面：看"全部"时跟着父亲，
     // 筛到只剩母亲时就跟着母亲。一个都不在就不显示。
@@ -156,42 +166,81 @@ class _FriendListState extends State<_FriendList> {
             if (k != 0) return k;
             final bx = x.$1.birthDate, by = y.$1.birthDate;
             if (bx != null && by != null) return bx.compareTo(by);
-            return x.$1.displayName.compareTo(y.$1.displayName);
+            return comparePinyin(x.$1.displayName, y.$1.displayName);
           });
 
-    Widget chip(String label, String? value) => Padding(
+    // 标签栏：人多的标签排前面，最多放 [_barLimit] 个，其余收进"更多"。
+    // 从"更多"里选中的冷门标签临时排到最前，一眼看得到在筛什么。
+    final byCount = [...tags]..sort((a, b) {
+        final c = counts[b]!.compareTo(counts[a]!);
+        return c != 0 ? c : comparePinyin(a, b);
+      });
+    final barTags = byCount.take(_barLimit).toList();
+    if (filter != null && filter.isNotEmpty && !barTags.contains(filter)) {
+      barTags.insert(0, filter);
+    }
+
+    // 再点一下已选中的标签 = 取消筛选。
+    Widget chip(String label, String? value, {int? count}) => Padding(
           padding: const EdgeInsets.only(right: 8),
           child: ChoiceChip(
-            label: Text(label),
+            label: _ChipLabel(label, count),
             selected: filter == value,
-            onSelected: (_) => setState(() => _tagFilter = value),
+            onSelected: (on) =>
+                setState(() => _tagFilter = on || value == null ? value : null),
           ),
         );
+
+    Future<void> openAllTags() async {
+      final picked = await showModalBottomSheet<String>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => _AllTagsSheet(
+            tags: [...tags]..sort(comparePinyin),
+            counts: counts,
+            selected: filter),
+      );
+      if (picked != null && mounted) setState(() => _tagFilter = picked);
+    }
 
     return Column(
       children: [
         if (tags.isNotEmpty)
+          // Web 版中文字体晚到时标签会被截断，字体到了重建一次（见 RebuildOnFontsChange）。
           SizedBox(
             height: 48,
-            child: ListView(
+            child: RebuildOnFontsChange(child: ListView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: Dim.pad),
               children: [
                 chip(t.filterAll, null),
-                for (final tag in tags) chip('#$tag', tag),
-                if (hasUntagged) chip(t.ungrouped, ''),
+                for (final tag in barTags)
+                  chip('#$tag', tag, count: counts[tag]),
+                if (hasUntagged) chip(t.ungrouped, '', count: untagged),
+                if (tags.length > _barLimit)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.expand_more, size: 18),
+                      label: Text(t.filterMore),
+                      onPressed: openAllTags,
+                    ),
+                  ),
               ],
-            ),
+            )),
           ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
                 Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
             children: [
-              if (shown.isNotEmpty)
+              // 像通讯录：按拼音首字母分组，随行家人跟着朋友、不另算字母。
+              for (final (i, MapEntry(key: letter, value: ms))
+                  in _byLetter(shown).entries.indexed) ...[
+                _LetterHeader(letter, first: i == 0),
                 _PeopleCard(
                   rows: [
-                    for (final m in shown) ...[
+                    for (final m in ms) ...[
                       (m, null),
                       for (final (p, link) in followersOf(m))
                         (p, link.note(context)),
@@ -199,10 +248,140 @@ class _FriendListState extends State<_FriendList> {
                   ],
                   onOpen: widget.onOpen,
                 ),
+              ],
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 标签栏最多直接放几个标签，其余收进"更多"。
+const _barLimit = 8;
+
+/// 标签名 + 浅色人数，如"#大学室友 5"。
+class _ChipLabel extends StatelessWidget {
+  const _ChipLabel(this.label, this.count);
+  final String label;
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == null) return Text(label);
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(label),
+      const SizedBox(width: 4),
+      Text('$count',
+          style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ]);
+  }
+}
+
+/// "更多"：全部标签平铺（按拼音），可搜（支持拼音），点一个即筛选并关闭。
+class _AllTagsSheet extends StatefulWidget {
+  const _AllTagsSheet(
+      {required this.tags, required this.counts, required this.selected});
+  final List<String> tags;
+  final Map<String, int> counts;
+  final String? selected;
+
+  @override
+  State<_AllTagsSheet> createState() => _AllTagsSheetState();
+}
+
+class _AllTagsSheetState extends State<_AllTagsSheet> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final shown =
+        widget.tags.where((tag) => textMatches(tag, _q.text)).toList();
+    return SafeArea(
+      child: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Dim.pad, Dim.pad, Dim.pad, 8),
+                child: Text(t.allTagsTitle,
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Dim.pad, 0, Dim.pad, 8),
+                child: TextField(
+                  controller: _q,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: t.searchTagsHint,
+                    prefixIcon: const Icon(Icons.search),
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(Dim.pad, 4, Dim.pad, Dim.pad),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final tag in shown)
+                        ChoiceChip(
+                          label: _ChipLabel('#$tag', widget.counts[tag]),
+                          selected: widget.selected == tag,
+                          onSelected: (_) => Navigator.pop(context, tag),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 已按拼音排好的人，按首字母分组（保持顺序）。
+Map<String, List<Person>> _byLetter(List<Person> sorted) {
+  final groups = <String, List<Person>>{};
+  for (final p in sorted) {
+    (groups[indexLetter(p.displayName)] ??= []).add(p);
+  }
+  return groups;
+}
+
+class _LetterHeader extends StatelessWidget {
+  const _LetterHeader(this.letter, {required this.first});
+  final String letter;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4, first ? 0 : 14, 4, 6),
+      child: Text(letter,
+          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurfaceVariant)),
     );
   }
 }

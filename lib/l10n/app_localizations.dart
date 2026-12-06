@@ -386,6 +386,24 @@ abstract class AppLocalizations {
   /// **'All'**
   String get filterAll;
 
+  /// No description provided for @filterMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get filterMore;
+
+  /// No description provided for @allTagsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get allTagsTitle;
+
+  /// No description provided for @searchTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags'**
+  String get searchTagsHint;
+
   /// No description provided for @filterUnlinked.
   ///
   /// In en, this message translates to:

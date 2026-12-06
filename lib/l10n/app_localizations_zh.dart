@@ -153,6 +153,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterAll => '全部';
 
   @override
+  String get filterMore => '更多';
+
+  @override
+  String get allTagsTitle => '全部标签';
+
+  @override
+  String get searchTagsHint => '搜索标签';
+
+  @override
   String filterUnlinked(int count) {
     return '无关联 ($count)';
   }

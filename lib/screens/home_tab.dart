@@ -98,8 +98,9 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
                   )
                 else
                   // 横向一排小卡：最近的一张实心强调；30 天内的都在，横滑查看。
+                  // 高度随系统字号放大，否则调大字号后卡片里的字会溢出。
                   SizedBox(
-                    height: 132,
+                    height: MediaQuery.textScalerOf(context).scale(132),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding:

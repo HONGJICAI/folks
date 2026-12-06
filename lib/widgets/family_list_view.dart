@@ -5,6 +5,7 @@ import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../settings_controller.dart';
 import '../theme/app_theme.dart';
+import '../util/pinyin.dart';
 import 'avatar.dart';
 import 'viewpoint_bar.dart';
 
@@ -101,7 +102,7 @@ List<(int?, List<Person>)> familyListGroups(List<Person> people, KinView view) {
       if (c != 0) return c;
       final r = _byBirth(a, b);
       if (r != 0) return r;
-      return a.displayName.compareTo(b.displayName);
+      return comparePinyin(a.displayName, b.displayName);
     });
   }
 

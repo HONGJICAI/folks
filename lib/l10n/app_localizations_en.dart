@@ -158,6 +158,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterAll => 'All';
 
   @override
+  String get filterMore => 'More';
+
+  @override
+  String get allTagsTitle => 'All tags';
+
+  @override
+  String get searchTagsHint => 'Search tags';
+
+  @override
   String filterUnlinked(int count) {
     return 'Unlinked ($count)';
   }

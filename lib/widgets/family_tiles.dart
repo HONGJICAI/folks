@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
+import '../util/person_match.dart';
 import 'avatar.dart';
 
 /// 家人区的小块组件：详情页和成员表单共用同一套外观，交互由各自页面决定。
@@ -275,15 +276,9 @@ class _RelativePickerSheetState extends State<RelativePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final q = _q.text.trim().toLowerCase();
-    final filtered = q.isEmpty
-        ? widget.candidates
-        : widget.candidates.where((c) {
-            return c.name.toLowerCase().contains(q) ||
-                (c.realName?.toLowerCase().contains(q) ?? false) ||
-                (c.customAppellation?.toLowerCase().contains(q) ?? false) ||
-                c.tags.any((t) => t.toLowerCase().contains(q));
-          }).toList();
+    final filtered = widget.candidates
+        .where((c) => personMatches(c, _q.text))
+        .toList();
 
     return SafeArea(
       child: Padding(

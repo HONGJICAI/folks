@@ -7,6 +7,7 @@ import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
+import '../util/person_match.dart';
 import '../widgets/event_style.dart';
 import '../widgets/local_image.dart';
 import '../widgets/tag_suggestions.dart';
@@ -376,11 +377,7 @@ class _PeoplePickerState extends State<_PeoplePicker> {
     widget.onChanged();
   }
 
-  bool _match(Person p, String q) =>
-      p.name.toLowerCase().contains(q) ||
-      (p.realName?.toLowerCase().contains(q) ?? false) ||
-      (p.customAppellation?.toLowerCase().contains(q) ?? false) ||
-      p.tags.any((t) => t.toLowerCase().contains(q));
+  bool _match(Person p, String q) => personMatches(p, q);
 
   @override
   Widget build(BuildContext context) {

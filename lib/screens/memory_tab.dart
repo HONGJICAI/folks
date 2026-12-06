@@ -8,6 +8,7 @@ import '../util/repo_watcher.dart';
 import '../widgets/empty_hint.dart';
 import '../widgets/event_card.dart';
 import '../widgets/search_button.dart';
+import '../widgets/rebuild_on_fonts_change.dart';
 import 'event_detail.dart';
 import 'event_form.dart';
 
@@ -87,9 +88,10 @@ class _MemoryTabState extends State<MemoryTab> with RepoWatcherState {
 
   /// 单选筛选条（横向滚动）：全部 / 无关联(N) / 各标签。
   Widget _filterBar(BuildContext context, int orphanCount, List<String> tags) {
+    // Web 版中文字体晚到时标签会被截断，字体到了重建一次（见 RebuildOnFontsChange）。
     return SizedBox(
       height: 48,
-      child: ListView(
+      child: RebuildOnFontsChange(child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: Dim.pad),
         children: [
@@ -124,7 +126,7 @@ class _MemoryTabState extends State<MemoryTab> with RepoWatcherState {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 

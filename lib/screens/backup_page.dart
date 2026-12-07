@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../backup/backup_controller.dart';
-import '../data/repository.dart';
+import '../data/dataset_controller.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import '../util/dates.dart';
@@ -28,7 +28,7 @@ class _BackupPageState extends State<BackupPage> {
     setState(() => _busy = true);
     final file = await context
         .read<BackupController>()
-        .createBackup(context.read<FolksRepository>());
+        .createBackup(context.read<DatasetController>().mine); // 只备份我的数据，不含示例
     if (!mounted) return;
     setState(() => _busy = false);
     await showModalBottomSheet<void>(
@@ -45,7 +45,7 @@ class _BackupPageState extends State<BackupPage> {
   Future<void> _restore() async {
     final t = context.l10n;
     final backup = context.read<BackupController>();
-    final repo = context.read<FolksRepository>();
+    final repo = context.read<DatasetController>().mine;
     final file = await backup.pickBackupFile();
     if (file == null || !mounted) return;
     final people = (await repo.getAllPersons()).length;

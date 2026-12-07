@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:folks/data/fake_repository.dart';
 import 'package:folks/main.dart';
 import 'package:folks/widgets/reminders.dart';
 
@@ -38,7 +39,7 @@ void main() {
   testWidgets('应用锁：设 PIN 要输两次一致，锁屏输错计次，输对解锁回到原页面',
       (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await _openSetting(tester, '应用锁');
 
@@ -67,7 +68,7 @@ void main() {
   testWidgets('应用锁：连错 5 次冷却 30 秒；开了指纹，锁屏直接弹模拟验证',
       (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await _openSetting(tester, '应用锁');
     await tester.tap(find.text('开启应用锁'));
@@ -98,7 +99,7 @@ void main() {
 
   testWidgets('备份：很久没备份会提醒；立即备份后提醒消失；恢复前要确认', (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
@@ -128,7 +129,7 @@ void main() {
 
   testWidgets('关于：版本号、隐私说明、开源许可', (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await _openSetting(tester, '关于');
     expect(find.text('版本 1.0.0'), findsOneWidget);
@@ -141,7 +142,7 @@ void main() {
   testWidgets('提醒设置：没开通知会提示；改首页范围后首页立即变；关掉新人默认农历',
       (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     final before = find.byType(ReminderCard).evaluate().length;
     expect(before, greaterThan(0));

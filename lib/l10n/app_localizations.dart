@@ -1692,6 +1692,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Demo: the Home range applies right away; real notifications come once local notifications are wired up.'**
   String get remindersDemoNote;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Folks'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep track of family and friends: what to call them, birthdays, the times you shared. Everything stays on this device.'**
+  String get welcomeTagline;
+
+  /// No description provided for @welcomeStartWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with yourself'**
+  String get welcomeStartWithYou;
+
+  /// No description provided for @welcomeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The family tree and kinship terms are worked out from you, so we need your gender. Fill in the rest later.'**
+  String get welcomeWhy;
+
+  /// No description provided for @welcomeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get welcomeNameLabel;
+
+  /// No description provided for @welcomeNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to be \"Me\"'**
+  String get welcomeNameHint;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get welcomeStart;
+
+  /// No description provided for @welcomeOrSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure yet?'**
+  String get welcomeOrSample;
+
+  /// No description provided for @sampleBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse a sample'**
+  String get sampleBrowse;
+
+  /// No description provided for @sampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Samples are kept apart from your data. Change anything; it resets when you leave.'**
+  String get sampleNote;
+
+  /// No description provided for @sampleSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small family'**
+  String get sampleSmall;
+
+  /// No description provided for @sampleSmallDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Three generations, a few friends and memories: everyday use'**
+  String get sampleSmallDesc;
+
+  /// No description provided for @sampleLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Big family'**
+  String get sampleLarge;
+
+  /// No description provided for @sampleLargeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Five generations, both sides, lots of friends: complex terms and trees'**
+  String get sampleLargeDesc;
+
+  /// No description provided for @sampleBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing sample \"{name}\" · changes aren\'t kept'**
+  String sampleBanner(String name);
+
+  /// No description provided for @sampleBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to my data'**
+  String get sampleBack;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with family'**
+  String get startTitle;
+
+  /// No description provided for @startBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your profile and add parents, partner and children under Family. Kinship terms and the tree follow.'**
+  String get startBody;
+
+  /// No description provided for @startAddFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Add family'**
+  String get startAddFamily;
 }
 
 class _AppLocalizationsDelegate

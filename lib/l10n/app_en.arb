@@ -318,5 +318,26 @@
   "@remindersDays": {"placeholders": {"n": {"type": "int"}}},
   "remindersLunarDefault": "Remind lunar birthdays for new people",
   "remindersLunarDefaultHint": "Change it per person in their profile",
-  "remindersDemoNote": "Demo: the Home range applies right away; real notifications come once local notifications are wired up."
+  "remindersDemoNote": "Demo: the Home range applies right away; real notifications come once local notifications are wired up.",
+
+  "welcomeTitle": "Welcome to Folks",
+  "welcomeTagline": "Keep track of family and friends: what to call them, birthdays, the times you shared. Everything stays on this device.",
+  "welcomeStartWithYou": "Start with yourself",
+  "welcomeWhy": "The family tree and kinship terms are worked out from you, so we need your gender. Fill in the rest later.",
+  "welcomeNameLabel": "Name (optional)",
+  "welcomeNameHint": "Leave blank to be \"Me\"",
+  "welcomeStart": "Start",
+  "welcomeOrSample": "Not sure yet?",
+  "sampleBrowse": "Browse a sample",
+  "sampleNote": "Samples are kept apart from your data. Change anything; it resets when you leave.",
+  "sampleSmall": "Small family",
+  "sampleSmallDesc": "Three generations, a few friends and memories: everyday use",
+  "sampleLarge": "Big family",
+  "sampleLargeDesc": "Five generations, both sides, lots of friends: complex terms and trees",
+  "sampleBanner": "Viewing sample \"{name}\" · changes aren't kept",
+  "@sampleBanner": {"placeholders": {"name": {"type": "String"}}},
+  "sampleBack": "Back to my data",
+  "startTitle": "Start with family",
+  "startBody": "Open your profile and add parents, partner and children under Family. Kinship terms and the tree follow.",
+  "startAddFamily": "Add family"
 }

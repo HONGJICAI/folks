@@ -283,5 +283,25 @@
   "remindersDays": "{n} 天",
   "remindersLunarDefault": "新加的人默认提醒农历生日",
   "remindersLunarDefaultHint": "已有的人在各自资料里单独开关",
-  "remindersDemoNote": "演示版：首页范围会立即生效；真正发通知要等接入本地通知后。"
+  "remindersDemoNote": "演示版：首页范围会立即生效；真正发通知要等接入本地通知后。",
+
+  "welcomeTitle": "欢迎使用身边人",
+  "welcomeTagline": "记下家人和朋友：称呼、生日、一起经历的事。所有数据只存在这台设备上。",
+  "welcomeStartWithYou": "先从你自己开始",
+  "welcomeWhy": "家族树和称呼都从你算起，所以需要知道你的性别。其他资料以后再补。",
+  "welcomeNameLabel": "名字（选填）",
+  "welcomeNameHint": "不填就叫「我」",
+  "welcomeStart": "开始",
+  "welcomeOrSample": "还没想好？",
+  "sampleBrowse": "看看示例",
+  "sampleNote": "示例和你的数据分开放，在示例里随便改，回来就恢复原样。",
+  "sampleSmall": "小家庭",
+  "sampleSmallDesc": "三代人、几位朋友、几条回忆：日常用起来的样子",
+  "sampleLarge": "大家族",
+  "sampleLargeDesc": "五代、双方亲戚齐全、一大圈朋友：复杂称呼和家族树",
+  "sampleBanner": "正在看示例「{name}」· 改动不会保留",
+  "sampleBack": "回到我的数据",
+  "startTitle": "从家人开始",
+  "startBody": "打开你的资料，在「家人」里加上爸妈、配偶和孩子，称呼和家族树会自动算出来。",
+  "startAddFamily": "添加家人"
 }

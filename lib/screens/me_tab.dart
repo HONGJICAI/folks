@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../backup/backup_controller.dart';
+import '../data/dataset_controller.dart';
 import '../l10n/l10n.dart';
 import '../locale_controller.dart';
 import '../lock/lock_controller.dart';
@@ -15,6 +16,7 @@ import 'about_page.dart';
 import 'backup_page.dart';
 import 'lock_settings.dart';
 import 'reminder_settings.dart';
+import 'welcome_page.dart';
 import 'person_detail.dart';
 
 /// 「我」Tab：自我资料卡 + 设置。（近期提醒已移到首页）
@@ -46,6 +48,8 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final inSample =
+        context.select<DatasetController, bool>((d) => d.inSample);
     return Scaffold(
       appBar: AppBar(title: Text(t.tabMe)),
       body: ListView(
@@ -77,27 +81,25 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const AboutPage())),
           ),
-          const Divider(height: 24),
           ListTile(
-            leading: Icon(Icons.delete_forever_outlined,
-                color: Theme.of(context).colorScheme.error),
-            title: Text(t.clearData,
-                style: TextStyle(color: Theme.of(context).colorScheme.error)),
-            onTap: _clearData,
+            leading: const Icon(Icons.auto_stories_outlined),
+            title: Text(t.sampleBrowse),
+            subtitle: Text(t.sampleNote),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showSamplePicker(context),
           ),
-          // 【临时·调试】灌入复杂样例家族，肉眼检验家族树。正式版移除。
-          ListTile(
-            leading: const Icon(Icons.science_outlined),
-            title: const Text('加载复杂样例（调试）'),
-            onTap: () async {
-              await repo.loadSampleFamily();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('已加载复杂样例家族')),
-                );
-              }
-            },
-          ),
+          // 看示例时不给清空（清的是示例，反而让人以为清了自己的数据）。
+          if (!inSample) ...[
+            const Divider(height: 24),
+            ListTile(
+              leading: Icon(Icons.delete_forever_outlined,
+                  color: Theme.of(context).colorScheme.error),
+              title: Text(t.clearData,
+                  style:
+                      TextStyle(color: Theme.of(context).colorScheme.error)),
+              onTap: _clearData,
+            ),
+          ],
         ],
       ),
     );

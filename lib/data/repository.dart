@@ -69,10 +69,6 @@ abstract class FolksRepository {
   /// 清空所有人与回忆，仅保留一张空白的"我"（保住锚点）。不可撤销。
   Future<void> clearAll({required String selfName});
 
-  /// 【调试/临时】清空后灌入一份复杂样例家族（四代、双方祖辈、旁系、缺生日等），
-  /// 用于肉眼检验家族树在复杂情况下的渲染。正式版应移除或藏在调试开关后。
-  Future<void> loadSampleFamily();
-
   // ============ 圈子（标签） ============
 
   /// 当前所有用过的标签（去重）。

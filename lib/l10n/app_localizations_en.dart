@@ -899,4 +899,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersDemoNote =>
       'Demo: the Home range applies right away; real notifications come once local notifications are wired up.';
+
+  @override
+  String get welcomeTitle => 'Welcome to Folks';
+
+  @override
+  String get welcomeTagline =>
+      'Keep track of family and friends: what to call them, birthdays, the times you shared. Everything stays on this device.';
+
+  @override
+  String get welcomeStartWithYou => 'Start with yourself';
+
+  @override
+  String get welcomeWhy =>
+      'The family tree and kinship terms are worked out from you, so we need your gender. Fill in the rest later.';
+
+  @override
+  String get welcomeNameLabel => 'Name (optional)';
+
+  @override
+  String get welcomeNameHint => 'Leave blank to be \"Me\"';
+
+  @override
+  String get welcomeStart => 'Start';
+
+  @override
+  String get welcomeOrSample => 'Not sure yet?';
+
+  @override
+  String get sampleBrowse => 'Browse a sample';
+
+  @override
+  String get sampleNote =>
+      'Samples are kept apart from your data. Change anything; it resets when you leave.';
+
+  @override
+  String get sampleSmall => 'Small family';
+
+  @override
+  String get sampleSmallDesc =>
+      'Three generations, a few friends and memories: everyday use';
+
+  @override
+  String get sampleLarge => 'Big family';
+
+  @override
+  String get sampleLargeDesc =>
+      'Five generations, both sides, lots of friends: complex terms and trees';
+
+  @override
+  String sampleBanner(String name) {
+    return 'Viewing sample \"$name\" · changes aren\'t kept';
+  }
+
+  @override
+  String get sampleBack => 'Back to my data';
+
+  @override
+  String get startTitle => 'Start with family';
+
+  @override
+  String get startBody =>
+      'Open your profile and add parents, partner and children under Family. Kinship terms and the tree follow.';
+
+  @override
+  String get startAddFamily => 'Add family';
 }

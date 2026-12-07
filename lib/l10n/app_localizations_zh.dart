@@ -877,4 +877,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remindersDemoNote => '演示版：首页范围会立即生效；真正发通知要等接入本地通知后。';
+
+  @override
+  String get welcomeTitle => '欢迎使用身边人';
+
+  @override
+  String get welcomeTagline => '记下家人和朋友：称呼、生日、一起经历的事。所有数据只存在这台设备上。';
+
+  @override
+  String get welcomeStartWithYou => '先从你自己开始';
+
+  @override
+  String get welcomeWhy => '家族树和称呼都从你算起，所以需要知道你的性别。其他资料以后再补。';
+
+  @override
+  String get welcomeNameLabel => '名字（选填）';
+
+  @override
+  String get welcomeNameHint => '不填就叫「我」';
+
+  @override
+  String get welcomeStart => '开始';
+
+  @override
+  String get welcomeOrSample => '还没想好？';
+
+  @override
+  String get sampleBrowse => '看看示例';
+
+  @override
+  String get sampleNote => '示例和你的数据分开放，在示例里随便改，回来就恢复原样。';
+
+  @override
+  String get sampleSmall => '小家庭';
+
+  @override
+  String get sampleSmallDesc => '三代人、几位朋友、几条回忆：日常用起来的样子';
+
+  @override
+  String get sampleLarge => '大家族';
+
+  @override
+  String get sampleLargeDesc => '五代、双方亲戚齐全、一大圈朋友：复杂称呼和家族树';
+
+  @override
+  String sampleBanner(String name) {
+    return '正在看示例「$name」· 改动不会保留';
+  }
+
+  @override
+  String get sampleBack => '回到我的数据';
+
+  @override
+  String get startTitle => '从家人开始';
+
+  @override
+  String get startBody => '打开你的资料，在「家人」里加上爸妈、配偶和孩子，称呼和家族树会自动算出来。';
+
+  @override
+  String get startAddFamily => '添加家人';
 }

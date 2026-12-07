@@ -14,6 +14,8 @@ import '../widgets/reminders.dart';
 import '../widgets/search_button.dart';
 import 'event_detail.dart';
 import 'event_form.dart';
+import 'person_detail.dart';
+import 'welcome_page.dart';
 
 /// 首页：近期提醒（留存主入口）+ 最近几条回忆 + 「记一笔」快捷入口。
 class HomeTab extends StatefulWidget {
@@ -93,6 +95,9 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
               padding: const EdgeInsets.only(bottom: Dim.fabClearance),
               children: [
                 _Greeting(selfName: self?.displayName),
+                // 刚建好"我"、还没别人：告诉人从哪下手。
+                if (self != null && people.length == 1)
+                  _GettingStarted(self: self),
                 _Header(t.sectionReminders),
                 if (reminders.isEmpty)
                   Padding(
@@ -155,6 +160,54 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
   }
 }
 
+/// 起步卡片：从自己的资料页加家人（家人小块里直接加爸妈、配偶、孩子），或先看看示例。
+class _GettingStarted extends StatelessWidget {
+  const _GettingStarted({required this.self});
+  final Person self;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Dim.pad, 4, Dim.pad, Dim.gap),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(Dim.pad),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.startTitle, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 6),
+              Text(t.startBody,
+                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+              const SizedBox(height: Dim.gap),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                PersonDetailPage(personId: self.id))),
+                    icon: const Icon(Icons.group_add_outlined),
+                    label: Text(t.startAddFamily),
+                  ),
+                  TextButton(
+                    onPressed: () => showSamplePicker(context),
+                    child: Text(t.sampleBrowse),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 顶部：日期 + 问候 + 搜索。
 class _Greeting extends StatelessWidget {
   const _Greeting({this.selfName});
@@ -173,7 +226,7 @@ class _Greeting extends StatelessWidget {
       _ => t.greetingEvening,
     };
     final name = selfName;
-    final title = name == null || name.isEmpty || name == '我'
+    final title = name == null || name.isEmpty || name == '我' || name == t.tabMe
         ? hello
         : t.greetingWithName(hello, name);
     final locale = Localizations.localeOf(context).toLanguageTag();

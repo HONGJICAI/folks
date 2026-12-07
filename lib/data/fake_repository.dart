@@ -19,8 +19,17 @@ class _ChangeBus extends ChangeNotifier {
 }
 
 class FakeRepository implements FolksRepository {
+  /// 示例「小家庭」：三代、几位朋友、几条回忆。
   FakeRepository() {
     _seed();
+  }
+
+  /// 空的（新用户第一次打开）：连"我"都没有，先走欢迎页。
+  FakeRepository.empty();
+
+  /// 示例「大家族」：见 [loadSampleFamily]。
+  FakeRepository.large() {
+    loadSampleFamily(); // 内部没有 await，构造时同步灌好
   }
 
   final _ChangeBus _bus = _ChangeBus();
@@ -505,7 +514,7 @@ class FakeRepository implements FolksRepository {
     '堂侄': 40,
   };
 
-  @override
+  /// 清空后灌入复杂样例家族（五代、双方祖辈、旁系、缺生日、农历边界……）+ 一圈朋友。
   Future<void> loadSampleFamily() async {
     _persons.clear();
     _events.clear();

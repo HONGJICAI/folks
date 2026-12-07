@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:folks/data/repository.dart';
 import 'package:folks/l10n/l10n.dart';
+import 'package:folks/data/fake_repository.dart';
 import 'package:folks/main.dart';
 import 'package:folks/models/person.dart';
 import 'package:folks/widgets/family_tree_chart.dart';
@@ -16,10 +17,24 @@ void _useChinese(WidgetTester tester) {
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 }
 
+/// 从「我」→「看看示例」打开某个示例。
+Future<void> _openSample(WidgetTester tester, String name) async {
+  await tester.tap(find.byIcon(Icons.person_outline));
+  await tester.pumpAndSettle();
+  await tester.scrollUntilVisible(find.text('看看示例'), 100,
+      scrollable: find.byType(Scrollable).last);
+  await tester.ensureVisible(find.text('看看示例'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('看看示例'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('App boots with four tabs, home first', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
 
     expect(find.text('首页'), findsWidgets);
@@ -31,7 +46,7 @@ void main() {
 
   testWidgets('身边人 Tab 可在家族与圈子之间切换', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -45,7 +60,7 @@ void main() {
   testWidgets('朋友的家人：圈子列表注明是谁的家人，详情页用家人小块',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -88,7 +103,7 @@ void main() {
 
   testWidgets('全局搜索支持拼音首字母', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.search).first);
     await tester.pumpAndSettle();
@@ -101,7 +116,7 @@ void main() {
   testWidgets('快速添加多人：每人选性别才能添加，统一打标签，加完筛到这批人',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -149,11 +164,9 @@ void main() {
 
   testWidgets('复杂样例：随行家人的几种情况', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
-    final ctx = tester.element(find.byType(Scaffold).first);
-    await Provider.of<FolksRepository>(ctx, listen: false).loadSampleFamily();
-    await tester.pumpAndSettle();
+    await _openSample(tester, '大家族');
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('圈子').first);
@@ -210,7 +223,7 @@ void main() {
 
   testWidgets('删除家族成员后，家族树里不再显示他', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('身边人'));
@@ -302,7 +315,7 @@ void main() {
 
   testWidgets('树里换的视角，切到列表后保持', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -321,7 +334,7 @@ void main() {
 
   testWidgets('编辑资料：称呼栏提示自动推算结果', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -341,7 +354,7 @@ void main() {
   testWidgets('编辑资料：家人小块可解除、可从已有家人里重新挑',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -381,7 +394,7 @@ void main() {
   testWidgets('新建成员时顺手挑子女：保存后孩子挂到这个人名下',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -422,7 +435,7 @@ void main() {
 
   testWidgets('人物详情页显示与"我"的互相称呼', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -437,7 +450,7 @@ void main() {
   testWidgets('家人小块：长按 → 解除关联要再确认，确认后变回空位',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();
@@ -474,7 +487,7 @@ void main() {
 
   testWidgets('我 Tab 切换称呼习惯 → 家族树里外公变姥爷', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     // 给默认样例的妈妈补一位父亲，好让树里出现"外公"
     final ctx = tester.element(find.byType(Scaffold).first);
@@ -502,7 +515,7 @@ void main() {
 
   testWidgets('首页提醒是一排横向小卡，最近的在最前', (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     final ctx = tester.element(find.byType(Scaffold).first);
     final repo = Provider.of<FolksRepository>(ctx, listen: false);
@@ -529,7 +542,7 @@ void main() {
   testWidgets('农历生日：首页出农历提醒卡，详情两个生日都显示，表单两个开关',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
+    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
     await tester.pumpAndSettle();
     // 演示数据：奶奶刘桂兰的农历生日在 8 天后
     final card = find.ancestor(
@@ -594,10 +607,7 @@ void main() {
   testWidgets('圈子右侧字母条：点字母跳到那一组，按住滑动浮出大字母',
       (WidgetTester tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(const FolksApp());
-    await tester.pumpAndSettle();
-    final ctx = tester.element(find.byType(Scaffold).first);
-    await Provider.of<FolksRepository>(ctx, listen: false).loadSampleFamily();
+    await tester.pumpWidget(FolksApp(mine: FakeRepository.large()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('身边人'));
     await tester.pumpAndSettle();

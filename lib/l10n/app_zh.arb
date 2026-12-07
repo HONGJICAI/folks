@@ -9,7 +9,7 @@
   "tabMe": "我",
   "tabHome": "首页",
   "tabPeople": "身边人",
-  "homeNoReminders": "近 30 天没有生日或纪念日",
+  "homeNoReminders": "近 {days} 天没有生日或纪念日",
   "recentMemories": "最近的回忆",
   "seeAll": "查看全部",
 
@@ -263,5 +263,25 @@
   "quickAddTagsLabel": "标签（这批人都会打上）",
   "quickAddSubmit": "添加 {n} 人",
   "quickAddMissingGender": "还有 {n} 人没选性别",
-  "quickAddDone": "已添加 {n} 人"
+  "quickAddDone": "已添加 {n} 人",
+
+  "settingReminders": "提醒设置",
+  "remindersSummary": "首页显示 {days} 天内 · {notify}",
+  "remindersNoNotify": "不发通知",
+  "remindersNotifySection": "通知",
+  "remindersHomeSection": "首页",
+  "remindersLunarSection": "农历生日",
+  "remindersPermissionOff": "系统通知还没打开，到日子不会收到提醒",
+  "remindersPermissionTurnOn": "打开通知",
+  "remindersPermissionOn": "已允许通知",
+  "remindersTime": "提醒时间",
+  "remindersLeadDays": "什么时候提醒",
+  "remindersLeadHint": "可多选；都不选就只在首页看，不发通知",
+  "leadDay0": "当天",
+  "leadDayN": "提前 {n} 天",
+  "remindersHomeWindow": "首页显示多少天内的",
+  "remindersDays": "{n} 天",
+  "remindersLunarDefault": "新加的人默认提醒农历生日",
+  "remindersLunarDefaultHint": "已有的人在各自资料里单独开关",
+  "remindersDemoNote": "演示版：首页范围会立即生效；真正发通知要等接入本地通知后。"
 }

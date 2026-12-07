@@ -30,7 +30,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tabPeople => '身边人';
 
   @override
-  String get homeNoReminders => '近 30 天没有生日或纪念日';
+  String homeNoReminders(int days) {
+    return '近 $days 天没有生日或纪念日';
+  }
 
   @override
   String get recentMemories => '最近的回忆';
@@ -812,4 +814,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String quickAddDone(int n) {
     return '已添加 $n 人';
   }
+
+  @override
+  String get settingReminders => '提醒设置';
+
+  @override
+  String remindersSummary(int days, String notify) {
+    return '首页显示 $days 天内 · $notify';
+  }
+
+  @override
+  String get remindersNoNotify => '不发通知';
+
+  @override
+  String get remindersNotifySection => '通知';
+
+  @override
+  String get remindersHomeSection => '首页';
+
+  @override
+  String get remindersLunarSection => '农历生日';
+
+  @override
+  String get remindersPermissionOff => '系统通知还没打开，到日子不会收到提醒';
+
+  @override
+  String get remindersPermissionTurnOn => '打开通知';
+
+  @override
+  String get remindersPermissionOn => '已允许通知';
+
+  @override
+  String get remindersTime => '提醒时间';
+
+  @override
+  String get remindersLeadDays => '什么时候提醒';
+
+  @override
+  String get remindersLeadHint => '可多选；都不选就只在首页看，不发通知';
+
+  @override
+  String get leadDay0 => '当天';
+
+  @override
+  String leadDayN(int n) {
+    return '提前 $n 天';
+  }
+
+  @override
+  String get remindersHomeWindow => '首页显示多少天内的';
+
+  @override
+  String remindersDays(int n) {
+    return '$n 天';
+  }
+
+  @override
+  String get remindersLunarDefault => '新加的人默认提醒农历生日';
+
+  @override
+  String get remindersLunarDefaultHint => '已有的人在各自资料里单独开关';
+
+  @override
+  String get remindersDemoNote => '演示版：首页范围会立即生效；真正发通知要等接入本地通知后。';
 }

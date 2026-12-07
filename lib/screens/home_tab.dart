@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../util/companion.dart';
 import '../util/repo_watcher.dart';
@@ -67,6 +69,8 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
     final t = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final windowDays =
+        context.select<SettingsController, int>((s) => s.homeWindowDays);
     return Scaffold(
       body: SafeArea(
         child: FutureBuilder<(List<Person>, List<Event>)>(
@@ -76,7 +80,8 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
               return const Center(child: CircularProgressIndicator());
             }
             final (people, events) = snap.data!;
-            final reminders = upcomingReminders(people);
+            final reminders =
+                upcomingReminders(people, withinDays: windowDays);
             final byId = {for (final p in people) p.id: p};
             final self = people.where((p) => p.isSelf).firstOrNull;
             final recent = ([...events]
@@ -93,7 +98,7 @@ class _HomeTabState extends State<HomeTab> with RepoWatcherState {
                   Padding(
                     padding: const EdgeInsets.symmetric(
                         horizontal: Dim.pad + 4, vertical: 8),
-                    child: Text(t.homeNoReminders,
+                    child: Text(t.homeNoReminders(windowDays),
                         style: TextStyle(color: scheme.onSurfaceVariant)),
                   )
                 else

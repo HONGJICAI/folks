@@ -30,8 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabPeople => 'People';
 
   @override
-  String get homeNoReminders =>
-      'No birthdays or anniversaries in the next 30 days';
+  String homeNoReminders(int days) {
+    return 'No birthdays or anniversaries in the next $days days';
+  }
 
   @override
   String get recentMemories => 'Recent memories';
@@ -831,4 +832,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String quickAddDone(int n) {
     return 'Added $n';
   }
+
+  @override
+  String get settingReminders => 'Reminders';
+
+  @override
+  String remindersSummary(int days, String notify) {
+    return 'Home shows $days days · $notify';
+  }
+
+  @override
+  String get remindersNoNotify => 'no notifications';
+
+  @override
+  String get remindersNotifySection => 'Notifications';
+
+  @override
+  String get remindersHomeSection => 'Home';
+
+  @override
+  String get remindersLunarSection => 'Lunar birthdays';
+
+  @override
+  String get remindersPermissionOff =>
+      'Notifications are off, so you won\'t be reminded on the day';
+
+  @override
+  String get remindersPermissionTurnOn => 'Turn on';
+
+  @override
+  String get remindersPermissionOn => 'Notifications allowed';
+
+  @override
+  String get remindersTime => 'Time of day';
+
+  @override
+  String get remindersLeadDays => 'When to remind';
+
+  @override
+  String get remindersLeadHint =>
+      'Pick any; pick none to only see them on Home';
+
+  @override
+  String get leadDay0 => 'On the day';
+
+  @override
+  String leadDayN(int n) {
+    return '$n days before';
+  }
+
+  @override
+  String get remindersHomeWindow => 'Home shows the next';
+
+  @override
+  String remindersDays(int n) {
+    return '$n days';
+  }
+
+  @override
+  String get remindersLunarDefault => 'Remind lunar birthdays for new people';
+
+  @override
+  String get remindersLunarDefaultHint =>
+      'Change it per person in their profile';
+
+  @override
+  String get remindersDemoNote =>
+      'Demo: the Home range applies right away; real notifications come once local notifications are wired up.';
 }

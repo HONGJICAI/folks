@@ -150,6 +150,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _fatherId = e.fatherId;
       _motherId = e.motherId;
       _spouseId = e.spouseId;
+    } else {
+      _remindLunarBirthday = readLunarByDefault(context);
     }
 
     // 「添加子女」：预设父/母链接。显式 parentIsFather 优先，否则按家长性别推断。

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/repository.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/tag_suggestions.dart';
 
@@ -79,6 +80,7 @@ class _QuickAddPageState extends State<QuickAddPage> {
     final tags = _tagList;
     setState(() => _saving = true);
     final repo = context.read<FolksRepository>();
+    final lunar = readLunarByDefault(context);
     for (final n in names) {
       await repo.addPerson(Person(
         id: 0, // addPerson 分配真实 id
@@ -86,6 +88,7 @@ class _QuickAddPageState extends State<QuickAddPage> {
         gender: _genders[n]!,
         group: PersonGroup.circle,
         tags: tags,
+        remindLunarBirthday: lunar,
       ));
     }
     if (!mounted) return;

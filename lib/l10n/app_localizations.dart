@@ -143,8 +143,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeNoReminders.
   ///
   /// In en, this message translates to:
-  /// **'No birthdays or anniversaries in the next 30 days'**
-  String get homeNoReminders;
+  /// **'No birthdays or anniversaries in the next {days} days'**
+  String homeNoReminders(int days);
 
   /// No description provided for @recentMemories.
   ///
@@ -1578,6 +1578,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {n}'**
   String quickAddDone(int n);
+
+  /// No description provided for @settingReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingReminders;
+
+  /// No description provided for @remindersSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Home shows {days} days · {notify}'**
+  String remindersSummary(int days, String notify);
+
+  /// No description provided for @remindersNoNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'no notifications'**
+  String get remindersNoNotify;
+
+  /// No description provided for @remindersNotifySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get remindersNotifySection;
+
+  /// No description provided for @remindersHomeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get remindersHomeSection;
+
+  /// No description provided for @remindersLunarSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar birthdays'**
+  String get remindersLunarSection;
+
+  /// No description provided for @remindersPermissionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so you won\'t be reminded on the day'**
+  String get remindersPermissionOff;
+
+  /// No description provided for @remindersPermissionTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get remindersPermissionTurnOn;
+
+  /// No description provided for @remindersPermissionOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications allowed'**
+  String get remindersPermissionOn;
+
+  /// No description provided for @remindersTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of day'**
+  String get remindersTime;
+
+  /// No description provided for @remindersLeadDays.
+  ///
+  /// In en, this message translates to:
+  /// **'When to remind'**
+  String get remindersLeadDays;
+
+  /// No description provided for @remindersLeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick any; pick none to only see them on Home'**
+  String get remindersLeadHint;
+
+  /// No description provided for @leadDay0.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day'**
+  String get leadDay0;
+
+  /// No description provided for @leadDayN.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days before'**
+  String leadDayN(int n);
+
+  /// No description provided for @remindersHomeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Home shows the next'**
+  String get remindersHomeWindow;
+
+  /// No description provided for @remindersDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} days'**
+  String remindersDays(int n);
+
+  /// No description provided for @remindersLunarDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind lunar birthdays for new people'**
+  String get remindersLunarDefault;
+
+  /// No description provided for @remindersLunarDefaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it per person in their profile'**
+  String get remindersLunarDefaultHint;
+
+  /// No description provided for @remindersDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo: the Home range applies right away; real notifications come once local notifications are wired up.'**
+  String get remindersDemoNote;
 }
 
 class _AppLocalizationsDelegate

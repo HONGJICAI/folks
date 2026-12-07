@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:folks/main.dart';
+import 'package:folks/widgets/reminders.dart';
 
 void _useChinese(WidgetTester tester) {
   tester.platformDispatcher.localesTestValue = const [Locale('zh')];
@@ -101,6 +102,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('上次备份：'), 100,
+        scrollable: find.byType(Scrollable).last);
     expect(find.textContaining('上次备份：1个月前'), findsOneWidget); // 演示数据：40 天前
     await _openSetting(tester, '备份与导出');
 
@@ -133,5 +136,57 @@ void main() {
     await tester.tap(find.text('开源许可'));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);
+  });
+
+  testWidgets('提醒设置：没开通知会提示；改首页范围后首页立即变；关掉新人默认农历',
+      (tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    final before = find.byType(ReminderCard).evaluate().length;
+    expect(before, greaterThan(0));
+
+    await tester.tap(find.byIcon(Icons.person_outline));
+    await tester.pumpAndSettle();
+    // 默认要发通知（当天、提前 3 天），但系统通知还没开 → 入口标红提示
+    expect(find.text('系统通知还没打开，到日子不会收到提醒'), findsOneWidget);
+    await _openSetting(tester, '提醒设置');
+    await tester.tap(find.text('打开通知'));
+    await tester.pumpAndSettle();
+    expect(find.text('已允许通知'), findsOneWidget);
+
+    // 都不选 = 不发通知，权限提示也不需要了
+    Future<void> tapText(String text) async {
+      await tester.scrollUntilVisible(find.text(text), 100,
+          scrollable: find.byType(Scrollable).last);
+      await tester.pumpAndSettle();
+      // 标签块选中后会多出勾、字往右挪：点整个块，不点字。
+      final chip =
+          find.ancestor(of: find.text(text), matching: find.byType(RawChip));
+      await tester.tap(chip.evaluate().isEmpty ? find.text(text) : chip);
+      await tester.pumpAndSettle();
+    }
+
+    await tapText('当天');
+    await tapText('提前 3 天');
+    expect(find.text('已允许通知'), findsNothing);
+    await tapText('提前 1 天');
+    await tapText('7 天');
+    await tapText('新加的人默认提醒农历生日');
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    // 时间按系统格式显示（中文是"上午 9:00"）
+    expect(find.textContaining('首页显示 7 天内 · 提前 1 天 '), findsOneWidget);
+
+    // 首页只剩 7 天内的（演示数据里林婷 6 天后、王晓雯 10 天后）
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pumpAndSettle();
+    final cards = tester
+        .widgetList<ReminderCard>(find.byType(ReminderCard))
+        .toList();
+    expect(cards.length, lessThan(before));
+    expect(cards.every((c) => c.item.days <= 7), isTrue);
+    expect(cards.any((c) => c.item.person.name == '林婷'), isTrue);
+    expect(cards.any((c) => c.item.person.name == '王晓雯'), isFalse);
   });
 }

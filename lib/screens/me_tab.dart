@@ -14,6 +14,7 @@ import '../widgets/avatar.dart';
 import 'about_page.dart';
 import 'backup_page.dart';
 import 'lock_settings.dart';
+import 'reminder_settings.dart';
 import 'person_detail.dart';
 
 /// 「我」Tab：自我资料卡 + 设置。（近期提醒已移到首页）
@@ -66,6 +67,7 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
           const _DarkModeSetting(),
           const _KinDialectSetting(),
           const Divider(height: 24),
+          const _RemindersTile(),
           const _LockTile(),
           const _BackupTile(),
           ListTile(
@@ -255,6 +257,34 @@ class _KinDialectSetting extends StatelessWidget {
         onSelectionChanged: (s) =>
             context.read<SettingsController>().setKinDialect(s.first),
       ),
+    );
+  }
+}
+
+/// 提醒设置入口：副标题一句话概况；要发通知但系统没允许时标红。
+class _RemindersTile extends StatelessWidget {
+  const _RemindersTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<SettingsController>();
+    final scheme = Theme.of(context).colorScheme;
+    final blocked = s.leadDays.isNotEmpty && !s.notificationsAllowed;
+    return ListTile(
+      leading: Icon(
+          blocked
+              ? Icons.notifications_off_outlined
+              : Icons.notifications_outlined,
+          color: blocked ? scheme.error : null),
+      title: Text(context.l10n.settingReminders),
+      subtitle: Text(
+          blocked
+              ? context.l10n.remindersPermissionOff
+              : remindersSummary(context, s),
+          style: blocked ? TextStyle(color: scheme.error) : null),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const ReminderSettingsPage())),
     );
   }
 }

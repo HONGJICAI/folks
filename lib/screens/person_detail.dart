@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data/repository.dart';
 import '../kinship/kin_text.dart';
@@ -421,7 +420,6 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
                 onAddSpouse: _addSpouseFor,
                 onAddChild: () => _addChild(person),
               ),
-              _ContactInfo(person: person),
               _DatesSection(person: person),
               if (data.balance.hasAny) ...[
                 const SizedBox(height: Dim.gap),
@@ -748,35 +746,6 @@ class _DatesSection extends StatelessWidget {
       padding: const EdgeInsets.only(top: Dim.gap),
       child: Card(clipBehavior: Clip.antiAlias, child: Column(children: rows)),
     );
-  }
-}
-
-class _ContactInfo extends StatelessWidget {
-  const _ContactInfo({required this.person});
-  final Person person;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    if (person.email != null) {
-      rows.add(ListTile(
-        dense: true,
-        leading: const Icon(Icons.email_outlined, size: 18),
-        title: Text(person.email!),
-        trailing: const Icon(Icons.mail_outline, size: 16),
-        onTap: () => _launch(context, 'mailto:${person.email}'),
-      ));
-    }
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: Dim.gap),
-      child: Card(clipBehavior: Clip.antiAlias, child: Column(children: rows)),
-    );
-  }
-
-  Future<void> _launch(BuildContext context, String uri) async {
-    final parsed = Uri.tryParse(uri);
-    if (parsed != null) await launchUrl(parsed); // 失败静默（无可用拨号/邮件应用）
   }
 }
 

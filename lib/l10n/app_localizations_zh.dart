@@ -247,9 +247,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldAppellation => '称呼（选填）';
 
   @override
-  String get fieldEmail => '邮箱';
-
-  @override
   String get fieldBirthday => '生日';
 
   @override
@@ -1189,9 +1186,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get fieldAppellation => '稱呼（選填）';
-
-  @override
-  String get fieldEmail => '電子郵件';
 
   @override
   String get fieldBirthday => '生日';

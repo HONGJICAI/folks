@@ -555,12 +555,6 @@ abstract class AppLocalizations {
   /// **'Appellation (optional)'**
   String get fieldAppellation;
 
-  /// No description provided for @fieldEmail.
-  ///
-  /// In en, this message translates to:
-  /// **'Email'**
-  String get fieldEmail;
-
   /// No description provided for @fieldBirthday.
   ///
   /// In en, this message translates to:

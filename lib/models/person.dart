@@ -94,8 +94,6 @@ class Person {
   /// 头像图片路径（本地副本 / 远程 URL），空则用首字头像。
   final String? photoPath;
 
-  // --- 联系方式（可选，单值从简）---
-  final String? email;
 
   // --- 圈子聚类（仅 group == circle 时常用） ---
   /// 复合标签，如 ['大学室友', '骑行搭子']。同一标签下的人天然表达「一个圈子」。
@@ -120,7 +118,6 @@ class Person {
     this.marriedIn = false,
     this.isSelf = false,
     this.photoPath,
-    this.email,
     this.tags = const [],
   });
 
@@ -186,7 +183,6 @@ class Person {
     bool? marriedIn,
     bool? isSelf,
     String? photoPath,
-    String? email,
     List<String>? tags,
   }) {
     return Person(
@@ -208,7 +204,6 @@ class Person {
       marriedIn: marriedIn ?? this.marriedIn,
       isSelf: isSelf ?? this.isSelf,
       photoPath: photoPath ?? this.photoPath,
-      email: email ?? this.email,
       tags: tags ?? this.tags,
     );
   }
@@ -233,7 +228,6 @@ class Person {
         'married_in': marriedIn ? 1 : 0,
         'is_self': isSelf ? 1 : 0,
         'photo_path': photoPath,
-        'email': email,
         'tags': tags.join(';'),
       };
 
@@ -264,7 +258,6 @@ class Person {
         marriedIn: (m['married_in'] as int?) == 1,
         isSelf: (m['is_self'] as int?) == 1,
         photoPath: m['photo_path'] as String?,
-        email: m['email'] as String?,
         tags: ((m['tags'] as String?) ?? '')
             .split(';')
             .where((t) => t.isNotEmpty)

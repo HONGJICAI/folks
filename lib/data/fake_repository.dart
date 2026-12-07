@@ -160,7 +160,6 @@ class FakeRepository implements FolksRepository {
       gender: Gender.male,
       birthDate: DateTime(1995, 2, 14),
       group: PersonGroup.circle,
-      email: 'laochen@example.com',
       photoPath: 'https://picsum.photos/seed/folks-laochen/200/200',
       tags: ['大学室友', '骑行搭子'],
     ));
@@ -599,7 +598,7 @@ class FakeRepository implements FolksRepository {
       Person(id: 43, name: '赵一鸣', gender: Gender.male, birthDate: DateTime(1988, 3, 20), tags: const ['前公司同事', '导师'], group: circle),
       Person(id: 44, name: '孙佳', gender: Gender.female, birthDate: inDays(1995, 12), tags: const ['现同事'], group: circle),
       Person(id: 45, name: '吴建', gender: Gender.male, birthDate: DateTime(1975), birthPrecision: BirthPrecision.year, tags: const ['邻居'], group: circle),
-      Person(id: 46, name: '何晴', gender: Gender.female, birthDate: DateTime(1998, 11, 2), email: 'heqing@example.com', tags: const ['高中同学'], group: circle),
+      Person(id: 46, name: '何晴', gender: Gender.female, birthDate: DateTime(1998, 11, 2), tags: const ['高中同学'], group: circle),
       Person(id: 47, name: '郭磊', gender: Gender.male, birthDate: inDays(1990, 20), tags: const ['客户'], group: circle),
       Person(id: 48, name: '唐小雅', gender: Gender.female, birthDate: DateTime(2001, 7, 7), tags: const ['骑行搭子'], group: circle),
       Person(id: 49, name: '马文', realName: '马文娟', gender: Gender.female, birthDate: DateTime(1965), birthPrecision: BirthPrecision.year, tags: const ['高中老师'], group: circle),

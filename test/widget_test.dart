@@ -367,6 +367,8 @@ void main() {
         scrollable: find
             .ancestor(of: find.text('显示名 *'), matching: find.byType(Scrollable))
             .first);
+    await tester.ensureVisible(find.text('李秀兰'));
+    await tester.pumpAndSettle();
     expect(find.text('家人'), findsOneWidget);
     expect(find.text('+ 配偶'), findsNothing);
     expect(find.text('儿子'), findsOneWidget); // 已有的孩子「我」

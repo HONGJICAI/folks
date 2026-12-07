@@ -65,7 +65,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
 
   /// 编辑已有成员时，相对"我"自动推算出的称呼（作为称呼栏的提示；手填才覆盖）。
   Kinship? _autoKin; // 文字在 build 里按界面语言出（initState 里拿不到 locale）
-  final _email = TextEditingController();
   final _tags = TextEditingController();
   final _memo = TextEditingController();
 
@@ -131,7 +130,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
         setState(() =>
             _autoKin = kinshipBetween(self.id, e.id, all, dialect: dialect));
       });
-      _email.text = e.email ?? '';
       _tags.text = e.tags.join(' ');
       _memo.text = e.memo ?? '';
       _gender = e.gender;
@@ -197,7 +195,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name,
       _realName,
       _appellation,
-      _email,
       _tags,
       _memo
     ]) {
@@ -211,7 +208,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _name,
       _realName,
       _appellation,
-      _email,
       _tags,
       _memo
     ]) {
@@ -590,7 +586,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
       marriedIn: widget.existing?.marriedIn ?? false,
       isSelf: widget.existing?.isSelf ?? false, // "我"固定，新增的人都不是
       photoPath: _photoPath,
-      email: nn(_email),
       tags: _isFamily ? const [] : tags,
     );
 
@@ -811,13 +806,6 @@ class _PersonFormPageState extends State<PersonFormPage> {
                       : t.appellationHelp,
                   helperMaxLines: 2,
                   border: const OutlineInputBorder()),
-            ),
-            const SizedBox(height: Dim.gap),
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: InputDecoration(
-                  labelText: t.fieldEmail, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: Dim.gap),
             // 家人小块：从"添加关系→新建"进来时隐藏，避免套娃。

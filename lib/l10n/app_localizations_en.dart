@@ -251,9 +251,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAppellation => 'Appellation (optional)';
 
   @override
-  String get fieldEmail => 'Email';
-
-  @override
   String get fieldBirthday => 'Birthday';
 
   @override

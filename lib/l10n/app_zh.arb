@@ -86,7 +86,6 @@
   "validateName": "请填写名字",
   "fieldNickname": "小名 / 乳名",
   "fieldAppellation": "称呼（选填）",
-  "fieldEmail": "邮箱",
   "fieldBirthday": "生日",
   "labelYear": "年",
   "labelMonth": "月",

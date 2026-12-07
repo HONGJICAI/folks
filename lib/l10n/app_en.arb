@@ -91,7 +91,6 @@
   "validateName": "Please enter a name",
   "fieldNickname": "Nickname",
   "fieldAppellation": "Appellation (optional)",
-  "fieldEmail": "Email",
   "fieldBirthday": "Birthday",
   "labelYear": "Year",
   "labelMonth": "Month",

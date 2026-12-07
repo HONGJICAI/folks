@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/person.dart';
 import '../l10n/l10n.dart';
@@ -167,6 +168,14 @@ class _FriendListState extends State<_FriendList> {
   /// null = 全部；'' = 未分组（无标签）；其它 = 某个标签。
   String? _tagFilter;
 
+  /// 每个字母分组标题的 key：右侧字母条点哪个字母就滚到哪组。
+  final _letterKeys = <String, GlobalKey>{};
+
+  void _jumpTo(String letter) {
+    final ctx = _letterKeys[letter]?.currentContext;
+    if (ctx != null) Scrollable.ensureVisible(ctx);
+  }
+
   @override
   void didUpdateWidget(_FriendList old) {
     super.didUpdateWidget(old);
@@ -245,6 +254,8 @@ class _FriendListState extends State<_FriendList> {
       barTags.insert(0, filter);
     }
 
+    final groups = _byLetter(shown);
+
     // 再点一下已选中的标签 = 取消筛选。
     Widget chip(String label, String? value, {int? count}) => Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -295,25 +306,47 @@ class _FriendListState extends State<_FriendList> {
             )),
           ),
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-                Dim.pad, Dim.pad, Dim.pad, Dim.fabClearance),
+          child: Stack(
             children: [
-              // 像通讯录：按拼音首字母分组，随行家人跟着朋友、不另算字母。
-              for (final (i, MapEntry(key: letter, value: ms))
-                  in _byLetter(shown).entries.indexed) ...[
-                _LetterHeader(letter, first: i == 0),
-                _PeopleCard(
-                  rows: [
-                    for (final m in ms) ...[
-                      (m, null),
-                      for (final (p, link) in followersOf(m))
-                        (p, link.note(context)),
+              // 圈子顶多几百人，一次建好（不用懒加载的 ListView），
+              // 字母条才能直接滚到还没出现在屏幕上的分组。
+              SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(Dim.pad, Dim.pad,
+                    groups.length > 1 ? _indexBarWidth + 4 : Dim.pad,
+                    Dim.fabClearance),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 像通讯录：按拼音首字母分组，随行家人跟着朋友、不另算字母。
+                    for (final (i, MapEntry(key: letter, value: ms))
+                        in groups.entries.indexed) ...[
+                      _LetterHeader(letter,
+                          first: i == 0,
+                          key: _letterKeys.putIfAbsent(letter, GlobalKey.new)),
+                      _PeopleCard(
+                        rows: [
+                          for (final m in ms) ...[
+                            (m, null),
+                            for (final (p, link) in followersOf(m))
+                              (p, link.note(context)),
+                          ],
+                        ],
+                        onOpen: widget.onOpen,
+                      ),
                     ],
                   ],
-                  onOpen: widget.onOpen,
                 ),
-              ],
+              ),
+              // 只列有人的字母；只有一组就不需要。
+              if (groups.length > 1)
+                Positioned(
+                  top: 0,
+                  bottom: Dim.fabClearance - Dim.pad,
+                  right: 0,
+                  width: _indexBarWidth,
+                  child: _LetterIndexBar(
+                      letters: groups.keys.toList(), onPick: _jumpTo),
+                ),
             ],
           ),
         ),
@@ -433,7 +466,7 @@ Map<String, List<Person>> _byLetter(List<Person> sorted) {
 }
 
 class _LetterHeader extends StatelessWidget {
-  const _LetterHeader(this.letter, {required this.first});
+  const _LetterHeader(this.letter, {required this.first, super.key});
   final String letter;
   final bool first;
 
@@ -447,6 +480,122 @@ class _LetterHeader extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: scheme.onSurfaceVariant)),
+    );
+  }
+}
+
+const double _indexBarWidth = 22;
+
+/// 右侧字母条（像通讯录）：点或按住上下滑，跳到对应字母的分组；
+/// 滑动时屏幕中间浮一个大字母，告诉你现在到哪了。
+class _LetterIndexBar extends StatefulWidget {
+  const _LetterIndexBar({required this.letters, required this.onPick});
+  final List<String> letters;
+  final ValueChanged<String> onPick;
+
+  @override
+  State<_LetterIndexBar> createState() => _LetterIndexBarState();
+}
+
+class _LetterIndexBarState extends State<_LetterIndexBar> {
+  static const _itemMaxH = 20.0;
+  String? _active; // 正按着的字母（显示浮层）
+  OverlayEntry? _bubble;
+
+  @override
+  void dispose() {
+    _bubble?.remove();
+    super.dispose();
+  }
+
+  void _pickAt(double dy, double itemH) {
+    final letters = widget.letters;
+    final top = (context.size!.height - itemH * letters.length) / 2;
+    final i = ((dy - top) / itemH).floor().clamp(0, letters.length - 1);
+    final letter = letters[i];
+    if (letter == _active) return;
+    _active = letter;
+    HapticFeedback.selectionClick();
+    widget.onPick(letter);
+    _bubble?.markNeedsBuild();
+    if (_bubble == null) {
+      _bubble = OverlayEntry(builder: (_) => _LetterBubble(_active ?? ''));
+      Overlay.of(context).insert(_bubble!);
+    }
+    setState(() {});
+  }
+
+  void _release() {
+    _bubble?.remove();
+    _bubble = null;
+    setState(() => _active = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, c) {
+      final itemH = (c.maxHeight / widget.letters.length).clamp(0.0, _itemMaxH);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (d) => _pickAt(d.localPosition.dy, itemH),
+        onTapUp: (_) => _release(),
+        onTapCancel: _release,
+        onVerticalDragStart: (d) => _pickAt(d.localPosition.dy, itemH),
+        onVerticalDragUpdate: (d) => _pickAt(d.localPosition.dy, itemH),
+        onVerticalDragEnd: (_) => _release(),
+        onVerticalDragCancel: _release,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final l in widget.letters)
+              SizedBox(
+                height: itemH,
+                child: Center(
+                  // 字母条按格子定高排，不跟系统字号放大（放大了就挤成一团）。
+                  child: Text(l,
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(
+                          fontSize: 11,
+                          height: 1,
+                          fontWeight: FontWeight.w600,
+                          color: l == _active
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant)),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _LetterBubble extends StatelessWidget {
+  const _LetterBubble(this.letter);
+  final String letter;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IgnorePointer(
+      child: Center(
+        child: Container(
+          width: 64,
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: scheme.inverseSurface.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(letter,
+              style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onInverseSurface,
+                  decoration: TextDecoration.none)),
+        ),
+      ),
     );
   }
 }

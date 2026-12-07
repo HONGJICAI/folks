@@ -57,8 +57,8 @@ void main() {
     expect(find.text('未分组'), findsNothing); // 随行家人不算"未分组"
 
     // 按拼音分组排序：陈(C) 在 林(L) 前面（按编码排时林在前）
-    expect(find.text('C'), findsOneWidget);
-    expect(find.text('L'), findsOneWidget);
+    expect(find.text('C'), findsNWidgets(2)); // 分组标题 + 右侧字母条
+    expect(find.text('L'), findsNWidgets(2));
     expect(tester.getTopLeft(find.text('陈晓明')).dy,
         lessThan(tester.getTopLeft(find.text('林婷')).dy));
 
@@ -554,5 +554,84 @@ void main() {
             .first);
     expect(find.text('提醒公历生日'), findsOneWidget);
     expect(find.textContaining('农历'), findsWidgets);
+  });
+
+  testWidgets('家族树：系统 2 倍字号时格子不挤爆，整棵树按倍数放大',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    final people = [
+      const Person(
+          id: 1, name: '本人', gender: Gender.male, isSelf: true, fatherId: 2),
+      Person(
+          id: 2,
+          name: '张建国',
+          gender: Gender.male,
+          fatherId: 3,
+          birthDate: DateTime(1968)),
+      const Person(id: 3, name: '阿公', gender: Gender.male),
+    ];
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(2)),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: FamilyTreeChart(people: people, onOpen: (_) {}, onSwap: (_) {}),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull); // 没有 RenderFlex overflow
+    final viewer =
+        tester.widget<InteractiveViewer>(find.byType(InteractiveViewer));
+    final scale = viewer.transformationController!.value.getMaxScaleOnAxis();
+    expect(scale, greaterThanOrEqualTo(1.2)); // 至少 0.6 × 2
+  });
+
+  testWidgets('圈子右侧字母条：点字母跳到那一组，按住滑动浮出大字母',
+      (WidgetTester tester) async {
+    _useChinese(tester);
+    await tester.pumpWidget(const FolksApp());
+    await tester.pumpAndSettle();
+    final ctx = tester.element(find.byType(Scaffold).first);
+    await Provider.of<FolksRepository>(ctx, listen: false).loadSampleFamily();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('身边人'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('圈子').first);
+    await tester.pumpAndSettle();
+
+    // 字母条上的字母在最右边（分组标题在左边）。
+    Finder barLetter(String l) {
+      final all = find.text(l).evaluate().toList();
+      all.sort((a, b) => tester
+          .getTopLeft(find.byElementPredicate((e) => e == a))
+          .dx
+          .compareTo(tester.getTopLeft(find.byElementPredicate((e) => e == b)).dx));
+      return find.byElementPredicate((e) => e == all.last);
+    }
+
+    final screenH = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getTopLeft(find.text('7号')).dy, greaterThan(screenH)); // 起初在屏幕外
+    await tester.tap(barLetter('#')); // 数字开头归 # 排最后
+    await tester.pumpAndSettle();
+    final y = tester.getTopLeft(find.text('7号')).dy;
+    expect(y, inInclusiveRange(0, screenH));
+
+    // 按住上下滑：中间浮出当前字母，松手消失
+    final g = await tester.startGesture(tester.getCenter(barLetter('Z')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await g.moveBy(const Offset(0, -5));
+    await g.moveBy(const Offset(0, -20));
+    await tester.pump();
+    final bubble = find.byWidgetPredicate(
+        (w) => w is Text && w.style?.fontSize == 30); // 浮层大字母
+    expect(bubble, findsOneWidget);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(bubble, findsNothing);
   });
 }

@@ -127,6 +127,9 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     final maxGen = units.isEmpty ? 0 : units.map((u) => u.gen).reduce(math.max);
     final height = maxGen * (_nodeH + _vGap) + _nodeH;
     final scheme = Theme.of(context).colorScheme;
+    // 系统大字号：格子里按 1 倍排版（格子是定高的，放大字号会挤爆），
+    // 改为把整棵树按字号倍数放大显示 —— 视觉效果一样，排版不乱。
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
 
     // 水平锚点：以视角人(默认"我")所在单元的中心为中点（找不到则用整体中点）。
     final selfUnit = units.cast<FamilyUnit?>().firstWhere(
@@ -144,7 +147,8 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        _fitOnce(constraints.biggest, width, height, anchorX, anchorY);
+        _fitOnce(constraints.biggest, width, height, anchorX, anchorY,
+            textScale);
         return Stack(
           children: [
             Positioned.fill(
@@ -153,42 +157,44 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
                 constrained: false,
                 boundaryMargin: const EdgeInsets.all(240),
                 minScale: 0.3,
-                maxScale: 2.5,
-                child: SizedBox(
-                  width: width,
-                  height: height,
-                  child: Stack(
-                    children: [
-                      CustomPaint(
-                        size: Size(width, height),
-                        painter: _ConnectorPainter(
-                          units,
-                          scheme.outline,
-                        ),
-                      ),
-                      if (islandLabelY != null)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: islandLabelY - 10,
-                          child: _IslandDivider(color: scheme.outline),
-                        ),
-                      for (final u in units)
-                        Positioned(
-                          left: u.x,
-                          top: u.y,
-                          child: _UnitBox(
-                            unit: u,
-                            onOpenPerson: widget.onOpen,
-                            hiddenChildren: hiddenChildrenOf(u),
-                            expanded: _expanded.contains(u.primary.id),
-                            onToggleExpand: () => _toggleExpand(u.primary.id),
-                            viewerId: view.viewerId,
-                            titleOf: titleOf,
-                            onLongPressPerson: (p) => _showPersonMenu(p, u),
+                maxScale: 2.5 * textScale,
+                child: MediaQuery.withNoTextScaling(
+                  child: SizedBox(
+                    width: width,
+                    height: height,
+                    child: Stack(
+                      children: [
+                        CustomPaint(
+                          size: Size(width, height),
+                          painter: _ConnectorPainter(
+                            units,
+                            scheme.outline,
                           ),
                         ),
-                    ],
+                        if (islandLabelY != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: islandLabelY - 10,
+                            child: _IslandDivider(color: scheme.outline),
+                          ),
+                        for (final u in units)
+                          Positioned(
+                            left: u.x,
+                            top: u.y,
+                            child: _UnitBox(
+                              unit: u,
+                              onOpenPerson: widget.onOpen,
+                              hiddenChildren: hiddenChildrenOf(u),
+                              expanded: _expanded.contains(u.primary.id),
+                              onToggleExpand: () => _toggleExpand(u.primary.id),
+                              viewerId: view.viewerId,
+                              titleOf: titleOf,
+                              onLongPressPerson: (p) => _showPersonMenu(p, u),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -230,7 +236,7 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
         ],
       );
 
-  /// 首帧：尽量整体放下（最多缩到 [_minFitScale]，再小字就看不清），
+  /// 首帧：尽量整体放下（最多缩到 [_minFitScale]，再小字就看不清；都按系统字号倍数放大），
   /// 以"我"为中心，但夹紧平移量：放得下时整棵树不出屏，放不下时至少"我"在视口内。
   /// 之后保留用户的平移/缩放。
   void _fitOnce(
@@ -239,12 +245,13 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
     double h,
     double anchorX,
     double anchorY,
+    double textScale,
   ) {
     if (_fitted || viewport.isEmpty || w <= 0 || h <= 0) return;
     _fitted = true;
     final scale = math
         .min(viewport.width / w, viewport.height / h)
-        .clamp(_minFitScale, 1.0);
+        .clamp(_minFitScale * textScale, textScale);
     // 以锚点居中，再夹到 [内容贴右/下边, 内容贴左/上边] 区间里。
     double place(double view, double content, double anchor) {
       final centered = view / 2 - anchor * scale;

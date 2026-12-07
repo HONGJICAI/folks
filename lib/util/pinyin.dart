@@ -35,6 +35,17 @@ const _surnames = {
   '牟': 'mu',
   '宓': 'mi',
   '黑': 'he',
+  // 繁体写法（台港用户）
+  '單': 'shan',
+  '區': 'ou',
+  '樂': 'yue',
+  '繆': 'miao',
+  '蓋': 'ge',
+  '種': 'chong',
+  '員': 'yun',
+  '萬': 'wan',
+  '賈': 'jia',
+  '長': 'chang',
 };
 
 final _cache = <String, String>{};

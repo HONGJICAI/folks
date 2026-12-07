@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repository.dart';
+import '../kinship/kin_text.dart';
 import '../kinship/kinship.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
@@ -63,7 +64,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
   final _appellation = TextEditingController();
 
   /// 编辑已有成员时，相对"我"自动推算出的称呼（作为称呼栏的提示；手填才覆盖）。
-  String? _autoTitle;
+  Kinship? _autoKin; // 文字在 build 里按界面语言出（initState 里拿不到 locale）
   final _email = TextEditingController();
   final _tags = TextEditingController();
   final _memo = TextEditingController();
@@ -127,8 +128,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
       _repo.getAllPersons().then((all) {
         final self = all.where((p) => p.isSelf).firstOrNull;
         if (self == null || self.id == e.id || !mounted) return;
-        setState(() => _autoTitle =
-            kinshipBetween(self.id, e.id, all, dialect: dialect)?.title);
+        setState(() =>
+            _autoKin = kinshipBetween(self.id, e.id, all, dialect: dialect));
       });
       _email.text = e.email ?? '';
       _tags.text = e.tags.join(' ');
@@ -644,6 +645,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
+    final autoKin = _autoKin;
+    final autoTitle =
+        autoKin == null ? null : kinTitle(autoKin, watchKinLang(context));
 
     return PopScope(
       canPop: !_dirty,
@@ -786,9 +790,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
                 contentPadding: EdgeInsets.zero,
                 secondary: const Icon(Icons.nightlight_outlined),
                 title: Text(t.remindLunarBirthday),
-                subtitle: Text(t.lunarDate(toLunar(
-                        DateTime(_birthYear!, _birthMonth!, _birthDay!))
-                    .text)),
+                subtitle: Text(t.lunarDate(lunarText(context,
+                    toLunar(DateTime(_birthYear!, _birthMonth!, _birthDay!))))),
                 value: _remindLunarBirthday,
                 onChanged: (v) => setState(() {
                   _remindLunarBirthday = v;
@@ -802,9 +805,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
               decoration: InputDecoration(
                   labelText: t.fieldAppellation,
                   // 灰字显示推算结果；留空即用推算值，填了才覆盖（仅"我"的视角）。
-                  hintText: _autoTitle,
-                  helperText: _autoTitle != null
-                      ? t.appellationAuto(_autoTitle!)
+                  hintText: autoTitle,
+                  helperText: autoTitle != null
+                      ? t.appellationAuto(autoTitle)
                       : t.appellationHelp,
                   helperMaxLines: 2,
                   border: const OutlineInputBorder()),

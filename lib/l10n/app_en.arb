@@ -339,5 +339,10 @@
   "sampleBack": "Back to my data",
   "startTitle": "Start with family",
   "startBody": "Open your profile and add parents, partner and children under Family. Kinship terms and the tree follow.",
-  "startAddFamily": "Add family"
+  "startAddFamily": "Add family",
+
+  "lunarMonthDay": "month {month}, day {day}",
+  "@lunarMonthDay": {"placeholders": {"month": {"type": "int"}, "day": {"type": "int"}}},
+  "lunarLeapMonthDay": "leap month {month}, day {day}",
+  "@lunarLeapMonthDay": {"placeholders": {"month": {"type": "int"}, "day": {"type": "int"}}}
 }

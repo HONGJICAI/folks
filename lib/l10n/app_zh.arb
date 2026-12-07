@@ -303,5 +303,8 @@
   "sampleBack": "回到我的数据",
   "startTitle": "从家人开始",
   "startBody": "打开你的资料，在「家人」里加上爸妈、配偶和孩子，称呼和家族树会自动算出来。",
-  "startAddFamily": "添加家人"
+  "startAddFamily": "添加家人",
+
+  "lunarMonthDay": "{month}月{day}日",
+  "lunarLeapMonthDay": "闰{month}月{day}日"
 }

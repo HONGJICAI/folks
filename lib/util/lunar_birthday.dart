@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/widgets.dart';
 import 'package:lunar/lunar.dart';
+
+import '../kinship/kin_text.dart';
+import '../l10n/l10n.dart';
 
 /// 农历日期（由公历换算而来）。[month] 为负表示闰月（-4 = 闰四月）。
 class LunarDate {
@@ -17,6 +21,16 @@ class LunarDate {
   /// "三月初八"、"闰四月三十"（不带"农历"二字，由调用方决定怎么拼）。
   String get text => '$monthText$dayText';
 }
+
+/// 农历月日给人看：三月初八 / 三月初八（繁体同形，闰→閏）/ month 3, day 8。
+String lunarText(BuildContext context, LunarDate d) =>
+    switch (watchKinLang(context)) {
+      KinLang.hans => d.text,
+      KinLang.hant => toHant(d.text),
+      KinLang.en => d.isLeapMonth
+          ? context.l10n.lunarLeapMonthDay(-d.month, d.day)
+          : context.l10n.lunarMonthDay(d.month, d.day),
+    };
 
 /// 公历 → 农历。
 LunarDate toLunar(DateTime solar) {

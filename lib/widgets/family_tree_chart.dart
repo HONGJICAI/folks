@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../kinship/kin_text.dart';
 import '../kinship/kin_view.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
@@ -89,7 +90,7 @@ class _FamilyTreeChartState extends State<FamilyTreeChart> {
   Widget build(BuildContext context) {
     // 称呼视角：默认"我"；选中的人被删了则回到"我"。格子窄，用紧凑称呼。
     final view = KinView.of(widget.people, _viewerId,
-        dialect: watchKinDialect(context));
+        dialect: watchKinDialect(context), lang: watchKinLang(context));
     String? titleOf(Person p) => view.titleOf(p, compact: true);
 
     // 只渲染"可见集"："我"与视角人的直系+子孙+配偶两边，叠加已展开放出的旁系。

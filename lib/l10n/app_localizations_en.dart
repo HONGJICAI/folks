@@ -964,4 +964,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startAddFamily => 'Add family';
+
+  @override
+  String lunarMonthDay(int month, int day) {
+    return 'month $month, day $day';
+  }
+
+  @override
+  String lunarLeapMonthDay(int month, int day) {
+    return 'leap month $month, day $day';
+  }
 }

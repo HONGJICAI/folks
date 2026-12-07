@@ -96,6 +96,7 @@ abstract class AppLocalizations {
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
     Locale('zh'),
+    Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
   ];
 
   /// No description provided for @appTitle.
@@ -1806,6 +1807,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add family'**
   String get startAddFamily;
+
+  /// No description provided for @lunarMonthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'month {month}, day {day}'**
+  String lunarMonthDay(int month, int day);
+
+  /// No description provided for @lunarLeapMonthDay.
+  ///
+  /// In en, this message translates to:
+  /// **'leap month {month}, day {day}'**
+  String lunarLeapMonthDay(int month, int day);
 }
 
 class _AppLocalizationsDelegate
@@ -1826,6 +1839,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+script codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.scriptCode) {
+          case 'Hant':
+            return AppLocalizationsZhHant();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':

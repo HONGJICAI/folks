@@ -52,6 +52,7 @@ class FolksApp extends StatelessWidget {
           themeMode: settings.themeMode,
           locale: localeCtrl.locale, // null = 跟随系统
           supportedLocales: AppLocalizations.supportedLocales,
+          localeResolutionCallback: resolveAppLocale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           // 应用锁盖在所有页面之上（含弹出的页面），见 LockGate；
           // 看示例时顶上一条横幅，见 SampleFrame。

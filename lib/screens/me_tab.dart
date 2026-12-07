@@ -69,7 +69,9 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
           _SectionLabel(t.settingsSection),
           const _LanguageSetting(),
           const _DarkModeSetting(),
-          const _KinDialectSetting(),
+          // 外公外婆 / 姥爷姥姥只是中文的说法差异，英文界面用不上。
+          if (Localizations.localeOf(context).languageCode == 'zh')
+            const _KinDialectSetting(),
           const Divider(height: 24),
           const _RemindersTile(),
           const _LockTile(),
@@ -192,24 +194,52 @@ class _LanguageSetting extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final ctrl = context.watch<LocaleController>();
-    final code = ctrl.locale?.languageCode; // null = system
+    final l = ctrl.locale;
+    final code = l == null
+        ? 'system'
+        : (l.scriptCode == 'Hant' ? 'zh_Hant' : l.languageCode);
+    // 语言名用各自的文字写，切错了也认得出来。
+    final options = {
+      'system': t.optionSystem,
+      'zh': '简体中文',
+      'zh_Hant': '繁體中文',
+      'en': 'English',
+    };
     return ListTile(
       leading: const Icon(Icons.language),
       title: Text(t.settingLanguage),
-      trailing: SegmentedButton<String>(
-        showSelectedIcon: false,
-        segments: [
-          ButtonSegment(value: 'system', label: Text(t.optionSystem)),
-          const ButtonSegment(value: 'zh', label: Text('中文')),
-          const ButtonSegment(value: 'en', label: Text('EN')),
-        ],
-        selected: {code ?? 'system'},
-        onSelectionChanged: (s) {
-          final v = s.first;
-          context.read<LocaleController>().setLocale(
-              v == 'system' ? null : Locale(v));
-        },
-      ),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(options[code]!,
+            style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        const Icon(Icons.chevron_right),
+      ]),
+      onTap: () async {
+        final picked = await showDialog<String>(
+          context: context,
+          builder: (ctx) => SimpleDialog(
+            title: Text(t.settingLanguage),
+            children: [
+              for (final MapEntry(:key, :value) in options.entries)
+                ListTile(
+                  title: Text(value),
+                  trailing: key == code
+                      ? Icon(Icons.check,
+                          color: Theme.of(ctx).colorScheme.primary)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, key),
+                ),
+            ],
+          ),
+        );
+        if (picked == null || !context.mounted) return;
+        context.read<LocaleController>().setLocale(switch (picked) {
+          'system' => null,
+          'zh_Hant' => localeHant,
+          final v => Locale(v),
+        });
+      },
     );
   }
 }

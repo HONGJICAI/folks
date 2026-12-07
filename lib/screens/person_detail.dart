@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/repository.dart';
+import '../kinship/kin_text.dart';
 import '../kinship/kinship.dart';
 import '../models/balance.dart';
 import '../models/event.dart';
@@ -367,15 +368,27 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
 
   /// 与"我"的互相称呼：(我叫 TA, TA 叫我)。本人、无"我"、或与我不相连时为 null。
   /// 我叫 TA 时，手填的称呼优先于推算结果。
-  (String, String)? _kinWithSelf(
-      Person person, Map<int, Person> byId, KinDialect dialect) {
+  (_KinShow, _KinShow)? _kinWithSelf(BuildContext context, Person person,
+      Map<int, Person> byId, KinDialect dialect) {
     final self = byId.values.where((p) => p.isSelf).firstOrNull;
     if (self == null || self.id == person.id) return null;
     final all = byId.values.toList();
     final mine = kinshipBetween(self.id, person.id, all, dialect: dialect);
     final theirs = kinshipBetween(person.id, self.id, all, dialect: dialect);
     if (mine == null || theirs == null) return null;
-    return (person.customAppellation ?? mine.title, theirs.title);
+    final lang = watchKinLang(context);
+    _KinShow show(Kinship k, {String? custom}) {
+      if (custom != null) return _KinShow(custom);
+      if (lang != KinLang.en) return _KinShow(kinTitle(k, lang));
+      // 英文：大字是英文叫法，小字是逐步直译（补回父系母系、长幼）。
+      final short = kinEnglish(k.chain, compact: true);
+      final full = kinEnglish(k.chain);
+      return _KinShow(short, [
+        if (full != short) full.substring(full.indexOf(' · ') + 3),
+      ]);
+    }
+
+    return (show(mine, custom: person.customAppellation), show(theirs));
   }
 
   Widget _body(BuildContext context, AsyncSnapshot<_DetailData> snap) {
@@ -393,7 +406,7 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
               _Header(
                   person: person,
                   kin: _kinWithSelf(
-                      person, data.byId, watchKinDialect(context)),
+                      context, person, data.byId, watchKinDialect(context)),
                   note: companionNoteOf(context, person, data.byId)),
               const SizedBox(height: Dim.gap),
               _FamilySection(
@@ -465,7 +478,7 @@ class _Header extends StatelessWidget {
   final String? note;
 
   /// (我叫 TA, TA 叫我)，见 `_kinWithSelf`。
-  final (String, String)? kin;
+  final (_KinShow, _KinShow)? kin;
 
   @override
   Widget build(BuildContext context) {
@@ -530,16 +543,23 @@ class _Header extends StatelessWidget {
 }
 
 /// 互相称呼：一张两格卡片，左"你叫 TA"、右"TA 叫你"，称呼用大字。
+/// 一个称呼：大字 + 可选的几行小字说明（英文界面用）。
+class _KinShow {
+  const _KinShow(this.title, [this.notes = const []]);
+  final String title;
+  final List<String> notes;
+}
+
 class _KinCard extends StatelessWidget {
   const _KinCard({required this.youCall, required this.callsYou});
-  final String youCall;
-  final String callsYou;
+  final _KinShow youCall;
+  final _KinShow callsYou;
 
   @override
   Widget build(BuildContext context) {
     final t = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    Widget half(String label, String title, {required bool accent}) =>
+    Widget half(String label, _KinShow kin, {required bool accent}) =>
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
@@ -550,7 +570,7 @@ class _KinCard extends StatelessWidget {
                     style:
                         TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 4),
-                Text(title,
+                Text(kin.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -558,6 +578,13 @@ class _KinCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       color: accent ? scheme.primary : scheme.onSurface,
                     )),
+                for (final n in kin.notes)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(n,
+                        style: TextStyle(
+                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                  ),
               ],
             ),
           ),
@@ -701,7 +728,7 @@ class _DatesSection extends StatelessWidget {
           dense: true,
           leading: const Icon(Icons.nightlight_outlined, size: 18),
           title: Text(t.labelLunarBirthday),
-          subtitle: Text(toLunar(person.birthDate!).text),
+          subtitle: Text(lunarText(context, toLunar(person.birthDate!))),
           trailing: _countdown(context, person.birthDate!, lunar: true),
         ));
       }

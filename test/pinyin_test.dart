@@ -37,4 +37,11 @@ void main() {
     expect(textMatches('陈晓明', 'cxmx'), isFalse);
     expect(textMatches('陈晓明', '晓明'), isTrue); // 原文照样能搜
   });
+
+  test('繁体名字：按拼音排，多音字姓的繁体写法也认', () {
+    expect(pinyinKey('張偉'), 'zhang wei');
+    expect(indexLetter('單雨'), 'S');
+    expect(indexLetter('區家明'), 'O');
+    expect(textMatches('陳曉明', 'cxm'), isTrue);
+  });
 }

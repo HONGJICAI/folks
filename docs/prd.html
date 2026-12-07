@@ -161,9 +161,9 @@
     <div class="cover-subtitle">个人私密社交、年级自动换算与人情时光机 (MVP) 产品需求文档</div>
     <div class="cover-meta">
         <strong>文档版本：</strong> V1.0 (MVP 阶段)<br>
-        <strong>适用端：</strong> 移动端 (iOS / Android 双端通用)<br>
+        <strong>适用端：</strong> Android 首发（Google Play），iOS 后续兼容<br>
         <strong>技术选型：</strong> Flutter + Local SQLite<br>
-        <strong>开发者地区：</strong> 中国香港 (香港个人纳税/AdMob结算标准)<br>
+        <strong>开发者地区：</strong> 中国香港 (香港个人纳税 / Google Play 商家结算)<br>
         <strong>发布日期：</strong> 2026年5月31日
     </div>
 </div>
@@ -183,54 +183,56 @@
 
 <div class="callout">
     <div class="callout-title">💡 商业化与变现策略 (香港个人开发者)</div>
-    本应用不采取高门槛的强制订阅或买断制，而采用<strong>“免费下载 + 激励广告保底 + 自愿打赏去广告”</strong>的混合模式。鉴于开发者为香港居民，整体广告变现架构将无缝依托国际标准进行合规搭建。
+    本应用采用<strong>“免费下载 + 一次性买断高级版 + 自愿打赏”</strong>的模式，全部走 Google Play 应用内购买，<strong>不接任何广告、不做订阅</strong>。核心功能永久免费、不限量；“无广告、无追踪”本身作为商店卖点，与“纯本地、极致隐私”定位一致。
 </div>
 
 <h1>2. 核心系统架构与商业变现</h1>
 
 <h2>2.1 纯本地化技术边界与隐私设计</h2>
 <ul>
-    <li><strong>数据存储：</strong> 所有业务数据（如成员姓名、出生日期、回忆文字、流水账目等）全部持久化存储于用户手机本地的 SQLite 数据库或加密 MMKV 键值对中。</li>
-    <li><strong>媒体资源：</strong> 动态回忆中添加的照片，应用内仅存储其在系统相册中的<strong>本地 URI 路径引用</strong>，不进行任何云端图片上传，从而实现 0 服务器运营成本与 100% 数据隐私安全。</li>
-    <li><strong>网络依赖：</strong> 应用除加载三方广告组件、版本更新提示或获取汇率外，核心业务逻辑在完全断网（飞行模式）状态下亦可流畅使用。</li>
+    <li><strong>数据存储：</strong> 所有业务数据（如成员姓名、出生日期、回忆文字、流水账目等）全部持久化存储于用户手机本地的 SQLite 数据库中。</li>
+    <li><strong>媒体资源：</strong> 头像与回忆中添加的照片，选图后<strong>压缩并复制一份副本到 App 私有目录</strong>（避免相册清理、换机后引用断链），备份时一并打包；不进行任何云端图片上传，从而实现 0 服务器运营成本与 100% 数据隐私安全。</li>
+    <li><strong>网络依赖：</strong> 应用不集成任何广告或统计 SDK；除应用内购买校验（Google Play）外，核心业务逻辑在完全断网（飞行模式）状态下亦可流畅使用。</li>
 </ul>
 
-<h2>2.2 香港居民开发者广告变现方案 (Google AdMob)</h2>
-<p>针对香港独立开发者身份，变现策略进行如下专项设计：</p>
+<h2>2.2 变现方案：一次性买断 + 自愿打赏 (Google Play 应用内购买)</h2>
+<p>目标市场为 Google Play（海外华人为主），暂不上架国内商店（备案成本）。变现全部通过 Play Billing 完成：</p>
 <table>
     <thead>
         <tr>
-            <th style="width: 25%;">平台与组件</th>
-            <th style="width: 35%;">业务接入规范</th>
+            <th style="width: 25%;">商品</th>
+            <th style="width: 35%;">业务规则</th>
             <th style="width: 40%;">香港个人收款结算逻辑</th>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td><strong>Google AdMob</strong><br>(核心变现平台)</td>
-            <td>集成 Flutter 官方维护的 <code>google_mobile_ads</code> 插件。</td>
+            <td><strong>高级版</strong><br>(一次性商品，非消耗型)</td>
+            <td>定价参考 US$3–6，付一次永久解锁；同一 Google 账号换机可“恢复购买”。集成 Flutter 官方 <code>in_app_purchase</code> 插件。</td>
             <td rowspan="2">
-                1. <strong>注册地规范：</strong> 必须严格选定“中国香港”。<br>
-                2. <strong>银行绑定：</strong> 绑定香港本地商业银行（如汇丰、中银香港等）的港币储蓄账户。<br>
-                3. <strong>税务声明：</strong> 在 AdMob 后台在线勾选并提交 W-8BEN 电子表格，声明非美国纳税人，获取 0% 预扣税。<br>
-                4. <strong>数据安全：</strong> 用户数据纯本地，SDK 仅向 Google 发送设备广告标识符及 IP（用于广告分发），不侵犯数据隐私。
+                1. <strong>商家账号：</strong> 在 Play Console 设置付款资料，注册地选“中国香港”。<br>
+                2. <strong>银行绑定：</strong> 绑定香港本地银行（如汇丰、中银香港等）账户收款。<br>
+                3. <strong>税务声明：</strong> 在 Play Console 提交 W-8BEN 税务信息，声明非美国纳税人。<br>
+                4. <strong>平台抽成：</strong> 每年首 100 万美元收入 Google 抽 15%。<br>
+                5. <strong>数据安全：</strong> 无广告 SDK，Data Safety 表可声明“不收集、不共享数据”。
             </td>
         </tr>
         <tr>
-            <td><strong>穿山甲海外版<br>(Pangle)</strong><br>(内地流量补充)</td>
-            <td>通过 AdMob Mediation (聚合) 接入，用于自动填充来自中国内地的广告源。</td>
+            <td><strong>打赏</strong><br>(消耗型商品，可重复购买)</td>
+            <td>即“无奖励的内购”，如“请喝杯咖啡”多档金额；不解锁任何功能，只表达支持。外部付款链接（Buy Me a Coffee 等）只放官网 / GitHub，App 内不放，避免违反 Play 付款政策。</td>
         </tr>
     </tbody>
 </table>
 
-<h3>2.2.1 广告位布局设计 (避免低级差评)</h3>
+<h3>2.2.1 免费与高级版的功能边界</h3>
 <ol>
-    <li><strong>开屏广告 (Splash Ad)：</strong> 每次冷启动或后台挂起超过 15 分钟切回时展示 3~5 秒，允许用户一键跳过。</li>
-    <li><strong>原生信息流广告 (Native Ad)：</strong> 伪装成列表样式，平滑嵌入【往来回忆】Tab 页面的流水账列表第 4、5 行记录之间。</li>
-    <li><strong>激励视频广告 (Rewarded Video Ad)：</strong> 用于高级衍生技能解锁（例如：一键导出 HTML 精美家谱报告）。用户点击后需完整观看 15~30 秒视频，即可免费解锁该功能 24 小时使用权。</li>
+    <li><strong>永久免费、不限量：</strong> 记人、家族树、称呼推算、圈子、回忆、提醒、App 锁、手动备份与恢复 —— 先让用户录进去、用起来，核心价值不设门槛。</li>
+    <li><strong>高级版（锦上添花）：</strong> 家谱导出（打印 / PDF / HTML 精美报告）、自动备份到用户自己的 Google Drive、多套家族数据、主题个性化。</li>
+    <li><strong>不接广告的理由：</strong> 广告 SDK 会使 Data Safety 出现“与第三方共享设备标识”，与隐私定位冲突；低频工具广告收入本就有限，开屏/插屏易招差评。上线后视真实下载与留存再评估，但“先上广告再撤”的差评无法挽回，故默认不接。</li>
 </ol>
 
-<h1>3. 核心功能模块详细需求 (三个核心 Tab)</h1>
+<h1>3. 核心功能模块详细需求</h1>
+<p><em>注：实际导航为四个 Tab ——「首页」（近期提醒 + 最近回忆）/「身边人」（家族与圈子合为一个 Tab，顶部切换）/「回忆」/「我」。下文按功能模块分节，Tab 编号沿用初版。</em></p>
 
 <h2>3.1 Tab 1：【家族】(层级树状与自动换算视图)</h2>
 <p>用于组织和查看具有血缘级联、辈分关系的家族成员。其核心产品逻辑在于对成员层级的直观可视化和对儿童成长状态的智能感知。</p>
@@ -264,7 +266,7 @@
 <h3>3.3.2 强耦合交互设计 (核心爽点)</h3>
 <ul>
     <li><strong>多联络人绑定：</strong> 任何一条【回忆】或【账目】记录，允许用户<strong>同时勾选多个人名 ID</strong>。例如：新建一条“两家自驾游”经历，勾选“大表姐”和“表侄子狗蛋”，此记录会同时、自动地分发渲染至这两个人的个人详情时光轴内。</li>
-    <li><strong>差额往来自动清算：</strong> 在某人的详情页中，系统会自动加总与该成员的所有金钱往来流水，并在顶部给出一个全局爽点统计面板：<code>"历史你支出 5,000 元，收到回礼 3,000 元。当前净人情往来：逆差 2,000 元"</code>。</li>
+    <li><strong><s>差额往来自动清算</s>（已取消）：</strong> 产品定位是关系记录而非记账，人情往来只记“送了/收了什么”，<strong>不做差额清算</strong>，不把关系变成账本。</li>
 </ul>
 
 <h1>4. 纯本地数据导出、导入与备份方案</h1>
@@ -416,7 +418,7 @@
         <tr>
             <td>photo_paths_local</td>
             <td>TEXT</td>
-            <td>本地照片的存储 URI 路径快照（如 <code>"/storage/emulated/0/Android/data..."</code>）。</td>
+            <td>照片副本在 App 私有目录内的相对路径；导出 CSV 时仅作参考，照片文件随全量备份打包。</td>
         </tr>
         <tr>
             <td>occur_date</td>

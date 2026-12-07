@@ -35,6 +35,9 @@ class Event {
   final MoneyDirection? direction;
   final double? amount;
 
+  /// 币种（ISO 4217：CNY / USD / HKD…）。null = 默认币种；界面 v1 只用默认币种。
+  final String? currency;
+
   const Event({
     required this.id,
     required this.type,
@@ -46,6 +49,7 @@ class Event {
     this.tags = const [],
     this.direction,
     this.amount,
+    this.currency,
   });
 
   bool get isMoney => type == EventType.material;
@@ -67,6 +71,7 @@ class Event {
     List<String>? tags,
     MoneyDirection? direction,
     double? amount,
+    String? currency,
   }) {
     return Event(
       id: id ?? this.id,
@@ -79,6 +84,7 @@ class Event {
       tags: tags ?? this.tags,
       direction: direction ?? this.direction,
       amount: amount ?? this.amount,
+      currency: currency ?? this.currency,
     );
   }
 
@@ -93,6 +99,7 @@ class Event {
         'tags': tags.join(';'),
         'direction': direction?.name,
         'amount': amount,
+        'currency': currency,
       };
 
   factory Event.fromMap(Map<String, Object?> m) => Event(
@@ -118,5 +125,6 @@ class Event {
             ? null
             : MoneyDirection.values.byName(m['direction'] as String),
         amount: (m['amount'] as num?)?.toDouble(),
+        currency: m['currency'] as String?,
       );
 }

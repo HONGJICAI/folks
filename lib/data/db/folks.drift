@@ -1,0 +1,101 @@
+-- 表结构 v1。说明见 docs/schema.md；改这里要同步改文档并升 schemaVersion、写迁移。
+-- 日期一律 'YYYY-MM-DD' 文本；时间戳 ISO-8601 UTC。
+
+CREATE TABLE person (
+  id                    INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name                  TEXT    NOT NULL,
+  real_name             TEXT,
+  gender                TEXT    NOT NULL DEFAULT 'unknown'
+                          CHECK (gender IN ('male', 'female', 'unknown')),
+  birth_date            TEXT,
+  birth_precision       TEXT    NOT NULL DEFAULT 'full'
+                          CHECK (birth_precision IN ('year', 'yearMonth', 'full')),
+  remind_birthday       INTEGER NOT NULL DEFAULT 1,
+  remind_lunar_birthday INTEGER NOT NULL DEFAULT 1,
+  custom_appellation    TEXT,
+  memo                  TEXT,
+  kind                  TEXT    NOT NULL DEFAULT 'family'
+                          CHECK (kind IN ('family', 'circle')),
+  married_in            INTEGER NOT NULL DEFAULT 0,
+  is_self               INTEGER NOT NULL DEFAULT 0,
+  photo_path            TEXT,
+  created_at            TEXT    NOT NULL,
+  updated_at            TEXT    NOT NULL
+) AS PersonRow;
+
+CREATE UNIQUE INDEX person_one_self ON person (is_self) WHERE is_self = 1;
+
+CREATE TABLE anniversary (
+  id         INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  person_id  INTEGER NOT NULL REFERENCES person (id) ON DELETE CASCADE,
+  label      TEXT    NOT NULL,
+  date       TEXT    NOT NULL,
+  sort       INTEGER NOT NULL DEFAULT 0
+) AS AnniversaryRow;
+
+CREATE INDEX anniversary_person ON anniversary (person_id);
+
+CREATE TABLE relationship (
+  id         INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  from_id    INTEGER NOT NULL REFERENCES person (id) ON DELETE CASCADE,
+  to_id      INTEGER NOT NULL REFERENCES person (id) ON DELETE CASCADE,
+  type       TEXT    NOT NULL,
+  note       TEXT,
+  created_at TEXT    NOT NULL,
+  CHECK (from_id <> to_id)
+) AS RelationshipRow;
+
+CREATE INDEX relationship_from ON relationship (from_id);
+CREATE INDEX relationship_to ON relationship (to_id);
+-- 一人最多一位父亲、一位母亲（from = 孩子）
+CREATE UNIQUE INDEX relationship_one_parent ON relationship (from_id, type)
+  WHERE type IN ('father', 'mother');
+
+CREATE TABLE tag (
+  id    INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  name  TEXT    NOT NULL UNIQUE COLLATE NOCASE
+) AS TagRow;
+
+CREATE TABLE person_tag (
+  person_id INTEGER NOT NULL REFERENCES person (id) ON DELETE CASCADE,
+  tag_id    INTEGER NOT NULL REFERENCES tag (id) ON DELETE CASCADE,
+  PRIMARY KEY (person_id, tag_id)
+) AS PersonTagRow;
+
+CREATE TABLE event (
+  id           INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  type         TEXT    NOT NULL CHECK (type IN ('material', 'experience', 'milestone')),
+  title        TEXT    NOT NULL,
+  detail       TEXT,
+  occur_date   TEXT    NOT NULL,
+  direction    TEXT    CHECK (direction IN ('income', 'expense')),
+  amount_minor INTEGER,
+  currency     TEXT,
+  created_at   TEXT    NOT NULL,
+  updated_at   TEXT    NOT NULL
+) AS EventRow;
+
+CREATE INDEX event_date ON event (occur_date);
+
+CREATE TABLE event_person (
+  event_id  INTEGER NOT NULL REFERENCES event (id) ON DELETE CASCADE,
+  person_id INTEGER NOT NULL REFERENCES person (id) ON DELETE CASCADE,
+  PRIMARY KEY (event_id, person_id)
+) AS EventPersonRow;
+
+CREATE INDEX event_person_person ON event_person (person_id);
+
+CREATE TABLE event_tag (
+  event_id  INTEGER NOT NULL REFERENCES event (id) ON DELETE CASCADE,
+  tag_id    INTEGER NOT NULL REFERENCES tag (id) ON DELETE CASCADE,
+  PRIMARY KEY (event_id, tag_id)
+) AS EventTagRow;
+
+CREATE TABLE event_photo (
+  id        INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  event_id  INTEGER NOT NULL REFERENCES event (id) ON DELETE CASCADE,
+  path      TEXT    NOT NULL,
+  sort      INTEGER NOT NULL DEFAULT 0
+) AS EventPhotoRow;
+
+CREATE INDEX event_photo_event ON event_photo (event_id);

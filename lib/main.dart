@@ -1,9 +1,11 @@
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'backup/backup_controller.dart';
 import 'data/dataset_controller.dart';
 import 'data/repository.dart';
+import 'data/sqlite_repository.dart';
 import 'l10n/l10n.dart';
 import 'locale_controller.dart';
 import 'lock/biometrics.dart';
@@ -17,8 +19,18 @@ import 'screens/welcome_page.dart';
 import 'settings_controller.dart';
 import 'theme/app_theme.dart';
 
-void main() {
-  runApp(const FolksApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // 我的数据：本机 SQLite（Android 在 App 私有目录；web 在浏览器本地，用 web/ 下的
+  // sqlite3.wasm + drift_worker.js）。整份读进内存后再起界面。
+  final mine = await SqliteRepository.open(driftDatabase(
+    name: 'folks',
+    web: DriftWebOptions(
+      sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+      driftWorker: Uri.parse('drift_worker.js'),
+    ),
+  ));
+  runApp(FolksApp(mine: mine));
 }
 
 class FolksApp extends StatelessWidget {

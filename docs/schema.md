@@ -162,7 +162,7 @@ CREATE UNIQUE INDEX relationship_one_parent ON relationship(from_id, type)
 
 ## 系统自动备份：关闭
 
-`AndroidManifest.xml` 设 `android:allowBackup="false"`（并配空的 `dataExtractionRules`）。
+`AndroidManifest.xml` 设 `android:allowBackup="false"`（Android 11 及以下）；Android 12+ 用 `res/xml/data_extraction_rules.xml` 排除全部云备份，**手机对手机直传保留**（本地传输，不经云端，换机更省事；以后加密时再一并排除）。
 理由：「数据只在你手机上」说到底；以后加密时不必改变行为；Google Drive 自动备份是高级版卖点。
 不备份就丢数据的风险，靠备份页的到期提醒补。
 

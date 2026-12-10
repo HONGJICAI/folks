@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +19,8 @@ import 'screens/memory_tab.dart';
 import 'screens/people_tab.dart';
 import 'screens/welcome_page.dart';
 import 'settings_controller.dart';
+import 'storage/photo_store.dart';
+import 'storage/prefs.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -30,14 +34,67 @@ Future<void> main() async {
       driftWorker: Uri.parse('drift_worker.js'),
     ),
   ));
-  runApp(FolksApp(mine: mine));
+  await PhotoStore.init();
+  // 设置在偏好存储里；App 锁的 PIN 哈希在 Keystore 里，第一帧前读好才能一开就锁。
+  final prefs = await _loadPrefs();
+  final lock = await _restoreLock(prefs);
+  runApp(FolksApp(
+    mine: mine,
+    settings: SettingsController(prefs: prefs),
+    locale: LocaleController(prefs: prefs),
+    lock: lock,
+  ));
+  unawaited(_sweepPhotos(mine));
+}
+
+/// 清掉没人引用的照片文件（删掉的回忆、移除的照片、选了没保存的）。
+Future<void> _sweepPhotos(FolksRepository mine) async {
+  try {
+    final used = <String>{
+      for (final p in await mine.getAllPersons())
+        if (p.photoPath != null) p.photoPath!,
+      for (final e in await mine.getAllEvents()) ...e.photoPaths,
+    };
+    final n = await PhotoStore.sweep(used);
+    if (n > 0) debugPrint('清理了 $n 张没用到的照片');
+  } catch (e) {
+    debugPrint('清理照片失败：$e');
+  }
+}
+
+/// 读设置。读不出来（插件没注册上、存储损坏…）就先用内存版默认值把 App 跑起来，
+/// 别卡在白屏；这次改的设置不会保存，下次启动再试。
+Future<Prefs> _loadPrefs() async {
+  try {
+    return await SharedPrefs.load();
+  } catch (e, st) {
+    debugPrint('读取设置失败，改用默认值：$e $st');
+    return MemoryPrefs();
+  }
+}
+
+/// 读 App 锁。安全存储读不出来时当作没设 PIN 先启动（数据本身仍只在本机），
+/// 总比整个 App 打不开强。
+Future<LockController> _restoreLock(Prefs prefs) async {
+  try {
+    return await LockController.restore(
+        biometrics: FakeBiometrics(), prefs: prefs, secrets: DeviceSecretStore());
+  } catch (e, st) {
+    debugPrint('读取应用锁失败：$e $st');
+    return LockController(biometrics: FakeBiometrics(), prefs: prefs);
+  }
 }
 
 class FolksApp extends StatelessWidget {
-  const FolksApp({super.key, this.mine});
+  const FolksApp({super.key, this.mine, this.settings, this.locale, this.lock});
 
   /// 我的数据（默认空的，第一次打开走欢迎页）。测试里可以直接塞一份进来。
   final FolksRepository? mine;
+
+  /// 已从存储读好的控制器（正式启动时传；测试里不传 = 内存版默认值）。
+  final SettingsController? settings;
+  final LocaleController? locale;
+  final LockController? lock;
 
   @override
   Widget build(BuildContext context) {
@@ -48,12 +105,13 @@ class FolksApp extends StatelessWidget {
         Provider<FolksRepository>(
             create: (ctx) =>
                 SwitchableRepository(ctx.read<DatasetController>())),
-        ChangeNotifierProvider(create: (_) => LocaleController()),
-        ChangeNotifierProvider(create: (_) => SettingsController()),
+        ChangeNotifierProvider(create: (_) => locale ?? LocaleController()),
+        ChangeNotifierProvider(create: (_) => settings ?? SettingsController()),
         ChangeNotifierProvider(create: (_) => BackupController()),
         ChangeNotifierProvider(
             create: (_) =>
-                LockController(biometrics: FakeBiometrics())..lockOnLaunch()),
+                (lock ?? LockController(biometrics: FakeBiometrics()))
+                  ..lockOnLaunch()),
       ],
       child: Consumer2<LocaleController, SettingsController>(
         builder: (context, localeCtrl, settings, _) => MaterialApp(

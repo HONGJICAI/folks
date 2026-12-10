@@ -7,6 +7,7 @@ import '../kinship/kin_text.dart';
 import '../kinship/kinship.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../storage/photo_store.dart';
 import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../util/lunar_birthday.dart';
@@ -76,6 +77,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
   bool _remindLunarBirthday = true;
   List<Anniversary> _anniversaries = [];
   String? _photoPath;
+
+  /// 刚选还没存进 App 的头像（保存时压缩存好，[_photoPath] 换成库里的路径）。
+  XFile? _pendingAvatar;
 
   // 家族关系（可选）
   int? _fatherId;
@@ -281,6 +285,7 @@ class _PersonFormPageState extends State<PersonFormPage> {
     if (picked != null) {
       setState(() {
         _photoPath = picked.path;
+        _pendingAvatar = picked;
         _dirty = true;
       });
     }
@@ -541,6 +546,12 @@ class _PersonFormPageState extends State<PersonFormPage> {
     if (effGender == Gender.unknown) {
       setState(() => _genderError = true);
       return;
+    }
+
+    final avatar = _pendingAvatar;
+    if (avatar != null && _photoPath == avatar.path) {
+      _photoPath = await PhotoStore.saveAvatar(avatar);
+      _pendingAvatar = null;
     }
 
     final tags = _tags.text

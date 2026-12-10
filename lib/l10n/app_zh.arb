@@ -116,6 +116,8 @@
   "relatedPeopleHint": "可多选；记录会出现在每个人的时光轴里",
   "atLeastOnePerson": "请至少关联一个人",
   "sectionPhotos": "照片",
+  "photoOriginal": "原图",
+  "photoOriginalWithSize": "原图（共 {size}）",
   "fieldJournal": "手记",
   "noLinkedMembers": "无关联成员",
   "eventGone": "该记录已不存在",

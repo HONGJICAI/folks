@@ -335,6 +335,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionPhotos => 'Photos';
 
   @override
+  String get photoOriginal => 'Original';
+
+  @override
+  String photoOriginalWithSize(String size) {
+    return 'Original ($size)';
+  }
+
+  @override
   String get fieldJournal => 'Journal';
 
   @override

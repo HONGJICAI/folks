@@ -717,6 +717,18 @@ abstract class AppLocalizations {
   /// **'Photos'**
   String get sectionPhotos;
 
+  /// No description provided for @photoOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get photoOriginal;
+
+  /// No description provided for @photoOriginalWithSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Original ({size})'**
+  String photoOriginalWithSize(String size);
+
   /// No description provided for @fieldJournal.
   ///
   /// In en, this message translates to:

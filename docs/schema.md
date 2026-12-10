@@ -119,7 +119,8 @@ CREATE INDEX event_photo_event ON event_photo(event_id);
 ```
 
 - 删人：只解绑（`event_person` 级联删），回忆本身保留。回忆没人绑了也保留。
-- 照片文件：删回忆 / 换头像后，Repository 负责删掉不再被引用的文件。
+- 照片文件：每次启动时扫一遍 `photos/`，删掉库里没引用的（删掉的回忆、换掉的头像、选了没保存的）。
+- web 没有文件系统：照片路径列直接存 `b64:<base64>`。
 
 ## relationship — 人与人的关系
 

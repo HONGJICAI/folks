@@ -103,6 +103,8 @@
   "relatedPeopleHint": "可多選；紀錄會出現在每個人的時光軸裡",
   "atLeastOnePerson": "請至少關聯一個人",
   "sectionPhotos": "照片",
+  "photoOriginal": "原圖",
+  "photoOriginalWithSize": "原圖（共 {size}）",
   "fieldJournal": "手記",
   "noLinkedMembers": "無關聯成員",
   "eventGone": "該紀錄已不存在",

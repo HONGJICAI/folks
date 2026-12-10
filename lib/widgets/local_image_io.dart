@@ -2,33 +2,37 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../storage/photo_ref.dart';
+
 bool _remote(String p) => p.startsWith('http') || p.startsWith('blob:');
 
-/// 缩略图：固定尺寸、裁剪填充。
-Widget buildLocalImage(String path, double size) {
-  if (_remote(path)) {
-    return Image.network(path,
-        width: size, height: size, fit: BoxFit.cover, errorBuilder: _broken);
-  }
-  return Image.file(File(path),
-      width: size, height: size, fit: BoxFit.cover, errorBuilder: _broken);
+ImageProvider _provider(String path) {
+  if (isInline(path)) return MemoryImage(inlineBytes(path));
+  if (_remote(path)) return NetworkImage(path);
+  return FileImage(File(resolvePhotoPath(path)));
 }
+
+/// 缩略图只解码到长边 [thumbDecodeEdge]，不然一屏几十张 2048 的图很吃内存。
+const thumbDecodeEdge = 600;
+
+/// 缩略图：固定尺寸、裁剪填充。
+Widget buildLocalImage(String path, double size) => Image(
+      image: ResizeImage(_provider(path),
+          width: thumbDecodeEdge,
+          height: thumbDecodeEdge,
+          policy: ResizeImagePolicy.fit),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      errorBuilder: _broken,
+    );
 
 /// 全屏查看：完整显示（contain），不裁剪。
-Widget buildLocalImageFill(String path) {
-  if (_remote(path)) {
-    return Image.network(path, fit: BoxFit.contain, errorBuilder: _broken);
-  }
-  return Image.file(File(path), fit: BoxFit.contain, errorBuilder: _broken);
-}
+Widget buildLocalImageFill(String path) =>
+    Image(image: _provider(path), fit: BoxFit.contain, errorBuilder: _broken);
 
-/// 给 CircleAvatar 等用的 ImageProvider：远程 URL 用 NetworkImage，本地用 FileImage。
-ImageProvider localImageProvider(String path) {
-  if (path.startsWith('http') || path.startsWith('blob:')) {
-    return NetworkImage(path);
-  }
-  return FileImage(File(path));
-}
+/// 给 CircleAvatar 等用的 ImageProvider。
+ImageProvider localImageProvider(String path) => _provider(path);
 
 Widget _broken(BuildContext _, Object _, StackTrace? _) => Container(
       width: 72,

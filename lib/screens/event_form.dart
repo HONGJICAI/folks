@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../backup/backup_controller.dart' show formatBytes;
 import '../data/repository.dart';
 import '../l10n/l10n.dart';
 import '../models/event.dart';
 import '../models/person.dart';
+import '../storage/photo_store.dart';
 import '../theme/app_theme.dart';
 import '../util/person_match.dart';
 import '../widgets/event_style.dart';
@@ -42,7 +44,16 @@ class _EventFormPageState extends State<EventFormPage> {
   MoneyDirection _direction = MoneyDirection.expense;
   late DateTime _occurDate;
   final Set<int> _selected = {};
-  final List<String> _photos = []; // 本地图片路径
+  /// 照片路径：已存好的（库里的路径）+ 刚选还没存的（picker 给的临时路径，见 [_pending]）。
+  final List<String> _photos = [];
+
+  /// 刚选、还没存进 App 的图（临时路径 → 文件）。保存时才压缩/复制。
+  final Map<String, XFile> _pending = {};
+  int _pendingBytes = 0;
+
+  /// 「原图」：对这次新加的所有照片生效。默认压缩。
+  bool _original = false;
+  bool _saving = false;
   List<Person> _people = const [];
   List<String> _tagSuggestions = const [];
   bool _dirty = false;
@@ -117,12 +128,31 @@ class _EventFormPageState extends State<EventFormPage> {
 
   Future<void> _addPhotos() async {
     final picked = await ImagePicker().pickMultiImage();
-    if (picked.isNotEmpty) {
-      setState(() {
-        _photos.addAll(picked.map((x) => x.path));
-        _dirty = true;
-      });
+    if (picked.isEmpty) return;
+    setState(() {
+      for (final x in picked) {
+        _photos.add(x.path);
+        _pending[x.path] = x;
+      }
+      _dirty = true;
+    });
+    await _recountPending();
+  }
+
+  void _removePhoto(int i) {
+    setState(() {
+      _pending.remove(_photos.removeAt(i));
+      _dirty = true;
+    });
+    _recountPending();
+  }
+
+  Future<void> _recountPending() async {
+    var total = 0;
+    for (final x in _pending.values.toList()) {
+      total += await x.length();
     }
+    if (mounted) setState(() => _pendingBytes = total);
   }
 
   Future<void> _pickDate() async {
@@ -142,6 +172,7 @@ class _EventFormPageState extends State<EventFormPage> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
     if (!_formKey.currentState!.validate()) return;
     if (_selected.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -149,7 +180,26 @@ class _EventFormPageState extends State<EventFormPage> {
       );
       return;
     }
+    setState(() => _saving = true);
+    try {
+      await _savePending();
+      await _saveEvent();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
 
+  /// 把刚选的图压缩（或原样）存进 App，路径换成库里的路径。
+  Future<void> _savePending() async {
+    for (var i = 0; i < _photos.length; i++) {
+      final x = _pending[_photos[i]];
+      if (x == null) continue;
+      _photos[i] = await PhotoStore.savePhoto(x, original: _original);
+    }
+    _pending.clear();
+  }
+
+  Future<void> _saveEvent() async {
     final draft = Event(
       id: widget.existing?.id ?? 0,
       type: _type,
@@ -195,7 +245,15 @@ class _EventFormPageState extends State<EventFormPage> {
       appBar: AppBar(
         title: Text(widget.isEditing ? t.editEntry : t.recordEntry),
         actions: [
-          TextButton(onPressed: _save, child: Text(t.actionSave)),
+          _saving
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Center(
+                      child: SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))),
+                )
+              : TextButton(onPressed: _save, child: Text(t.actionSave)),
         ],
       ),
       body: Form(
@@ -303,10 +361,7 @@ class _EventFormPageState extends State<EventFormPage> {
                         right: 0,
                         top: 0,
                         child: GestureDetector(
-                          onTap: () => setState(() {
-                            _photos.removeAt(i);
-                            _dirty = true;
-                          }),
+                          onTap: () => _removePhoto(i),
                           child: Container(
                             decoration: const BoxDecoration(
                               color: Colors.black54,
@@ -317,6 +372,28 @@ class _EventFormPageState extends State<EventFormPage> {
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            // 像微信发图：默认压缩，勾上存原图。只管这次新加的照片。
+            if (_pending.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(() => _original = !_original),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Checkbox(
+                        value: _original,
+                        onChanged: (v) => setState(() => _original = v!),
+                      ),
+                      Text(_pendingBytes > 0
+                          ? t.photoOriginalWithSize(formatBytes(_pendingBytes))
+                          : t.photoOriginal),
+                      const SizedBox(width: 8),
                     ],
                   ),
                 ),

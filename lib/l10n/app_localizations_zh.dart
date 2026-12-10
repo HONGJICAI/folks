@@ -330,6 +330,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionPhotos => '照片';
 
   @override
+  String get photoOriginal => '原图';
+
+  @override
+  String photoOriginalWithSize(String size) {
+    return '原图（共 $size）';
+  }
+
+  @override
   String get fieldJournal => '手记';
 
   @override
@@ -1269,6 +1277,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get sectionPhotos => '照片';
+
+  @override
+  String get photoOriginal => '原圖';
+
+  @override
+  String photoOriginalWithSize(String size) {
+    return '原圖（共 $size）';
+  }
 
   @override
   String get fieldJournal => '手記';

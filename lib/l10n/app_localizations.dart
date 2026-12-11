@@ -195,12 +195,6 @@ abstract class AppLocalizations {
   /// **'Dark mode'**
   String get settingAppearance;
 
-  /// No description provided for @settingAppLock.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock'**
-  String get settingAppLock;
-
   /// No description provided for @settingBackup.
   ///
   /// In en, this message translates to:
@@ -1161,78 +1155,6 @@ abstract class AppLocalizations {
   /// **'{who} will no longer be {owner}\'s {relation}. Both people stay and can be linked again later.'**
   String unlinkConfirmBody(String who, String owner, String relation);
 
-  /// No description provided for @lockEnable.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock'**
-  String get lockEnable;
-
-  /// No description provided for @lockEnableHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Require a PIN to open the app'**
-  String get lockEnableHint;
-
-  /// No description provided for @lockChangePin.
-  ///
-  /// In en, this message translates to:
-  /// **'Change PIN'**
-  String get lockChangePin;
-
-  /// No description provided for @lockBiometric.
-  ///
-  /// In en, this message translates to:
-  /// **'Fingerprint / face unlock'**
-  String get lockBiometric;
-
-  /// No description provided for @lockRelockAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'Lock after leaving for'**
-  String get lockRelockAfter;
-
-  /// No description provided for @relockImmediately.
-  ///
-  /// In en, this message translates to:
-  /// **'Immediately'**
-  String get relockImmediately;
-
-  /// No description provided for @relockMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'{n} min'**
-  String relockMinutes(int n);
-
-  /// No description provided for @lockNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Lock now'**
-  String get lockNow;
-
-  /// No description provided for @lockForgetNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The PIN is stored only on this device. If you forget it, it can\'t be recovered: you can only clear all data or restore from a backup.'**
-  String get lockForgetNote;
-
-  /// No description provided for @lockOn.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock is on'**
-  String get lockOn;
-
-  /// No description provided for @lockOff.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock is off'**
-  String get lockOff;
-
-  /// No description provided for @lockPinChanged.
-  ///
-  /// In en, this message translates to:
-  /// **'PIN changed'**
-  String get lockPinChanged;
-
   /// No description provided for @statusOn.
   ///
   /// In en, this message translates to:
@@ -1244,96 +1166,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off'**
   String get statusOff;
-
-  /// No description provided for @pinEnterToUnlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter PIN to unlock'**
-  String get pinEnterToUnlock;
-
-  /// No description provided for @pinCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'Set a 4-digit PIN'**
-  String get pinCreate;
-
-  /// No description provided for @pinConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter it again'**
-  String get pinConfirm;
-
-  /// No description provided for @pinMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'The PINs didn\'t match. Try again.'**
-  String get pinMismatch;
-
-  /// No description provided for @pinEnterCurrent.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your current PIN'**
-  String get pinEnterCurrent;
-
-  /// No description provided for @pinWrong.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong PIN. {left} tries left.'**
-  String pinWrong(int left);
-
-  /// No description provided for @pinLockedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many tries. Try again in {seconds}s.'**
-  String pinLockedOut(int seconds);
-
-  /// No description provided for @pinForgot.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot PIN?'**
-  String get pinForgot;
-
-  /// No description provided for @pinForgotBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The PIN is stored only on this device and can\'t be recovered.\n\nYou can clear all data and turn off the app lock, then restore from a backup.'**
-  String get pinForgotBody;
-
-  /// No description provided for @pinForgotClear.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear data'**
-  String get pinForgotClear;
-
-  /// No description provided for @pinForgotClearConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear everything? All people and memories will be deleted. This can\'t be undone.'**
-  String get pinForgotClearConfirm;
-
-  /// No description provided for @biometricUnlock.
-  ///
-  /// In en, this message translates to:
-  /// **'Use fingerprint'**
-  String get biometricUnlock;
-
-  /// No description provided for @biometricFakeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Simulated fingerprint'**
-  String get biometricFakeTitle;
-
-  /// No description provided for @biometricFakeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a simulated check for the demo. It will be replaced by the system prompt once real fingerprint support is added.'**
-  String get biometricFakeBody;
-
-  /// No description provided for @biometricFakeOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Succeed'**
-  String get biometricFakeOk;
 
   /// No description provided for @backupLast.
   ///
@@ -1634,6 +1466,42 @@ abstract class AppLocalizations {
   /// **'Turn on'**
   String get remindersPermissionTurnOn;
 
+  /// No description provided for @notifInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'in {n} days'**
+  String notifInDays(int n);
+
+  /// No description provided for @notifTitleMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} reminders'**
+  String notifTitleMany(int n);
+
+  /// No description provided for @notifChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday and anniversary reminders'**
+  String get notifChannelName;
+
+  /// No description provided for @notifChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminds you of birthdays and anniversaries at the time set in Reminders'**
+  String get notifChannelDescription;
+
+  /// No description provided for @remindersPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked. Turn them on in system Settings → Apps → Folks'**
+  String get remindersPermissionDenied;
+
+  /// No description provided for @remindersWebNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The web version can\'t send system notifications; reminders only show on the home page.'**
+  String get remindersWebNote;
+
   /// No description provided for @remindersPermissionOn.
   ///
   /// In en, this message translates to:
@@ -1693,12 +1561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change it per person in their profile'**
   String get remindersLunarDefaultHint;
-
-  /// No description provided for @remindersDemoNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo: the Home range applies right away; real notifications come once local notifications are wired up.'**
-  String get remindersDemoNote;
 
   /// No description provided for @welcomeTitle.
   ///

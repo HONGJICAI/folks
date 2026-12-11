@@ -26,77 +26,7 @@ Future<void> _openSetting(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-/// 在数字键盘上依次点。
-Future<void> _typePin(WidgetTester tester, String pin) async {
-  for (final d in pin.split('')) {
-    await tester.tap(find.text(d).last);
-    await tester.pump();
-  }
-  await tester.pumpAndSettle();
-}
-
 void main() {
-  testWidgets('应用锁：设 PIN 要输两次一致，锁屏输错计次，输对解锁回到原页面',
-      (tester) async {
-    _useChinese(tester);
-    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
-    await tester.pumpAndSettle();
-    await _openSetting(tester, '应用锁');
-
-    await tester.tap(find.text('开启应用锁'));
-    await tester.pumpAndSettle();
-    expect(find.text('设置 4 位 PIN'), findsOneWidget);
-    await _typePin(tester, '1234');
-    expect(find.text('再输入一次'), findsOneWidget);
-    await _typePin(tester, '1111'); // 两次不一样 → 重来
-    expect(find.text('两次输入不一样，请重新设置'), findsOneWidget);
-    await _typePin(tester, '1234');
-    await _typePin(tester, '1234');
-    expect(find.text('应用锁已开启'), findsOneWidget);
-    expect(find.text('修改 PIN'), findsOneWidget);
-
-    await tester.tap(find.text('现在锁定'));
-    await tester.pumpAndSettle();
-    expect(find.text('输入 PIN 解锁'), findsOneWidget);
-    await _typePin(tester, '0000');
-    expect(find.text('PIN 不对，还可以试 4 次'), findsOneWidget);
-    await _typePin(tester, '1234');
-    expect(find.text('输入 PIN 解锁'), findsNothing);
-    expect(find.text('现在锁定'), findsOneWidget); // 回到锁之前的设置页
-  });
-
-  testWidgets('应用锁：连错 5 次冷却 30 秒；开了指纹，锁屏直接弹模拟验证',
-      (tester) async {
-    _useChinese(tester);
-    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
-    await tester.pumpAndSettle();
-    await _openSetting(tester, '应用锁');
-    await tester.tap(find.text('开启应用锁'));
-    await tester.pumpAndSettle();
-    await _typePin(tester, '2468');
-    await _typePin(tester, '2468');
-
-    await tester.tap(find.text('现在锁定'));
-    await tester.pumpAndSettle();
-    for (var i = 0; i < 5; i++) {
-      await _typePin(tester, '0000');
-    }
-    expect(find.textContaining('秒后再试'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 31));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('秒后再试'), findsNothing);
-    await _typePin(tester, '2468');
-
-    await tester.tap(find.text('指纹 / 面容解锁'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('现在锁定'));
-    await tester.pumpAndSettle();
-    expect(find.text('模拟指纹验证'), findsOneWidget);
-    await tester.tap(find.text('验证成功'));
-    await tester.pumpAndSettle();
-    expect(find.text('输入 PIN 解锁'), findsNothing);
-  });
-
   testWidgets('备份：很久没备份会提醒；立即备份后提醒消失；恢复前要确认', (tester) async {
     _useChinese(tester);
     await tester.pumpWidget(FolksApp(mine: FakeRepository()));

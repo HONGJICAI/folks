@@ -157,7 +157,6 @@ CREATE UNIQUE INDEX relationship_one_parent ON relationship(from_id, type)
 | 数据 | 存哪 |
 |---|---|
 | 设置（语言、提醒时间、提前天数、称呼习惯…） | `shared_preferences` |
-| App 锁 PIN（加盐哈希）、是否启用指纹 | `flutter_secure_storage`（Android Keystore） |
 | 照片文件 | App 私有目录 `photos/`，库里只存相对路径 |
 | 内置示例 | 内存（`FakeRepository`），不落盘 |
 

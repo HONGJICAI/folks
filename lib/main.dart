@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,9 +11,8 @@ import 'data/repository.dart';
 import 'data/sqlite_repository.dart';
 import 'l10n/l10n.dart';
 import 'locale_controller.dart';
-import 'lock/biometrics.dart';
-import 'lock/lock_controller.dart';
-import 'lock/lock_screen.dart';
+import 'notify/notifier.dart';
+import 'notify/reminder_sync.dart';
 import 'screens/home_tab.dart';
 import 'screens/me_tab.dart';
 import 'screens/memory_tab.dart';
@@ -35,14 +35,13 @@ Future<void> main() async {
     ),
   ));
   await PhotoStore.init();
-  // 设置在偏好存储里；App 锁的 PIN 哈希在 Keystore 里，第一帧前读好才能一开就锁。
+  // 设置在偏好存储里，第一帧前读好。
   final prefs = await _loadPrefs();
-  final lock = await _restoreLock(prefs);
+  final notifier = await _initNotifier();
   runApp(FolksApp(
     mine: mine,
-    settings: SettingsController(prefs: prefs),
+    settings: SettingsController(prefs: prefs, notifier: notifier),
     locale: LocaleController(prefs: prefs),
-    lock: lock,
   ));
   unawaited(_sweepPhotos(mine));
 }
@@ -73,20 +72,19 @@ Future<Prefs> _loadPrefs() async {
   }
 }
 
-/// 读 App 锁。安全存储读不出来时当作没设 PIN 先启动（数据本身仍只在本机），
-/// 总比整个 App 打不开强。
-Future<LockController> _restoreLock(Prefs prefs) async {
+/// 系统通知。web 不发（关了网页就收不到）；初始化失败也只是不发通知，App 照常用。
+Future<Notifier> _initNotifier() async {
+  if (kIsWeb) return MemoryNotifier(supported: false);
   try {
-    return await LockController.restore(
-        biometrics: FakeBiometrics(), prefs: prefs, secrets: DeviceSecretStore());
+    return await DeviceNotifier.init();
   } catch (e, st) {
-    debugPrint('读取应用锁失败：$e $st');
-    return LockController(biometrics: FakeBiometrics(), prefs: prefs);
+    debugPrint('通知初始化失败：$e $st');
+    return MemoryNotifier(supported: false);
   }
 }
 
 class FolksApp extends StatelessWidget {
-  const FolksApp({super.key, this.mine, this.settings, this.locale, this.lock});
+  const FolksApp({super.key, this.mine, this.settings, this.locale});
 
   /// 我的数据（默认空的，第一次打开走欢迎页）。测试里可以直接塞一份进来。
   final FolksRepository? mine;
@@ -94,7 +92,6 @@ class FolksApp extends StatelessWidget {
   /// 已从存储读好的控制器（正式启动时传；测试里不传 = 内存版默认值）。
   final SettingsController? settings;
   final LocaleController? locale;
-  final LockController? lock;
 
   @override
   Widget build(BuildContext context) {
@@ -108,10 +105,6 @@ class FolksApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => locale ?? LocaleController()),
         ChangeNotifierProvider(create: (_) => settings ?? SettingsController()),
         ChangeNotifierProvider(create: (_) => BackupController()),
-        ChangeNotifierProvider(
-            create: (_) =>
-                (lock ?? LockController(biometrics: FakeBiometrics()))
-                  ..lockOnLaunch()),
       ],
       child: Consumer2<LocaleController, SettingsController>(
         builder: (context, localeCtrl, settings, _) => MaterialApp(
@@ -124,10 +117,9 @@ class FolksApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           localeResolutionCallback: resolveAppLocale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          // 应用锁盖在所有页面之上（含弹出的页面），见 LockGate；
-          // 看示例时顶上一条横幅，见 SampleFrame。
+          // 看示例时顶上一条横幅，见 SampleFrame；ReminderSync 不显示东西，只管排通知。
           builder: (context, child) =>
-              LockGate(child: SampleFrame(child: child!)),
+              ReminderSync(child: SampleFrame(child: child!)),
           home: const StartGate(),
         ),
       ),

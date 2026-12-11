@@ -5,7 +5,6 @@ import '../backup/backup_controller.dart';
 import '../data/dataset_controller.dart';
 import '../l10n/l10n.dart';
 import '../locale_controller.dart';
-import '../lock/lock_controller.dart';
 import '../models/person.dart';
 import '../kinship/kinship.dart';
 import '../settings_controller.dart';
@@ -14,7 +13,6 @@ import '../theme/app_theme.dart';
 import '../widgets/avatar.dart';
 import 'about_page.dart';
 import 'backup_page.dart';
-import 'lock_settings.dart';
 import 'reminder_settings.dart';
 import 'welcome_page.dart';
 import 'person_detail.dart';
@@ -74,7 +72,6 @@ class _MeTabState extends State<MeTab> with RepoWatcherState {
             const _KinDialectSetting(),
           const Divider(height: 24),
           const _RemindersTile(),
-          const _LockTile(),
           const _BackupTile(),
           ListTile(
             leading: const Icon(Icons.info_outline),
@@ -301,7 +298,9 @@ class _RemindersTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<SettingsController>();
     final scheme = Theme.of(context).colorScheme;
-    final blocked = s.leadDays.isNotEmpty && !s.notificationsAllowed;
+    final blocked = s.leadDays.isNotEmpty &&
+        s.notificationsSupported &&
+        !s.notificationsAllowed;
     return ListTile(
       leading: Icon(
           blocked
@@ -317,29 +316,6 @@ class _RemindersTile extends StatelessWidget {
       trailing: const Icon(Icons.chevron_right),
       onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const ReminderSettingsPage())),
-    );
-  }
-}
-
-class _LockTile extends StatelessWidget {
-  const _LockTile();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.l10n;
-    final on = context.select<LockController, bool>((c) => c.enabled);
-    return ListTile(
-      leading: const Icon(Icons.lock_outline),
-      title: Text(t.settingAppLock),
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(on ? t.statusOn : t.statusOff,
-            style: TextStyle(
-                fontSize: 13,
-                color: Theme.of(context).colorScheme.onSurfaceVariant)),
-        const Icon(Icons.chevron_right),
-      ]),
-      onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const LockSettingsPage())),
     );
   }
 }

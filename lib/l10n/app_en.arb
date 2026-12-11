@@ -1,8 +1,6 @@
 {
   "@@locale": "en",
-
   "appTitle": "Folks",
-
   "tabFamily": "Family",
   "tabCircle": "Circle",
   "tabMemory": "Memories",
@@ -10,17 +8,21 @@
   "tabHome": "Home",
   "tabPeople": "People",
   "homeNoReminders": "No birthdays or anniversaries in the next {days} days",
-  "@homeNoReminders": {"placeholders": {"days": {"type": "int"}}},
+  "@homeNoReminders": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "recentMemories": "Recent memories",
   "seeAll": "See all",
-
   "settingsSection": "Settings",
   "settingLanguage": "Language",
   "optionSystem": "System",
   "optionLight": "Light",
   "optionDark": "Dark",
   "settingAppearance": "Dark mode",
-  "settingAppLock": "App lock",
   "settingBackup": "Backup & export",
   "settingAbout": "About",
   "clearData": "Clear all data",
@@ -28,29 +30,24 @@
   "actionClear": "Clear",
   "clearDataDone": "All data cleared",
   "meNoSelf": "No \"Me\" set yet. Open a family member and mark them as you.",
-
   "searchHint": "Search people & memories",
   "searchNoResults": "No matches",
   "searchSectionPeople": "People",
   "eventTagsHint": "Spring Festival  Trip",
-
   "actionSave": "Save",
   "actionCancel": "Cancel",
   "actionDelete": "Delete",
   "actionEdit": "Edit",
   "actionAdd": "Add",
   "actionExport": "Export",
-
   "familyEmpty": "No family members yet.\nTap + to start from \"Me\".",
   "addFamilyMember": "Add family member",
   "swapPrimary": "Swap main / partner",
   "viewList": "List",
   "viewTree": "Tree",
-
   "circleEmpty": "No friends yet.\nTap + to add and tag them.",
   "addFriend": "Add friend",
   "ungrouped": "Ungrouped",
-
   "memoryEmpty": "No memories yet.\nRecord a gift, a gathering or a milestone.",
   "recordEntry": "New entry",
   "editEntry": "Edit entry",
@@ -59,10 +56,24 @@
   "allTagsTitle": "All tags",
   "searchTagsHint": "Search tags",
   "filterUnlinked": "Unlinked ({count})",
-  "@filterUnlinked": { "placeholders": { "count": { "type": "int" } } },
+  "@filterUnlinked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "monthHeader": "{month}/{year}",
-  "@monthHeader": { "placeholders": { "year": { "type": "int" }, "month": { "type": "int" } } },
-
+  "@monthHeader": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
   "personGone": "This member no longer exists.",
   "relationFather": "Father",
   "relationMother": "Mother",
@@ -78,11 +89,22 @@
   "youReceived": "You received",
   "timelineTitle": "Exchanges & memories",
   "noRecordsWith": "No records with {name} yet.",
-  "@noRecordsWith": { "placeholders": { "name": { "type": "String" } } },
+  "@noRecordsWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteMemberTitle": "Delete member",
   "deleteMemberBody": "Delete \"{name}\"? Their family / spouse links will be removed, and they'll be unlinked from memories.",
-  "@deleteMemberBody": { "placeholders": { "name": { "type": "String" } } },
-
+  "@deleteMemberBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "markAsSelf": "This is me",
   "editProfile": "Edit profile",
   "fieldDisplayName": "Display name *",
@@ -98,16 +120,19 @@
   "fieldTags": "Tags (space or comma separated)",
   "fieldTagsHint": "college roommate  cycling buddy",
   "fieldMemo": "Notes",
-
   "genderMale": "Male",
   "genderFemale": "Female",
   "genderUnknown": "Unknown",
   "genderLockedByParentRole": "Gender is fixed by the parent role",
   "genderRequired": "Please select a gender",
-
   "ageYears": "{age} yo",
-  "@ageYears": { "placeholders": { "age": { "type": "int" } } },
-
+  "@ageYears": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "fieldEventTitle": "Title *",
   "fieldEventTitleHint": "e.g. Big Cousin's wedding gift",
   "validateTitle": "Please enter a title",
@@ -124,31 +149,66 @@
   "sectionPhotos": "Photos",
   "photoOriginal": "Original",
   "photoOriginalWithSize": "Original ({size})",
-  "@photoOriginalWithSize": {"placeholders": {"size": {"type": "String"}}},
+  "@photoOriginalWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "fieldJournal": "Journal",
   "noLinkedMembers": "No linked members",
   "eventGone": "This entry no longer exists.",
   "deleteEntryTitle": "Delete entry",
   "deleteEntryBody": "Delete \"{title}\"?",
-  "@deleteEntryBody": { "placeholders": { "title": { "type": "String" } } },
-
+  "@deleteEntryBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "typeMaterial": "Gift / money",
   "typeExperience": "Shared experience",
   "typeMilestone": "Milestone",
-
   "cantOpenImage": "Can't open this image",
   "pageIndicator": "{index} / {total}",
-  "@pageIndicator": { "placeholders": { "index": { "type": "int" }, "total": { "type": "int" } } },
-
+  "@pageIndicator": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "dateToday": "Today",
   "dateYesterday": "Yesterday",
   "daysAgo": "{n}d ago",
-  "@daysAgo": { "placeholders": { "n": { "type": "int" } } },
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "monthsAgo": "{n}mo ago",
-  "@monthsAgo": { "placeholders": { "n": { "type": "int" } } },
+  "@monthsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "yearsAgo": "{n}y ago",
-  "@yearsAgo": { "placeholders": { "n": { "type": "int" } } },
-
+  "@yearsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sectionReminders": "Upcoming",
   "labelBirthday": "Birthday",
   "sectionDates": "Important dates",
@@ -156,11 +216,23 @@
   "actionDiscard": "Discard",
   "tagSuggestions": "Existing tags",
   "anniversaryYears": "{n} yr",
-  "@anniversaryYears": { "placeholders": { "n": { "type": "int" } } },
+  "@anniversaryYears": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "remindSolarBirthday": "Remind on birthday",
   "remindLunarBirthday": "Remind on lunar birthday",
   "lunarDate": "Lunar {date}",
-  "@lunarDate": { "placeholders": { "date": { "type": "String" } } },
+  "@lunarDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "labelLunarBirthday": "Lunar birthday",
   "sectionAnniversaries": "Anniversaries",
   "addAnniversary": "Add anniversary",
@@ -168,16 +240,33 @@
   "sectionUpcomingBirthdays": "Upcoming birthdays",
   "birthdayToday": "Birthday today!",
   "birthdayInDays": "in {n} days",
-  "@birthdayInDays": { "placeholders": { "n": { "type": "int" } } },
+  "@birthdayInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "turnsAge": "turns {age}",
-  "@turnsAge": { "placeholders": { "age": { "type": "int" } } },
-
+  "@turnsAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "toastSaved": "Saved",
   "toastDeleted": "Deleted",
   "kinYouCall": "You call them",
   "kinCallsYou": "They call you",
   "viewpoint": "Viewing as: {name}",
-  "@viewpoint": {"placeholders": {"name": {"type": "String"}}},
+  "@viewpoint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "viewAsThis": "View tree as this person",
   "backToMe": "Back to me",
   "chooseViewpoint": "View the family as…",
@@ -193,7 +282,13 @@
   "genGreatGreatGrand": "Great-great-grandparents",
   "genGreatGreatGrandchild": "Great-great-grandchildren",
   "appellationAuto": "Auto: {title}. Fill in only to override.",
-  "@appellationAuto": {"placeholders": {"title": {"type": "String"}}},
+  "@appellationAuto": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "appellationHelp": "Worked out from relationships; usually leave blank.",
   "settingKinDialect": "Kinship terms",
   "greetingMorning": "Good morning",
@@ -202,10 +297,31 @@
   "greetingWithName": "{greeting}, {name}",
   "daysLater": "days",
   "reminderBirthdayAge": "Birthday · {age}",
-  "@greetingWithName": {"placeholders": {"greeting": {"type": "String"}, "name": {"type": "String"}}},
-  "@reminderBirthdayAge": {"placeholders": {"age": {"type": "int"}}},
+  "@greetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@reminderBirthdayAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "reminderLunarBirthdayAge": "Lunar birthday · {age}",
-  "@reminderLunarBirthdayAge": {"placeholders": {"age": {"type": "int"}}},
+  "@reminderLunarBirthdayAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "sectionFamily": "Family",
   "relationSon": "Son",
   "relationDaughter": "Daughter",
@@ -216,55 +332,79 @@
   "unlinkTitle": "Unlink",
   "unlinkHint": "Only this link is removed; both people stay",
   "unlinkConfirmBody": "{who} will no longer be {owner}'s {relation}. Both people stay and can be linked again later.",
-  "@relationOf": {"placeholders": {"name": {"type": "String"}, "relation": {"type": "String"}}},
-  "@unlinkConfirmBody": {"placeholders": {"who": {"type": "String"}, "owner": {"type": "String"}, "relation": {"type": "String"}}},
-  "lockEnable": "App lock",
-  "lockEnableHint": "Require a PIN to open the app",
-  "lockChangePin": "Change PIN",
-  "lockBiometric": "Fingerprint / face unlock",
-  "lockRelockAfter": "Lock after leaving for",
-  "relockImmediately": "Immediately",
-  "relockMinutes": "{n} min",
-  "@relockMinutes": {"placeholders": {"n": {"type": "int"}}},
-  "lockNow": "Lock now",
-  "lockForgetNote": "The PIN is stored only on this device. If you forget it, it can't be recovered: you can only clear all data or restore from a backup.",
-  "lockOn": "App lock is on",
-  "lockOff": "App lock is off",
-  "lockPinChanged": "PIN changed",
+  "@relationOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
+  "@unlinkConfirmBody": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      },
+      "relation": {
+        "type": "String"
+      }
+    }
+  },
   "statusOn": "On",
   "statusOff": "Off",
-  "pinEnterToUnlock": "Enter PIN to unlock",
-  "pinCreate": "Set a 4-digit PIN",
-  "pinConfirm": "Enter it again",
-  "pinMismatch": "The PINs didn't match. Try again.",
-  "pinEnterCurrent": "Enter your current PIN",
-  "pinWrong": "Wrong PIN. {left} tries left.",
-  "@pinWrong": {"placeholders": {"left": {"type": "int"}}},
-  "pinLockedOut": "Too many tries. Try again in {seconds}s.",
-  "@pinLockedOut": {"placeholders": {"seconds": {"type": "int"}}},
-  "pinForgot": "Forgot PIN?",
-  "pinForgotBody": "The PIN is stored only on this device and can't be recovered.\n\nYou can clear all data and turn off the app lock, then restore from a backup.",
-  "pinForgotClear": "Clear data",
-  "pinForgotClearConfirm": "Clear everything? All people and memories will be deleted. This can't be undone.",
-  "biometricUnlock": "Use fingerprint",
-  "biometricFakeTitle": "Simulated fingerprint",
-  "biometricFakeBody": "This is a simulated check for the demo. It will be replaced by the system prompt once real fingerprint support is added.",
-  "biometricFakeOk": "Succeed",
   "backupLast": "Last backup: {when}",
-  "@backupLast": {"placeholders": {"when": {"type": "String"}}},
+  "@backupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "backupNever": "No backup yet",
   "backupOverdue": "It's been a while since your last backup. Without one, a lost phone or an accidental delete can't be undone.",
   "backupNow": "Back up now",
   "backupDone": "Backup created",
   "backupContents": "{people} people · {events} memories · {photos} photos",
-  "@backupContents": {"placeholders": {"people": {"type": "int"}, "events": {"type": "int"}, "photos": {"type": "int"}}},
+  "@backupContents": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "events": {
+        "type": "int"
+      },
+      "photos": {
+        "type": "int"
+      }
+    }
+  },
   "backupShare": "Share…",
   "backupSaveTo": "Save to…",
   "backupDemo": "Demo: this opens the system sheet once storage is wired up",
   "backupRestore": "Restore from backup",
   "backupRestoreTitle": "Replace current data with this backup?",
   "backupRestoreBody": "Backed up: {when}\nContents: {contents}\n\nYour current {people} people and {events} memories will be replaced. This can't be undone. Consider backing up first.",
-  "@backupRestoreBody": {"placeholders": {"when": {"type": "String"}, "contents": {"type": "String"}, "people": {"type": "int"}, "events": {"type": "int"}}},
+  "@backupRestoreBody": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "contents": {
+        "type": "String"
+      },
+      "people": {
+        "type": "int"
+      },
+      "events": {
+        "type": "int"
+      }
+    }
+  },
   "backupRestoreConfirm": "Replace",
   "backupRestoreDemo": "Demo: nothing is restored until storage is wired up",
   "backupAuto": "Auto backup",
@@ -277,7 +417,13 @@
   "backupFakeFolder": "Download/Folks backups",
   "backupNote": "Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.",
   "aboutVersion": "Version {version}",
-  "@aboutVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "aboutTagline": "Remember the people around you, keep track of how they're related, and hold on to the moments you share.",
   "aboutPrivacyTitle": "Privacy",
   "aboutPrivacyLocal": "Everything stays on this device and is never uploaded.",
@@ -293,35 +439,91 @@
   "quickAddSameName": "Someone in your circle already has this name",
   "quickAddTagsLabel": "Tags (applied to everyone)",
   "quickAddSubmit": "Add {n}",
-  "@quickAddSubmit": {"placeholders": {"n": {"type": "int"}}},
+  "@quickAddSubmit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "quickAddMissingGender": "{n} still need a gender",
-  "@quickAddMissingGender": {"placeholders": {"n": {"type": "int"}}},
+  "@quickAddMissingGender": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "quickAddDone": "Added {n}",
-  "@quickAddDone": {"placeholders": {"n": {"type": "int"}}},
-
+  "@quickAddDone": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "settingReminders": "Reminders",
   "remindersSummary": "Home shows {days} days · {notify}",
-  "@remindersSummary": {"placeholders": {"days": {"type": "int"}, "notify": {"type": "String"}}},
+  "@remindersSummary": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "notify": {
+        "type": "String"
+      }
+    }
+  },
   "remindersNoNotify": "no notifications",
   "remindersNotifySection": "Notifications",
   "remindersHomeSection": "Home",
   "remindersLunarSection": "Lunar birthdays",
   "remindersPermissionOff": "Notifications are off, so you won't be reminded on the day",
   "remindersPermissionTurnOn": "Turn on",
+  "notifInDays": "in {n} days",
+  "@notifInDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notifTitleMany": "{n} reminders",
+  "@notifTitleMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "notifChannelName": "Birthday and anniversary reminders",
+  "notifChannelDescription": "Reminds you of birthdays and anniversaries at the time set in Reminders",
+  "remindersPermissionDenied": "Notifications are blocked. Turn them on in system Settings → Apps → Folks",
+  "remindersWebNote": "The web version can't send system notifications; reminders only show on the home page.",
   "remindersPermissionOn": "Notifications allowed",
   "remindersTime": "Time of day",
   "remindersLeadDays": "When to remind",
   "remindersLeadHint": "Pick any; pick none to only see them on Home",
   "leadDay0": "On the day",
   "leadDayN": "{n} days before",
-  "@leadDayN": {"placeholders": {"n": {"type": "int"}}},
+  "@leadDayN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "remindersHomeWindow": "Home shows the next",
   "remindersDays": "{n} days",
-  "@remindersDays": {"placeholders": {"n": {"type": "int"}}},
+  "@remindersDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "remindersLunarDefault": "Remind lunar birthdays for new people",
   "remindersLunarDefaultHint": "Change it per person in their profile",
-  "remindersDemoNote": "Demo: the Home range applies right away; real notifications come once local notifications are wired up.",
-
   "welcomeTitle": "Welcome to Folks",
   "welcomeTagline": "Keep track of family and friends: what to call them, birthdays, the times you shared. Everything stays on this device.",
   "welcomeStartWithYou": "Start with yourself",
@@ -337,14 +539,37 @@
   "sampleLarge": "Big family",
   "sampleLargeDesc": "Five generations, both sides, lots of friends: complex terms and trees",
   "sampleBanner": "Viewing sample \"{name}\" · changes aren't kept",
-  "@sampleBanner": {"placeholders": {"name": {"type": "String"}}},
+  "@sampleBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sampleBack": "Back to my data",
   "startTitle": "Start with family",
   "startBody": "Open your profile and add parents, partner and children under Family. Kinship terms and the tree follow.",
   "startAddFamily": "Add family",
-
   "lunarMonthDay": "month {month}, day {day}",
-  "@lunarMonthDay": {"placeholders": {"month": {"type": "int"}, "day": {"type": "int"}}},
+  "@lunarMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "lunarLeapMonthDay": "leap month {month}, day {day}",
-  "@lunarLeapMonthDay": {"placeholders": {"month": {"type": "int"}, "day": {"type": "int"}}}
+  "@lunarLeapMonthDay": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  }
 }

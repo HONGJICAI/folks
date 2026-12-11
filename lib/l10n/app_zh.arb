@@ -1,8 +1,6 @@
 {
   "@@locale": "zh",
-
   "appTitle": "Folks 身边人",
-
   "tabFamily": "家族",
   "tabCircle": "圈子",
   "tabMemory": "回忆",
@@ -12,14 +10,12 @@
   "homeNoReminders": "近 {days} 天没有生日或纪念日",
   "recentMemories": "最近的回忆",
   "seeAll": "查看全部",
-
   "settingsSection": "设置",
   "settingLanguage": "语言",
   "optionSystem": "跟随系统",
   "optionLight": "浅色",
   "optionDark": "深色",
   "settingAppearance": "深色模式",
-  "settingAppLock": "应用锁",
   "settingBackup": "备份与导出",
   "settingAbout": "关于",
   "clearData": "清空数据",
@@ -27,29 +23,24 @@
   "actionClear": "清空",
   "clearDataDone": "数据已清空",
   "meNoSelf": "还没设置\"我\"。打开某位家族成员，把 TA 标记为你自己。",
-
   "searchHint": "搜索身边人与回忆",
   "searchNoResults": "没有匹配项",
   "searchSectionPeople": "人物",
   "eventTagsHint": "春节 旅行",
-
   "actionSave": "保存",
   "actionCancel": "取消",
   "actionDelete": "删除",
   "actionEdit": "编辑",
   "actionAdd": "添加",
   "actionExport": "导出",
-
   "familyEmpty": "还没有家族成员\n点右下角从\"我\"开始添加",
   "addFamilyMember": "添加家族成员",
   "swapPrimary": "主副对调",
   "viewList": "列表",
   "viewTree": "族谱",
-
   "circleEmpty": "还没有朋友\n点右下角添加，并打上标签归类",
   "addFriend": "添加朋友",
   "ungrouped": "未分组",
-
   "memoryEmpty": "还没有回忆\n记下一次随礼、一次聚会或一个里程碑",
   "recordEntry": "记一笔",
   "editEntry": "编辑记录",
@@ -59,7 +50,6 @@
   "searchTagsHint": "搜索标签",
   "filterUnlinked": "无关联 ({count})",
   "monthHeader": "{year}年{month}月",
-
   "personGone": "该成员已不存在",
   "relationFather": "父亲",
   "relationMother": "母亲",
@@ -77,7 +67,6 @@
   "noRecordsWith": "还没有与 {name} 的往来记录",
   "deleteMemberTitle": "删除成员",
   "deleteMemberBody": "确定删除「{name}」吗？\n与 TA 的亲属/配偶关系会被解除，回忆记录里也会移除 TA。",
-
   "markAsSelf": "这是我自己",
   "editProfile": "编辑资料",
   "fieldDisplayName": "显示名 *",
@@ -93,15 +82,12 @@
   "fieldTags": "标签（空格或逗号分隔）",
   "fieldTagsHint": "大学室友 骑行搭子",
   "fieldMemo": "备注",
-
   "genderMale": "男",
   "genderFemale": "女",
   "genderUnknown": "未知",
   "genderLockedByParentRole": "性别由父/母角色决定，不可更改",
   "genderRequired": "请选择性别",
-
   "ageYears": "{age} 岁",
-
   "fieldEventTitle": "事件标题 *",
   "fieldEventTitleHint": "如 大表姐结婚随礼",
   "validateTitle": "请填写标题",
@@ -123,20 +109,16 @@
   "eventGone": "该记录已不存在",
   "deleteEntryTitle": "删除记录",
   "deleteEntryBody": "确定删除「{title}」吗？",
-
   "typeMaterial": "物质往来",
   "typeExperience": "共同经历",
   "typeMilestone": "重要里程碑",
-
   "cantOpenImage": "无法打开该图片",
   "pageIndicator": "{index} / {total}",
-
   "dateToday": "今天",
   "dateYesterday": "昨天",
   "daysAgo": "{n}天前",
   "monthsAgo": "{n}个月前",
   "yearsAgo": "{n}年前",
-
   "sectionReminders": "近期提醒",
   "labelBirthday": "生日",
   "sectionDates": "重要日期",
@@ -155,7 +137,6 @@
   "birthdayToday": "今天生日！",
   "birthdayInDays": "还有{n}天",
   "turnsAge": "将满{age}岁",
-
   "toastSaved": "已保存",
   "toastDeleted": "已删除",
   "kinYouCall": "你叫 TA",
@@ -195,35 +176,8 @@
   "unlinkTitle": "解除关联",
   "unlinkHint": "只拆开这层关系，两个人都还在",
   "unlinkConfirmBody": "{who}将不再是{owner}的{relation}。两个人都还在，之后可以重新关联。",
-  "lockEnable": "开启应用锁",
-  "lockEnableHint": "打开 App 时需要输入 PIN",
-  "lockChangePin": "修改 PIN",
-  "lockBiometric": "指纹 / 面容解锁",
-  "lockRelockAfter": "离开多久后上锁",
-  "relockImmediately": "立即",
-  "relockMinutes": "{n} 分钟",
-  "lockNow": "现在锁定",
-  "lockForgetNote": "PIN 只保存在这台设备上，忘了没法找回，只能清空数据重来，或者用备份恢复。",
-  "lockOn": "应用锁已开启",
-  "lockOff": "应用锁已关闭",
-  "lockPinChanged": "PIN 已修改",
   "statusOn": "已开启",
   "statusOff": "未开启",
-  "pinEnterToUnlock": "输入 PIN 解锁",
-  "pinCreate": "设置 4 位 PIN",
-  "pinConfirm": "再输入一次",
-  "pinMismatch": "两次输入不一样，请重新设置",
-  "pinEnterCurrent": "输入当前 PIN",
-  "pinWrong": "PIN 不对，还可以试 {left} 次",
-  "pinLockedOut": "试错太多次，请 {seconds} 秒后再试",
-  "pinForgot": "忘记 PIN？",
-  "pinForgotBody": "PIN 只保存在这台设备上，没法找回。\n\n可以清空所有数据并关闭应用锁，之后再从备份恢复。",
-  "pinForgotClear": "清空数据",
-  "pinForgotClearConfirm": "确定清空？所有人和回忆都会被删除，不可撤销。",
-  "biometricUnlock": "用指纹解锁",
-  "biometricFakeTitle": "模拟指纹验证",
-  "biometricFakeBody": "这是演示用的模拟验证，接入真实指纹后会换成系统的验证界面。",
-  "biometricFakeOk": "验证成功",
   "backupLast": "上次备份：{when}",
   "backupNever": "还没有备份过",
   "backupOverdue": "已经很久没备份了。换手机或误删时，没有备份就找不回来。",
@@ -265,7 +219,6 @@
   "quickAddSubmit": "添加 {n} 人",
   "quickAddMissingGender": "还有 {n} 人没选性别",
   "quickAddDone": "已添加 {n} 人",
-
   "settingReminders": "提醒设置",
   "remindersSummary": "首页显示 {days} 天内 · {notify}",
   "remindersNoNotify": "不发通知",
@@ -274,6 +227,12 @@
   "remindersLunarSection": "农历生日",
   "remindersPermissionOff": "系统通知还没打开，到日子不会收到提醒",
   "remindersPermissionTurnOn": "打开通知",
+  "notifInDays": "{n} 天后",
+  "notifTitleMany": "{n} 个提醒",
+  "notifChannelName": "生日和纪念日提醒",
+  "notifChannelDescription": "按「提醒设置」里的时间提醒生日、纪念日",
+  "remindersPermissionDenied": "系统没有允许通知，请到系统设置 → 应用 → Folks 里打开通知",
+  "remindersWebNote": "网页版不能发系统通知，提醒只在首页显示。",
   "remindersPermissionOn": "已允许通知",
   "remindersTime": "提醒时间",
   "remindersLeadDays": "什么时候提醒",
@@ -284,8 +243,6 @@
   "remindersDays": "{n} 天",
   "remindersLunarDefault": "新加的人默认提醒农历生日",
   "remindersLunarDefaultHint": "已有的人在各自资料里单独开关",
-  "remindersDemoNote": "演示版：首页范围会立即生效；真正发通知要等接入本地通知后。",
-
   "welcomeTitle": "欢迎使用身边人",
   "welcomeTagline": "记下家人和朋友：称呼、生日、一起经历的事。所有数据只存在这台设备上。",
   "welcomeStartWithYou": "先从你自己开始",
@@ -305,7 +262,6 @@
   "startTitle": "从家人开始",
   "startBody": "打开你的资料，在「家人」里加上爸妈、配偶和孩子，称呼和家族树会自动算出来。",
   "startAddFamily": "添加家人",
-
   "lunarMonthDay": "{month}月{day}日",
   "lunarLeapMonthDay": "闰{month}月{day}日"
 }

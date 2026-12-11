@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'kinship/kinship.dart';
+import 'notify/notifier.dart';
 import 'storage/prefs.dart';
 
 /// 首页"近期提醒"可选的范围（天）。
@@ -12,7 +13,10 @@ const leadDayChoices = [0, 1, 3, 7];
 
 /// 外观、称呼、提醒设置。存在 [Prefs] 里（正式运行是 shared_preferences），重启后还在。
 class SettingsController extends ChangeNotifier {
-  SettingsController({Prefs? prefs}) : _prefs = prefs ?? MemoryPrefs() {
+  SettingsController({Prefs? prefs, Notifier? notifier})
+      : _prefs = prefs ?? MemoryPrefs(),
+        notifier = notifier ?? MemoryNotifier() {
+    refreshNotificationPermission();
     T? pick<T extends Enum>(List<T> values, String key) =>
         values.asNameMap()[_prefs.get(key)];
     _themeMode = pick(ThemeMode.values, _kTheme) ?? _themeMode;
@@ -51,7 +55,10 @@ class SettingsController extends ChangeNotifier {
   Set<int> _leadDays = {0, 3};
   TimeOfDay _notifyTime = const TimeOfDay(hour: 9, minute: 0);
   bool _lunarByDefault = true;
-  bool _notificationsAllowed = false; // 系统通知权限（演示：点一下就"允许"）
+  bool _notificationsAllowed = false; // 系统通知权限（启动、回到前台时去问系统）
+
+  /// 发系统通知（权限 + 排期）。排期由 ReminderSync 按这里的设置来做。
+  final Notifier notifier;
 
   /// 首页显示多少天以内的生日 / 纪念日。
   int get homeWindowDays => _homeWindowDays;
@@ -65,8 +72,20 @@ class SettingsController extends ChangeNotifier {
   /// 新加的人默认提醒农历生日。已有的人在各自资料里单独开关。
   bool get lunarByDefault => _lunarByDefault;
 
-  /// 系统是否允许本应用发通知。接真通知时改为查询 / 申请系统权限。
+  /// 系统是否允许本应用发通知。
   bool get notificationsAllowed => _notificationsAllowed;
+
+  /// 这个平台能不能发系统通知（web 版不能）。
+  bool get notificationsSupported => notifier.supported;
+
+  /// 去问系统现在的通知权限（用户可能在系统设置里改过）。
+  Future<void> refreshNotificationPermission() async {
+    final ok = await notifier.allowed();
+    if (ok != _notificationsAllowed) {
+      _notificationsAllowed = ok;
+      notifyListeners();
+    }
+  }
 
   void setHomeWindowDays(int d) {
     _homeWindowDays = d;
@@ -93,11 +112,15 @@ class SettingsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 申请通知权限。演示版：直接当作用户点了"允许"。
+  /// 弹系统的通知权限框。用户之前拒绝过两次的话系统不再弹，直接返回 false，
+  /// 界面上要引导去系统设置里开。
   Future<bool> requestNotifications() async {
-    _notificationsAllowed = true;
-    notifyListeners();
-    return true;
+    final ok = await notifier.request();
+    if (ok != _notificationsAllowed) {
+      _notificationsAllowed = ok;
+      notifyListeners();
+    }
+    return ok;
   }
 
   ThemeMode get themeMode => _themeMode;

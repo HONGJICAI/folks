@@ -59,9 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingAppearance => 'Dark mode';
 
   @override
-  String get settingAppLock => 'App lock';
-
-  @override
   String get settingBackup => 'Backup & export';
 
   @override
@@ -592,101 +589,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lockEnable => 'App lock';
-
-  @override
-  String get lockEnableHint => 'Require a PIN to open the app';
-
-  @override
-  String get lockChangePin => 'Change PIN';
-
-  @override
-  String get lockBiometric => 'Fingerprint / face unlock';
-
-  @override
-  String get lockRelockAfter => 'Lock after leaving for';
-
-  @override
-  String get relockImmediately => 'Immediately';
-
-  @override
-  String relockMinutes(int n) {
-    return '$n min';
-  }
-
-  @override
-  String get lockNow => 'Lock now';
-
-  @override
-  String get lockForgetNote =>
-      'The PIN is stored only on this device. If you forget it, it can\'t be recovered: you can only clear all data or restore from a backup.';
-
-  @override
-  String get lockOn => 'App lock is on';
-
-  @override
-  String get lockOff => 'App lock is off';
-
-  @override
-  String get lockPinChanged => 'PIN changed';
-
-  @override
   String get statusOn => 'On';
 
   @override
   String get statusOff => 'Off';
-
-  @override
-  String get pinEnterToUnlock => 'Enter PIN to unlock';
-
-  @override
-  String get pinCreate => 'Set a 4-digit PIN';
-
-  @override
-  String get pinConfirm => 'Enter it again';
-
-  @override
-  String get pinMismatch => 'The PINs didn\'t match. Try again.';
-
-  @override
-  String get pinEnterCurrent => 'Enter your current PIN';
-
-  @override
-  String pinWrong(int left) {
-    return 'Wrong PIN. $left tries left.';
-  }
-
-  @override
-  String pinLockedOut(int seconds) {
-    return 'Too many tries. Try again in ${seconds}s.';
-  }
-
-  @override
-  String get pinForgot => 'Forgot PIN?';
-
-  @override
-  String get pinForgotBody =>
-      'The PIN is stored only on this device and can\'t be recovered.\n\nYou can clear all data and turn off the app lock, then restore from a backup.';
-
-  @override
-  String get pinForgotClear => 'Clear data';
-
-  @override
-  String get pinForgotClearConfirm =>
-      'Clear everything? All people and memories will be deleted. This can\'t be undone.';
-
-  @override
-  String get biometricUnlock => 'Use fingerprint';
-
-  @override
-  String get biometricFakeTitle => 'Simulated fingerprint';
-
-  @override
-  String get biometricFakeBody =>
-      'This is a simulated check for the demo. It will be replaced by the system prompt once real fingerprint support is added.';
-
-  @override
-  String get biometricFakeOk => 'Succeed';
 
   @override
   String backupLast(String when) {
@@ -866,6 +772,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersPermissionTurnOn => 'Turn on';
 
   @override
+  String notifInDays(int n) {
+    return 'in $n days';
+  }
+
+  @override
+  String notifTitleMany(int n) {
+    return '$n reminders';
+  }
+
+  @override
+  String get notifChannelName => 'Birthday and anniversary reminders';
+
+  @override
+  String get notifChannelDescription =>
+      'Reminds you of birthdays and anniversaries at the time set in Reminders';
+
+  @override
+  String get remindersPermissionDenied =>
+      'Notifications are blocked. Turn them on in system Settings → Apps → Folks';
+
+  @override
+  String get remindersWebNote =>
+      'The web version can\'t send system notifications; reminders only show on the home page.';
+
+  @override
   String get remindersPermissionOn => 'Notifications allowed';
 
   @override
@@ -900,10 +831,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get remindersLunarDefaultHint =>
       'Change it per person in their profile';
-
-  @override
-  String get remindersDemoNote =>
-      'Demo: the Home range applies right away; real notifications come once local notifications are wired up.';
 
   @override
   String get welcomeTitle => 'Welcome to Folks';

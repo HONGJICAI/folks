@@ -59,9 +59,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingAppearance => '深色模式';
 
   @override
-  String get settingAppLock => '应用锁';
-
-  @override
   String get settingBackup => '备份与导出';
 
   @override
@@ -586,97 +583,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get lockEnable => '开启应用锁';
-
-  @override
-  String get lockEnableHint => '打开 App 时需要输入 PIN';
-
-  @override
-  String get lockChangePin => '修改 PIN';
-
-  @override
-  String get lockBiometric => '指纹 / 面容解锁';
-
-  @override
-  String get lockRelockAfter => '离开多久后上锁';
-
-  @override
-  String get relockImmediately => '立即';
-
-  @override
-  String relockMinutes(int n) {
-    return '$n 分钟';
-  }
-
-  @override
-  String get lockNow => '现在锁定';
-
-  @override
-  String get lockForgetNote => 'PIN 只保存在这台设备上，忘了没法找回，只能清空数据重来，或者用备份恢复。';
-
-  @override
-  String get lockOn => '应用锁已开启';
-
-  @override
-  String get lockOff => '应用锁已关闭';
-
-  @override
-  String get lockPinChanged => 'PIN 已修改';
-
-  @override
   String get statusOn => '已开启';
 
   @override
   String get statusOff => '未开启';
-
-  @override
-  String get pinEnterToUnlock => '输入 PIN 解锁';
-
-  @override
-  String get pinCreate => '设置 4 位 PIN';
-
-  @override
-  String get pinConfirm => '再输入一次';
-
-  @override
-  String get pinMismatch => '两次输入不一样，请重新设置';
-
-  @override
-  String get pinEnterCurrent => '输入当前 PIN';
-
-  @override
-  String pinWrong(int left) {
-    return 'PIN 不对，还可以试 $left 次';
-  }
-
-  @override
-  String pinLockedOut(int seconds) {
-    return '试错太多次，请 $seconds 秒后再试';
-  }
-
-  @override
-  String get pinForgot => '忘记 PIN？';
-
-  @override
-  String get pinForgotBody => 'PIN 只保存在这台设备上，没法找回。\n\n可以清空所有数据并关闭应用锁，之后再从备份恢复。';
-
-  @override
-  String get pinForgotClear => '清空数据';
-
-  @override
-  String get pinForgotClearConfirm => '确定清空？所有人和回忆都会被删除，不可撤销。';
-
-  @override
-  String get biometricUnlock => '用指纹解锁';
-
-  @override
-  String get biometricFakeTitle => '模拟指纹验证';
-
-  @override
-  String get biometricFakeBody => '这是演示用的模拟验证，接入真实指纹后会换成系统的验证界面。';
-
-  @override
-  String get biometricFakeOk => '验证成功';
 
   @override
   String backupLast(String when) {
@@ -847,6 +757,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get remindersPermissionTurnOn => '打开通知';
 
   @override
+  String notifInDays(int n) {
+    return '$n 天后';
+  }
+
+  @override
+  String notifTitleMany(int n) {
+    return '$n 个提醒';
+  }
+
+  @override
+  String get notifChannelName => '生日和纪念日提醒';
+
+  @override
+  String get notifChannelDescription => '按「提醒设置」里的时间提醒生日、纪念日';
+
+  @override
+  String get remindersPermissionDenied => '系统没有允许通知，请到系统设置 → 应用 → Folks 里打开通知';
+
+  @override
+  String get remindersWebNote => '网页版不能发系统通知，提醒只在首页显示。';
+
+  @override
   String get remindersPermissionOn => '已允许通知';
 
   @override
@@ -879,9 +811,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get remindersLunarDefaultHint => '已有的人在各自资料里单独开关';
-
-  @override
-  String get remindersDemoNote => '演示版：首页范围会立即生效；真正发通知要等接入本地通知后。';
 
   @override
   String get welcomeTitle => '欢迎使用身边人';
@@ -1006,9 +935,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get settingAppearance => '深色模式';
-
-  @override
-  String get settingAppLock => 'App 鎖';
 
   @override
   String get settingBackup => '備份與匯出';
@@ -1535,98 +1461,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get lockEnable => '開啟 App 鎖';
-
-  @override
-  String get lockEnableHint => '開啟 App 時需要輸入 PIN';
-
-  @override
-  String get lockChangePin => '修改 PIN';
-
-  @override
-  String get lockBiometric => '指紋 / 臉部解鎖';
-
-  @override
-  String get lockRelockAfter => '離開多久後上鎖';
-
-  @override
-  String get relockImmediately => '立即';
-
-  @override
-  String relockMinutes(int n) {
-    return '$n 分鐘';
-  }
-
-  @override
-  String get lockNow => '現在鎖定';
-
-  @override
-  String get lockForgetNote => 'PIN 只儲存在這台裝置上，忘了沒法找回，只能清空資料重來，或者用備份還原。';
-
-  @override
-  String get lockOn => 'App 鎖已開啟';
-
-  @override
-  String get lockOff => 'App 鎖已關閉';
-
-  @override
-  String get lockPinChanged => 'PIN 已修改';
-
-  @override
   String get statusOn => '已開啟';
 
   @override
   String get statusOff => '未開啟';
-
-  @override
-  String get pinEnterToUnlock => '輸入 PIN 解鎖';
-
-  @override
-  String get pinCreate => '設定 4 位 PIN';
-
-  @override
-  String get pinConfirm => '再輸入一次';
-
-  @override
-  String get pinMismatch => '兩次輸入不一樣，請重新設定';
-
-  @override
-  String get pinEnterCurrent => '輸入目前 PIN';
-
-  @override
-  String pinWrong(int left) {
-    return 'PIN 不對，還可以試 $left 次';
-  }
-
-  @override
-  String pinLockedOut(int seconds) {
-    return '試錯太多次，請 $seconds 秒後再試';
-  }
-
-  @override
-  String get pinForgot => '忘記 PIN？';
-
-  @override
-  String get pinForgotBody =>
-      'PIN 只儲存在這台裝置上，沒法找回。\n\n可以清空所有資料並關閉 App 鎖，之後再從備份還原。';
-
-  @override
-  String get pinForgotClear => '清空資料';
-
-  @override
-  String get pinForgotClearConfirm => '確定清空？所有人和回憶都會被刪除，無法復原。';
-
-  @override
-  String get biometricUnlock => '用指紋解鎖';
-
-  @override
-  String get biometricFakeTitle => '模擬指紋驗證';
-
-  @override
-  String get biometricFakeBody => '這是示範用的模擬驗證，接上真實指紋後會換成系統的驗證畫面。';
-
-  @override
-  String get biometricFakeOk => '驗證成功';
 
   @override
   String backupLast(String when) {
@@ -1797,6 +1635,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get remindersPermissionTurnOn => '開啟通知';
 
   @override
+  String notifInDays(int n) {
+    return '$n 天後';
+  }
+
+  @override
+  String notifTitleMany(int n) {
+    return '$n 個提醒';
+  }
+
+  @override
+  String get notifChannelName => '生日和紀念日提醒';
+
+  @override
+  String get notifChannelDescription => '按「提醒設定」裡的時間提醒生日、紀念日';
+
+  @override
+  String get remindersPermissionDenied =>
+      '系統沒有允許通知，請到系統設定 → 應用程式 → Folks 裡開啟通知';
+
+  @override
+  String get remindersWebNote => '網頁版不能發系統通知，提醒只在首頁顯示。';
+
+  @override
   String get remindersPermissionOn => '已允許通知';
 
   @override
@@ -1829,9 +1690,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get remindersLunarDefaultHint => '已有的人在各自資料裡單獨開關';
-
-  @override
-  String get remindersDemoNote => '示範版：首頁範圍會立即生效；真正發通知要等接上本機通知後。';
 
   @override
   String get welcomeTitle => '歡迎使用身邊人';

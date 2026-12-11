@@ -23,8 +23,7 @@ String remindersSummary(BuildContext context, SettingsController s) {
 
 /// 提醒设置：通知权限、几点提醒、提前几天、首页显示范围、新人默认提醒农历生日。
 ///
-/// **演示版**：设置都能改、首页范围立即生效；通知权限点一下就算允许，
-/// 不真正发通知。接 flutter_local_notifications 时按这里的设置排期。
+/// 通知按这里的设置排期（见 notify/reminder_sync.dart）；web 版不发通知。
 class ReminderSettingsPage extends StatelessWidget {
   const ReminderSettingsPage({super.key});
 
@@ -48,7 +47,15 @@ class ReminderSettingsPage extends StatelessWidget {
       if (picked != null) s.setNotifyTime(picked);
     }
 
-    final notifying = s.leadDays.isNotEmpty;
+    final notifying = s.leadDays.isNotEmpty && s.notificationsSupported;
+
+    Future<void> turnOn() async {
+      final ok = await s.requestNotifications();
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(t.remindersPermissionDenied)));
+      }
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(t.settingReminders)),
@@ -76,7 +83,7 @@ class ReminderSettingsPage extends StatelessWidget {
                             style: TextStyle(color: scheme.onErrorContainer)),
                       ),
                       TextButton(
-                        onPressed: s.requestNotifications,
+                        onPressed: turnOn,
                         child: Text(t.remindersPermissionTurnOn),
                       ),
                     ],
@@ -89,6 +96,12 @@ class ReminderSettingsPage extends StatelessWidget {
               leading: Icon(Icons.notifications_active_outlined,
                   color: scheme.primary),
               title: Text(t.remindersPermissionOn),
+            ),
+          if (!s.notificationsSupported)
+            ListTile(
+              leading: Icon(Icons.notifications_off_outlined,
+                  color: scheme.outline),
+              title: Text(t.remindersWebNote),
             ),
           ListTile(
             leading: const Icon(Icons.event_note_outlined),
@@ -145,11 +158,6 @@ class ReminderSettingsPage extends StatelessWidget {
             subtitle: Text(t.remindersLunarDefaultHint),
             value: s.lunarByDefault,
             onChanged: s.setLunarByDefault,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Dim.pad, Dim.pad, Dim.pad, 0),
-            child: Text(t.remindersDemoNote,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
           ),
         ],
       ),

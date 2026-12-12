@@ -263,5 +263,8 @@
   "backupTooNew": "這份備份來自較新版本的 Folks，請先更新 App 再還原。",
   "backupFailed": "出錯了：{error}",
   "backupWhenUnknown": "不詳",
-  "backupMineOnly": "正在看示例。備份和還原只針對你自己的資料。"
+  "backupMineOnly": "正在看示例。備份和還原只針對你自己的資料。",
+  "candidateHasFather": "已有父親：{name}",
+  "candidateHasMother": "已有母親：{name}",
+  "candidateHasSpouse": "已有配偶：{name}"
 }

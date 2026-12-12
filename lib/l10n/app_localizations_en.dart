@@ -910,4 +910,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupMineOnly =>
       'You\'re viewing a sample. Backup and restore only cover your own data.';
+
+  @override
+  String candidateHasFather(String name) {
+    return 'Has a father: $name';
+  }
+
+  @override
+  String candidateHasMother(String name) {
+    return 'Has a mother: $name';
+  }
+
+  @override
+  String candidateHasSpouse(String name) {
+    return 'Has a spouse: $name';
+  }
 }

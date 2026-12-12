@@ -1687,6 +1687,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re viewing a sample. Backup and restore only cover your own data.'**
   String get backupMineOnly;
+
+  /// No description provided for @candidateHasFather.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a father: {name}'**
+  String candidateHasFather(String name);
+
+  /// No description provided for @candidateHasMother.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a mother: {name}'**
+  String candidateHasMother(String name);
+
+  /// No description provided for @candidateHasSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a spouse: {name}'**
+  String candidateHasSpouse(String name);
 }
 
 class _AppLocalizationsDelegate

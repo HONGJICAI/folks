@@ -885,6 +885,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupMineOnly => '正在看示例。备份和恢复只针对你自己的数据。';
+
+  @override
+  String candidateHasFather(String name) {
+    return '已有父亲：$name';
+  }
+
+  @override
+  String candidateHasMother(String name) {
+    return '已有母亲：$name';
+  }
+
+  @override
+  String candidateHasSpouse(String name) {
+    return '已有配偶：$name';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1769,4 +1784,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupMineOnly => '正在看示例。備份和還原只針對你自己的資料。';
+
+  @override
+  String candidateHasFather(String name) {
+    return '已有父親：$name';
+  }
+
+  @override
+  String candidateHasMother(String name) {
+    return '已有母親：$name';
+  }
+
+  @override
+  String candidateHasSpouse(String name) {
+    return '已有配偶：$name';
+  }
 }

@@ -263,5 +263,8 @@
   "backupTooNew": "这份备份来自更新版本的 Folks，请先升级 App 再恢复。",
   "backupFailed": "出错了：{error}",
   "backupWhenUnknown": "不详",
-  "backupMineOnly": "正在看示例。备份和恢复只针对你自己的数据。"
+  "backupMineOnly": "正在看示例。备份和恢复只针对你自己的数据。",
+  "candidateHasFather": "已有父亲：{name}",
+  "candidateHasMother": "已有母亲：{name}",
+  "candidateHasSpouse": "已有配偶：{name}"
 }

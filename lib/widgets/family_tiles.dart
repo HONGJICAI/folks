@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../kinship/relative_candidates.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../theme/app_theme.dart';
@@ -251,15 +252,17 @@ class FamilyMenuSheet extends StatelessWidget {
 }
 
 /// 挑一位亲人：带搜索。返回已有成员的 id；给了 [createLabel] 时多一项"新建"，
-/// 选中返回 'new'；取消返回 null。
+/// 选中返回 'new'；取消返回 null。候选怎么筛、怎么排见 relative_candidates.dart。
 class RelativePickerSheet extends StatefulWidget {
   const RelativePickerSheet({
     super.key,
     this.createLabel,
+    required this.slot,
     required this.candidates,
   });
   final String? createLabel;
-  final List<Person> candidates;
+  final RelativeSlot slot;
+  final List<RelativeCandidate> candidates;
 
   @override
   State<RelativePickerSheet> createState() => _RelativePickerSheetState();
@@ -276,9 +279,23 @@ class _RelativePickerSheetState extends State<RelativePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
     final filtered = widget.candidates
-        .where((c) => personMatches(c, _q.text))
+        .where((c) => personMatches(c.person, _q.text))
         .toList();
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+
+    /// "已有父亲：张建国"：选了会把这位换掉。
+    String? note(RelativeCandidate c) {
+      final r = c.replaces;
+      if (r == null) return null;
+      return switch (widget.slot) {
+        RelativeSlot.spouse => t.candidateHasSpouse(r.displayName),
+        _ => r.id == c.person.fatherId
+            ? t.candidateHasFather(r.displayName)
+            : t.candidateHasMother(r.displayName),
+      };
+    }
 
     return SafeArea(
       child: Padding(
@@ -316,12 +333,16 @@ class _RelativePickerSheetState extends State<RelativePickerSheet> {
                     for (final c in filtered)
                       ListTile(
                         leading: Avatar(
-                          name: c.name,
-                          photoPath: c.photoPath,
+                          name: c.person.name,
+                          photoPath: c.person.photoPath,
                           radius: 16,
                         ),
-                        title: Text(c.displayName),
-                        onTap: () => Navigator.pop(context, c.id),
+                        title: Text(c.person.displayName),
+                        subtitle: note(c) == null
+                            ? null
+                            : Text(note(c)!,
+                                style: TextStyle(fontSize: 12, color: muted)),
+                        onTap: () => Navigator.pop(context, c.person.id),
                       ),
                   ],
                 ),

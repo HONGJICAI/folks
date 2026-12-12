@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/repository.dart';
 import '../kinship/kin_text.dart';
 import '../kinship/kinship.dart';
+import '../kinship/relative_candidates.dart';
 import '../models/balance.dart';
 import '../models/event.dart';
 import '../models/person.dart';
@@ -15,7 +16,6 @@ import '../util/dates.dart';
 import '../util/lunar_birthday.dart';
 import '../widgets/avatar.dart';
 import '../widgets/event_card.dart';
-import '../widgets/family_graph.dart';
 import '../widgets/family_tiles.dart';
 import 'event_detail.dart';
 import 'event_form.dart';
@@ -135,12 +135,13 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
   // ── 关系：每个"添加"入口都先让你「链接已有」或「新建」，并排除会成环/自身的人 ──
 
   /// 选择器：返回 'new'（新建）/ int（已有 id）/ null（取消）。带搜索。
-  Future<Object?> _pickRelative(String createLabel, List<Person> candidates) {
+  Future<Object?> _pickRelative(
+      String createLabel, RelativeSlot slot, List<RelativeCandidate> candidates) {
     return showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
-      builder: (_) =>
-          RelativePickerSheet(createLabel: createLabel, candidates: candidates),
+      builder: (_) => RelativePickerSheet(
+          createLabel: createLabel, slot: slot, candidates: candidates),
     );
   }
 
@@ -176,10 +177,14 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     final isFather = await _resolveParentRole(parent);
     if (isFather == null || !mounted) return;
     final all = await _repo.getAllPersons();
-    final exclude = {parent.id, ...ancestorIds(parent.id, all)};
-    final candidates = all.where((c) => !exclude.contains(c.id)).toList();
+    final candidates = relativeCandidates(
+        anchor: parent,
+        slot: RelativeSlot.child,
+        all: all,
+        parentIsFather: isFather);
     if (!mounted) return;
-    final pick = await _pickRelative(context.l10n.addChild, candidates);
+    final pick = await _pickRelative(
+        context.l10n.addChild, RelativeSlot.child, candidates);
     if (pick == null || !mounted) return;
     final int childId;
     if (pick == 'new') {
@@ -205,15 +210,14 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     final p = _loaded;
     if (p == null) return;
     final all = await _repo.getAllPersons();
-    final exclude = {p.id, ...descendantIds(p.id, all)};
-    // 软过滤：只排除"明确异性"的候选（父排除女、母排除男），保留同性 + 未知性别。
-    final wrongGender = isFather ? Gender.female : Gender.male;
-    final candidates = all
-        .where((c) => !exclude.contains(c.id) && c.gender != wrongGender)
-        .toList();
+    final slot = isFather ? RelativeSlot.father : RelativeSlot.mother;
+    final candidates =
+        relativeCandidates(anchor: p, slot: slot, all: all);
     if (!mounted) return;
     final pick = await _pickRelative(
-        isFather ? context.l10n.addFather : context.l10n.addMother, candidates);
+        isFather ? context.l10n.addFather : context.l10n.addMother,
+        slot,
+        candidates);
     if (pick == null) return;
     int? parentId;
     if (pick == 'new') {
@@ -233,9 +237,11 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     final p = _loaded;
     if (p == null) return;
     final all = await _repo.getAllPersons();
-    final candidates = all.where((c) => c.id != p.id).toList();
+    final candidates =
+        relativeCandidates(anchor: p, slot: RelativeSlot.spouse, all: all);
     if (!mounted) return;
-    final pick = await _pickRelative(context.l10n.addSpouse, candidates);
+    final pick = await _pickRelative(
+        context.l10n.addSpouse, RelativeSlot.spouse, candidates);
     if (pick == null) return;
     int? spouseId;
     if (pick == 'new') {

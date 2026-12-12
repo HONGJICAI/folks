@@ -280,6 +280,8 @@ class FakeRepository extends MemoryRepository {
     '侄女': 38,
     '堂嫂': 39,
     '堂侄': 40,
+    '表弟': 59, // 只连了父亲（舅舅）
+    '爱人表妹': 60, // 只连了母亲（爱人姨妈）
   };
 
   /// 清空后灌入复杂样例家族（五代、双方祖辈、旁系、缺生日、农历边界……）+ 一圈朋友。
@@ -343,6 +345,12 @@ class FakeRepository extends MemoryRepository {
       // 子辈：女儿无生日 → 测"无生日靠后"
       Person(id: 21, name: '张浩然', gender: Gender.male, birthDate: DateTime(2024), fatherId: 17, motherId: 18, group: fam),
       const Person(id: 22, name: '张欣怡', gender: Gender.female, fatherId: 17, motherId: 18, group: fam),
+      // 挑亲人的候选筛选（只连了一位家长）：
+      // 打开王思远 →「添加母亲」：父亲的配偶林小燕排第一；姐姐王思琪、比他小的人都不在候选里。
+      Person(id: 59, name: '王思远', gender: Gender.male, birthDate: DateTime(2010), fatherId: 14, group: fam),
+      // 打开高建平 →「添加子女」：妻子陈美华的女儿高小雨（父亲位空着）排第一；
+      // 已有父亲的人照样能选，但下面注明"已有父亲：…"。
+      Person(id: 60, name: '高小雨', gender: Gender.female, birthDate: DateTime(2008), motherId: 30, group: fam),
     ];
     for (final p in people) {
       // 只写了年份的（DateTime(1990) → 1月1日）标成"只知年份"：
@@ -389,7 +397,7 @@ class FakeRepository extends MemoryRepository {
     for (final p in friends) {
       persons[p.id] = p;
     }
-    personSeq = 58;
+    personSeq = 60;
     link(43, 44); // 赵一鸣 ⇄ 孙佳
     persons[41] = persons[41]!.copyWith(motherId: 52); // 周子豪的妈妈是周阿姨
 

@@ -585,5 +585,29 @@
     }
   },
   "backupWhenUnknown": "unknown",
-  "backupMineOnly": "You're viewing a sample. Backup and restore only cover your own data."
+  "backupMineOnly": "You're viewing a sample. Backup and restore only cover your own data.",
+  "candidateHasFather": "Has a father: {name}",
+  "@candidateHasFather": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "candidateHasMother": "Has a mother: {name}",
+  "@candidateHasMother": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "candidateHasSpouse": "Has a spouse: {name}",
+  "@candidateHasSpouse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

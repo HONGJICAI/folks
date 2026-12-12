@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../data/repository.dart';
 import '../kinship/kin_text.dart';
 import '../kinship/kinship.dart';
+import '../kinship/relative_candidates.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
 import '../storage/photo_store.dart';
@@ -12,7 +13,6 @@ import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 import '../util/lunar_birthday.dart';
 import '../widgets/avatar.dart';
-import '../widgets/family_graph.dart' show ancestorIds, descendantIds;
 import '../widgets/family_tiles.dart';
 import '../widgets/tag_suggestions.dart';
 
@@ -359,56 +359,74 @@ class _PersonFormPageState extends State<PersonFormPage> {
     }
   }
 
-  /// 这个人的后代（已存的 + 表单里刚挑的子女及其后代）：不能再当父母或配偶。
-  Set<int> get _descendants {
-    final selfId = widget.existing?.id;
-    return {
-      if (selfId != null) ...descendantIds(selfId, _others),
-      for (final c in _childIds) ...{c, ...descendantIds(c, _others)},
-    };
-  }
+  /// 表单当前填的样子（还没存）：挑亲人时按它算谁不能选、谁该推荐。
+  Person get _draft => Person(
+        id: widget.existing?.id ?? -1,
+        name: _name.text,
+        gender: _lockedGender ?? _gender,
+        birthDate: _birthYear == null
+            ? null
+            : DateTime(_birthYear!, _birthMonth ?? 1, _birthDay ?? 1),
+        birthPrecision: _birthDay != null
+            ? BirthPrecision.full
+            : (_birthMonth != null
+                ? BirthPrecision.yearMonth
+                : BirthPrecision.year),
+        fatherId: _fatherId,
+        motherId: _motherId,
+        spouseId: _spouseId,
+      );
 
   /// 只从同一分组里挑：家族挑家族，朋友的家人也记在圈子里。
-  Future<int?> _pickFrom(List<Person> candidates) async {
+  Future<int?> _pickFrom(
+      RelativeSlot slot, List<RelativeCandidate> candidates) async {
     final group = widget.effectiveGroup;
     final pick = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
       builder: (_) => RelativePickerSheet(
-          candidates: [for (final c in candidates) if (c.group == group) c]),
+          slot: slot,
+          candidates: [
+            for (final c in candidates)
+              if (c.person.group == group) c
+          ]),
     );
     return pick is int && mounted ? pick : null;
   }
 
   Future<void> _pickSlot(_Slot slot) async {
-    // 父排除明确的女性、母排除明确的男性；后代不能当父母（会成环），也不当配偶。
-    final descendants = _descendants;
-    final wrongGender = switch (slot) {
-      _Slot.father => Gender.female,
-      _Slot.mother => Gender.male,
-      _Slot.spouse => null,
+    final kind = switch (slot) {
+      _Slot.father => RelativeSlot.father,
+      _Slot.mother => RelativeSlot.mother,
+      _Slot.spouse => RelativeSlot.spouse,
     };
-    final id = await _pickFrom([
-      for (final m in _others)
-        if (!descendants.contains(m.id) &&
-            (wrongGender == null || m.gender != wrongGender))
-          m,
-    ]);
+    // 换人时，现在占着这个位置的那位也能重新选回来。
+    final draft = switch (slot) {
+      _Slot.father => _draft.copyWith(fatherId: null),
+      _Slot.mother => _draft.copyWith(motherId: null),
+      _Slot.spouse => _draft.copyWith(spouseId: null),
+    };
+    final id = await _pickFrom(
+        kind,
+        relativeCandidates(
+            anchor: draft,
+            slot: kind,
+            all: _others,
+            pendingChildren: _childIds.toSet()));
     if (id != null) _setSlot(slot, id);
   }
 
   Future<void> _pickChild() async {
-    // 祖辈、父母、配偶和已经挑过的孩子都不能再当子女。
-    final exclude = <int>{
-      for (final pid in [_fatherId, _motherId])
-        if (pid != null) ...{pid, ...ancestorIds(pid, _others)},
-      ?_spouseId,
-      ..._childIds,
-    };
-    final id = await _pickFrom([
-      for (final m in _others)
-        if (!exclude.contains(m.id)) m,
-    ]);
+    final gender = _draft.gender;
+    final id = await _pickFrom(
+        RelativeSlot.child,
+        relativeCandidates(
+          anchor: _draft,
+          slot: RelativeSlot.child,
+          all: _others,
+          parentIsFather: gender == Gender.unknown ? null : gender == Gender.male,
+          exclude: _childIds.toSet(), // 已经挑过的
+        ));
     if (id != null) {
       setState(() {
         _childIds.add(id);

@@ -1194,7 +1194,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupDone.
   ///
   /// In en, this message translates to:
-  /// **'Backup created'**
+  /// **'Backup ready'**
   String get backupDone;
 
   /// No description provided for @backupContents.
@@ -1214,12 +1214,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save to…'**
   String get backupSaveTo;
-
-  /// No description provided for @backupDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo: this opens the system sheet once storage is wired up'**
-  String get backupDemo;
 
   /// No description provided for @backupRestore.
   ///
@@ -1250,64 +1244,10 @@ abstract class AppLocalizations {
   /// **'Replace'**
   String get backupRestoreConfirm;
 
-  /// No description provided for @backupRestoreDemo.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo: nothing is restored until storage is wired up'**
-  String get backupRestoreDemo;
-
-  /// No description provided for @backupAuto.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto backup'**
-  String get backupAuto;
-
-  /// No description provided for @backupAutoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Saves a copy to a folder you choose, keeping the latest 5'**
-  String get backupAutoHint;
-
-  /// No description provided for @backupFrequency.
-  ///
-  /// In en, this message translates to:
-  /// **'Frequency'**
-  String get backupFrequency;
-
-  /// No description provided for @backupDaily.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily'**
-  String get backupDaily;
-
-  /// No description provided for @backupWeekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get backupWeekly;
-
-  /// No description provided for @backupFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Location'**
-  String get backupFolder;
-
-  /// No description provided for @backupFolderNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Not set. Tap to choose a folder'**
-  String get backupFolderNone;
-
-  /// No description provided for @backupFakeFolder.
-  ///
-  /// In en, this message translates to:
-  /// **'Download/Folks backups'**
-  String get backupFakeFolder;
-
   /// No description provided for @backupNote.
   ///
   /// In en, this message translates to:
-  /// **'Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.'**
+  /// **'A backup is a zip: folks.json (all people and memories), the photos, and a README. It isn\'t encrypted, so keep it somewhere safe.'**
   String get backupNote;
 
   /// No description provided for @aboutVersion.
@@ -1687,6 +1627,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'leap month {month}, day {day}'**
   String lunarLeapMonthDay(int month, int day);
+
+  /// No description provided for @backupSaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save it to a folder or share it to cloud storage to finish backing up.'**
+  String get backupSaveHint;
+
+  /// No description provided for @backupDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get backupDownload;
+
+  /// No description provided for @backupSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backupSaved;
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored: {contents}'**
+  String backupRestored(String contents);
+
+  /// No description provided for @backupBadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can\'t be restored'**
+  String get backupBadFile;
+
+  /// No description provided for @backupBadFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was changed. The problem:'**
+  String get backupBadFileHint;
+
+  /// No description provided for @backupTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version of Folks. Update the app, then try again.'**
+  String get backupTooNew;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong: {error}'**
+  String backupFailed(String error);
+
+  /// No description provided for @backupWhenUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get backupWhenUnknown;
+
+  /// No description provided for @backupMineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re viewing a sample. Backup and restore only cover your own data.'**
+  String get backupMineOnly;
 }
 
 class _AppLocalizationsDelegate

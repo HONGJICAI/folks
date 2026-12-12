@@ -49,6 +49,10 @@ class PhotoStore {
         : files.write(jpeg, 'jpg');
   }
 
+  /// 原样存一张（恢复备份时用：备份里的照片已经处理过了）。
+  static Future<String> storeBytes(Uint8List bytes, String ext) =>
+      files.write(bytes, ext);
+
   /// 删掉照片目录里库中没引用的文件：删掉的回忆、编辑时移除的照片、
   /// 选了图却没保存就退出的，都在下次启动时清掉。
   static Future<int> sweep(Set<String> referenced) => files.sweep(referenced);

@@ -603,7 +603,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupNow => '立即备份';
 
   @override
-  String get backupDone => '备份已生成';
+  String get backupDone => '备份已打包';
 
   @override
   String backupContents(int people, int events, int photos) {
@@ -615,9 +615,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupSaveTo => '保存到…';
-
-  @override
-  String get backupDemo => '演示：接入存储后会打开系统面板';
 
   @override
   String get backupRestore => '从备份恢复';
@@ -639,34 +636,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoreConfirm => '替换';
 
   @override
-  String get backupRestoreDemo => '演示：接入存储后才会真正恢复';
-
-  @override
-  String get backupAuto => '自动备份';
-
-  @override
-  String get backupAutoHint => '定期在你选的文件夹里存一份，只保留最近 5 份';
-
-  @override
-  String get backupFrequency => '频率';
-
-  @override
-  String get backupDaily => '每天';
-
-  @override
-  String get backupWeekly => '每周';
-
-  @override
-  String get backupFolder => '备份位置';
-
-  @override
-  String get backupFolderNone => '还没选，点一下选择文件夹';
-
-  @override
-  String get backupFakeFolder => '下载/Folks 备份';
-
-  @override
-  String get backupNote => '备份文件包含所有人物、回忆和照片，没有加密，请放在安全的地方。';
+  String get backupNote =>
+      '备份是一个 zip：folks.json（所有人物和回忆）、照片和一份说明。没有加密，请放在安全的地方。';
 
   @override
   String aboutVersion(String version) {
@@ -880,6 +851,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String lunarLeapMonthDay(int month, int day) {
     return '闰$month月$day日';
   }
+
+  @override
+  String get backupSaveHint => '存到文件夹或分享到网盘，才算备份好了。';
+
+  @override
+  String get backupDownload => '下载';
+
+  @override
+  String get backupSaved => '备份已保存';
+
+  @override
+  String backupRestored(String contents) {
+    return '已恢复：$contents';
+  }
+
+  @override
+  String get backupBadFile => '这份文件没法恢复';
+
+  @override
+  String get backupBadFileHint => '当前数据没有改动。具体问题：';
+
+  @override
+  String get backupTooNew => '这份备份来自更新版本的 Folks，请先升级 App 再恢复。';
+
+  @override
+  String backupFailed(String error) {
+    return '出错了：$error';
+  }
+
+  @override
+  String get backupWhenUnknown => '不详';
+
+  @override
+  String get backupMineOnly => '正在看示例。备份和恢复只针对你自己的数据。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1481,7 +1486,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupNow => '立即備份';
 
   @override
-  String get backupDone => '備份已生成';
+  String get backupDone => '備份已打包';
 
   @override
   String backupContents(int people, int events, int photos) {
@@ -1493,9 +1498,6 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupSaveTo => '儲存到…';
-
-  @override
-  String get backupDemo => '示範：接上儲存功能後會開啟系統面板';
 
   @override
   String get backupRestore => '從備份還原';
@@ -1517,34 +1519,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupRestoreConfirm => '替換';
 
   @override
-  String get backupRestoreDemo => '示範：接上儲存功能後才會真正還原';
-
-  @override
-  String get backupAuto => '自動備份';
-
-  @override
-  String get backupAutoHint => '定期在你選的資料夾裡存一份，只保留最近 5 份';
-
-  @override
-  String get backupFrequency => '頻率';
-
-  @override
-  String get backupDaily => '每天';
-
-  @override
-  String get backupWeekly => '每週';
-
-  @override
-  String get backupFolder => '備份位置';
-
-  @override
-  String get backupFolderNone => '還沒選，點一下選擇資料夾';
-
-  @override
-  String get backupFakeFolder => '下載/Folks 備份';
-
-  @override
-  String get backupNote => '備份檔案包含所有人物、回憶和照片，沒有加密，請放在安全的地方。';
+  String get backupNote =>
+      '備份是一個 zip：folks.json（所有人物和回憶）、照片和一份說明。沒有加密，請放在安全的地方。';
 
   @override
   String aboutVersion(String version) {
@@ -1759,4 +1735,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String lunarLeapMonthDay(int month, int day) {
     return '閏$month月$day日';
   }
+
+  @override
+  String get backupSaveHint => '存到資料夾或分享到雲端硬碟，才算備份好了。';
+
+  @override
+  String get backupDownload => '下載';
+
+  @override
+  String get backupSaved => '備份已儲存';
+
+  @override
+  String backupRestored(String contents) {
+    return '已還原：$contents';
+  }
+
+  @override
+  String get backupBadFile => '這份檔案無法還原';
+
+  @override
+  String get backupBadFileHint => '目前資料沒有變動。具體問題：';
+
+  @override
+  String get backupTooNew => '這份備份來自較新版本的 Folks，請先更新 App 再還原。';
+
+  @override
+  String backupFailed(String error) {
+    return '出錯了：$error';
+  }
+
+  @override
+  String get backupWhenUnknown => '不詳';
+
+  @override
+  String get backupMineOnly => '正在看示例。備份和還原只針對你自己的資料。';
 }

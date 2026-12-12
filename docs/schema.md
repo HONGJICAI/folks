@@ -159,6 +159,12 @@ CREATE UNIQUE INDEX relationship_one_parent ON relationship(from_id, type)
 | 设置（语言、提醒时间、提前天数、称呼习惯…） | `shared_preferences` |
 | 照片文件 | App 私有目录 `photos/`，库里只存相对路径 |
 | 内置示例 | 内存（`FakeRepository`），不落盘 |
+| 上次备份时间、首次启动时间 | `shared_preferences`（`backup.last` / `backup.since`） |
+
+## 备份格式
+
+备份是 zip：`folks.json` + `README.md` + `photos/`，导出的是**数据**不是库文件，表结构以后怎么改都不影响旧备份（`version` 升级时写迁移）。
+字段和规则见 `lib/backup/backup_format.dart`（读写 + 校验）和 `lib/backup/backup_readme.dart`（随包附带的说明，改字段要一起改）。
 
 ## 系统自动备份：关闭
 

@@ -368,7 +368,7 @@
   "backupNever": "No backup yet",
   "backupOverdue": "It's been a while since your last backup. Without one, a lost phone or an accidental delete can't be undone.",
   "backupNow": "Back up now",
-  "backupDone": "Backup created",
+  "backupDone": "Backup ready",
   "backupContents": "{people} people · {events} memories · {photos} photos",
   "@backupContents": {
     "placeholders": {
@@ -385,7 +385,6 @@
   },
   "backupShare": "Share…",
   "backupSaveTo": "Save to…",
-  "backupDemo": "Demo: this opens the system sheet once storage is wired up",
   "backupRestore": "Restore from backup",
   "backupRestoreTitle": "Replace current data with this backup?",
   "backupRestoreBody": "Backed up: {when}\nContents: {contents}\n\nYour current {people} people and {events} memories will be replaced. This can't be undone. Consider backing up first.",
@@ -406,16 +405,7 @@
     }
   },
   "backupRestoreConfirm": "Replace",
-  "backupRestoreDemo": "Demo: nothing is restored until storage is wired up",
-  "backupAuto": "Auto backup",
-  "backupAutoHint": "Saves a copy to a folder you choose, keeping the latest 5",
-  "backupFrequency": "Frequency",
-  "backupDaily": "Daily",
-  "backupWeekly": "Weekly",
-  "backupFolder": "Location",
-  "backupFolderNone": "Not set. Tap to choose a folder",
-  "backupFakeFolder": "Download/Folks backups",
-  "backupNote": "Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.",
+  "backupNote": "A backup is a zip: folks.json (all people and memories), the photos, and a README. It isn't encrypted, so keep it somewhere safe.",
   "aboutVersion": "Version {version}",
   "@aboutVersion": {
     "placeholders": {
@@ -571,5 +561,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupSaveHint": "Save it to a folder or share it to cloud storage to finish backing up.",
+  "backupDownload": "Download",
+  "backupSaved": "Backup saved",
+  "backupRestored": "Restored: {contents}",
+  "@backupRestored": {
+    "placeholders": {
+      "contents": {
+        "type": "String"
+      }
+    }
+  },
+  "backupBadFile": "This file can't be restored",
+  "backupBadFileHint": "Nothing was changed. The problem:",
+  "backupTooNew": "This backup comes from a newer version of Folks. Update the app, then try again.",
+  "backupFailed": "Something went wrong: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupWhenUnknown": "unknown",
+  "backupMineOnly": "You're viewing a sample. Backup and restore only cover your own data."
 }

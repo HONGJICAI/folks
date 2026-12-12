@@ -610,7 +610,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupNow => 'Back up now';
 
   @override
-  String get backupDone => 'Backup created';
+  String get backupDone => 'Backup ready';
 
   @override
   String backupContents(int people, int events, int photos) {
@@ -622,10 +622,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSaveTo => 'Save to…';
-
-  @override
-  String get backupDemo =>
-      'Demo: this opens the system sheet once storage is wired up';
 
   @override
   String get backupRestore => 'Restore from backup';
@@ -647,37 +643,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupRestoreConfirm => 'Replace';
 
   @override
-  String get backupRestoreDemo =>
-      'Demo: nothing is restored until storage is wired up';
-
-  @override
-  String get backupAuto => 'Auto backup';
-
-  @override
-  String get backupAutoHint =>
-      'Saves a copy to a folder you choose, keeping the latest 5';
-
-  @override
-  String get backupFrequency => 'Frequency';
-
-  @override
-  String get backupDaily => 'Daily';
-
-  @override
-  String get backupWeekly => 'Weekly';
-
-  @override
-  String get backupFolder => 'Location';
-
-  @override
-  String get backupFolderNone => 'Not set. Tap to choose a folder';
-
-  @override
-  String get backupFakeFolder => 'Download/Folks backups';
-
-  @override
   String get backupNote =>
-      'Backups contain all people, memories and photos and are not encrypted. Keep them somewhere safe.';
+      'A backup is a zip: folks.json (all people and memories), the photos, and a README. It isn\'t encrypted, so keep it somewhere safe.';
 
   @override
   String aboutVersion(String version) {
@@ -906,4 +873,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String lunarLeapMonthDay(int month, int day) {
     return 'leap month $month, day $day';
   }
+
+  @override
+  String get backupSaveHint =>
+      'Save it to a folder or share it to cloud storage to finish backing up.';
+
+  @override
+  String get backupDownload => 'Download';
+
+  @override
+  String get backupSaved => 'Backup saved';
+
+  @override
+  String backupRestored(String contents) {
+    return 'Restored: $contents';
+  }
+
+  @override
+  String get backupBadFile => 'This file can\'t be restored';
+
+  @override
+  String get backupBadFileHint => 'Nothing was changed. The problem:';
+
+  @override
+  String get backupTooNew =>
+      'This backup comes from a newer version of Folks. Update the app, then try again.';
+
+  @override
+  String backupFailed(String error) {
+    return 'Something went wrong: $error';
+  }
+
+  @override
+  String get backupWhenUnknown => 'unknown';
+
+  @override
+  String get backupMineOnly =>
+      'You\'re viewing a sample. Backup and restore only cover your own data.';
 }

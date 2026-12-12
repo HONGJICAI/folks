@@ -126,6 +126,9 @@ class SwitchableRepository implements FolksRepository {
   Future<void> clearAll({required String selfName}) =>
       _r.clearAll(selfName: selfName);
   @override
+  Future<void> replaceAll(List<Person> people, List<Event> events) =>
+      _r.replaceAll(people, events);
+  @override
   Future<List<String>> getAllTags() => _r.getAllTags();
   @override
   Future<List<Person>> getPersonsByTag(String tag) => _r.getPersonsByTag(tag);

@@ -69,6 +69,9 @@ abstract class FolksRepository {
   /// 清空所有人与回忆，仅保留一张空白的"我"（保住锚点）。不可撤销。
   Future<void> clearAll({required String selfName});
 
+  /// 整份换成给定的人和回忆（id 原样保留）。恢复备份用；调用方负责先校验。
+  Future<void> replaceAll(List<Person> people, List<Event> events);
+
   // ============ 圈子（标签） ============
 
   /// 当前所有用过的标签（去重）。

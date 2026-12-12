@@ -6,6 +6,8 @@
 /// 个人数据量小（几百人、几千条回忆），整份放内存读最快、规则也只写一遍。
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../models/balance.dart';
@@ -249,6 +251,19 @@ class MemoryRepository implements FolksRepository {
     // 不发全局通知：主副对调只是局部展示重排，刷新方式交给调用方
     // （列表行乐观就地更新；树视图自己显式 reload）。
     await commit(notify: false);
+  }
+
+  @override
+  Future<void> replaceAll(List<Person> people, List<Event> evts) async {
+    persons
+      ..clear()
+      ..addEntries(people.map((p) => MapEntry(p.id, p)));
+    events
+      ..clear()
+      ..addEntries(evts.map((e) => MapEntry(e.id, e)));
+    personSeq = persons.keys.fold(personSeq, math.max);
+    eventSeq = events.keys.fold(eventSeq, math.max);
+    await commit();
   }
 
   @override

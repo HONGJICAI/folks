@@ -1,8 +1,14 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:folks/backup/backup_controller.dart';
+import 'package:folks/backup/backup_storage.dart';
 import 'package:folks/data/fake_repository.dart';
 import 'package:folks/main.dart';
+import 'package:folks/storage/prefs.dart';
 import 'package:folks/widgets/reminders.dart';
 
 void _useChinese(WidgetTester tester) {
@@ -27,25 +33,34 @@ Future<void> _openSetting(WidgetTester tester, String label) async {
 }
 
 void main() {
-  testWidgets('备份：很久没备份会提醒；立即备份后提醒消失；恢复前要确认', (tester) async {
+  testWidgets('备份：很久没备份会提醒；打包后存走才算备份；恢复前要确认', (tester) async {
     _useChinese(tester);
-    await tester.pumpWidget(FolksApp(mine: FakeRepository()));
+    final storage = MemoryBackupStorage();
+    // 40 天前装的 App，一直没备份过
+    final since = DateTime.now().subtract(const Duration(days: 40));
+    await tester.pumpWidget(FolksApp(
+      mine: FakeRepository(),
+      backup: BackupController(
+          prefs: MemoryPrefs({'backup.since': since.toIso8601String()}),
+          storage: storage),
+    ));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.person_outline));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.textContaining('上次备份：'), 100,
+    await tester.scrollUntilVisible(find.text('还没有备份过'), 100,
         scrollable: find.byType(Scrollable).last);
-    expect(find.textContaining('上次备份：1个月前'), findsOneWidget); // 演示数据：40 天前
     await _openSetting(tester, '备份与导出');
 
     expect(find.textContaining('已经很久没备份了'), findsOneWidget);
     await tester.tap(find.text('立即备份'));
     await tester.pumpAndSettle();
-    expect(find.text('备份已生成'), findsOneWidget);
-    expect(find.textContaining('rel_backup_'), findsOneWidget);
-    await tester.tap(find.text('分享…'));
+    expect(find.text('备份已打包'), findsOneWidget);
+    expect(find.textContaining('folks-backup-'), findsOneWidget);
+    expect(find.textContaining('已经很久没备份了'), findsOneWidget); // 还没存走
+    await tester.tap(find.text('保存到…'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('演示'), findsOneWidget);
+    expect(find.text('备份已保存'), findsOneWidget);
+    expect(storage.saved, hasLength(1));
     expect(find.textContaining('已经很久没备份了'), findsNothing);
     expect(find.textContaining('上次备份：今天'), findsOneWidget);
 
@@ -54,7 +69,21 @@ void main() {
     expect(find.text('用这份备份替换当前数据？'), findsOneWidget);
     await tester.tap(find.text('替换'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('才会真正恢复'), findsOneWidget);
+    expect(find.textContaining('已恢复：'), findsOneWidget);
+  });
+
+  testWidgets('恢复：文件不对就说清楚，数据不动', (tester) async {
+    _useChinese(tester);
+    final storage = MemoryBackupStorage()
+      ..nextPick = Uint8List.fromList(utf8.encode('{"format": "folks-backup", "version": 1, "people": []}'));
+    await tester.pumpWidget(FolksApp(
+        mine: FakeRepository(), backup: BackupController(storage: storage)));
+    await tester.pumpAndSettle();
+    await _openSetting(tester, '备份与导出');
+    await tester.tap(find.text('从备份恢复'));
+    await tester.pumpAndSettle();
+    expect(find.text('这份文件没法恢复'), findsOneWidget);
+    expect(find.textContaining('exactly one person'), findsOneWidget);
   });
 
   testWidgets('关于：版本号、隐私说明、开源许可', (tester) async {

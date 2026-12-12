@@ -38,19 +38,6 @@ class SqliteRepository extends MemoryRepository {
 
   Future<void> close() => _db.close();
 
-  /// 整库替换成给定的人和回忆（id 原样保留）。恢复备份、导入用。
-  Future<void> replaceAll(List<Person> people, List<Event> evts) async {
-    persons
-      ..clear()
-      ..addEntries(people.map((p) => MapEntry(p.id, p)));
-    events
-      ..clear()
-      ..addEntries(evts.map((e) => MapEntry(e.id, e)));
-    personSeq = [personSeq, ...persons.keys].max;
-    eventSeq = [eventSeq, ...events.keys].max;
-    await commit();
-  }
-
   // ============ 读 ============
 
   Future<void> _load() async {

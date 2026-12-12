@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'backup/backup_controller.dart';
+import 'backup/backup_storage.dart';
 import 'data/dataset_controller.dart';
 import 'data/repository.dart';
 import 'data/sqlite_repository.dart';
@@ -42,6 +43,7 @@ Future<void> main() async {
     mine: mine,
     settings: SettingsController(prefs: prefs, notifier: notifier),
     locale: LocaleController(prefs: prefs),
+    backup: BackupController(prefs: prefs, storage: BackupStorage.device()),
   ));
   unawaited(_sweepPhotos(mine));
 }
@@ -84,7 +86,8 @@ Future<Notifier> _initNotifier() async {
 }
 
 class FolksApp extends StatelessWidget {
-  const FolksApp({super.key, this.mine, this.settings, this.locale});
+  const FolksApp(
+      {super.key, this.mine, this.settings, this.locale, this.backup});
 
   /// 我的数据（默认空的，第一次打开走欢迎页）。测试里可以直接塞一份进来。
   final FolksRepository? mine;
@@ -92,6 +95,7 @@ class FolksApp extends StatelessWidget {
   /// 已从存储读好的控制器（正式启动时传；测试里不传 = 内存版默认值）。
   final SettingsController? settings;
   final LocaleController? locale;
+  final BackupController? backup;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +108,7 @@ class FolksApp extends StatelessWidget {
                 SwitchableRepository(ctx.read<DatasetController>())),
         ChangeNotifierProvider(create: (_) => locale ?? LocaleController()),
         ChangeNotifierProvider(create: (_) => settings ?? SettingsController()),
-        ChangeNotifierProvider(create: (_) => BackupController()),
+        ChangeNotifierProvider(create: (_) => backup ?? BackupController()),
       ],
       child: Consumer2<LocaleController, SettingsController>(
         builder: (context, localeCtrl, settings, _) => MaterialApp(

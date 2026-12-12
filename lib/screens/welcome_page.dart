@@ -37,7 +37,6 @@ class _WelcomePageState extends State<WelcomePage> {
               ? context.l10n.tabMe
               : _name.text.trim(),
           gender: _gender!,
-          group: PersonGroup.family,
           isSelf: true,
         ));
     // 外层 StartGate 监听到"我"建好了，自动换成主界面。

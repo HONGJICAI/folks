@@ -221,9 +221,9 @@ void main() {
     await repo.loadSampleFamily();
     final people = await repo.getAllPersons();
     final yearEnd = upcomingReminders(people, now: DateTime(2026, 12, 5));
-    expect(yearEnd.where((r) => r.person.group == PersonGroup.family), isEmpty);
+    expect(yearEnd.where((r) => r.person.inFamily), isEmpty);
     // 圈子朋友也在样例里
-    expect(people.where((p) => p.group == PersonGroup.circle).length,
+    expect(people.where((p) => p.inCircle).length,
         greaterThanOrEqualTo(8));
   });
 }

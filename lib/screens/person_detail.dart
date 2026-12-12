@@ -165,11 +165,13 @@ class _PersonDetailPageState extends State<PersonDetailPage> {
     );
   }
 
-  /// 新建一位亲人：分组跟随当前这个人（朋友的家人也记在圈子里）。
+  /// 新建一位亲人：家人的亲人是家人；朋友的家人记在圈子里。
   Future<Person?> _pushAddRelative({Gender? forcedGender}) =>
       Navigator.of(context).push<Person>(MaterialPageRoute(
           builder: (_) => PersonFormPage(
-              group: _loaded?.group ?? PersonGroup.family,
+              group: (_loaded?.inFamily ?? true)
+                  ? PersonGroup.family
+                  : PersonGroup.circle,
               showRelations: false,
               forcedGender: forcedGender)));
 

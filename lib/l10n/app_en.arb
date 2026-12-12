@@ -609,5 +609,22 @@
         "type": "String"
       }
     }
+  },
+  "listFamily": "Family",
+  "listCircle": "Circle",
+  "fieldLists": "Show in (at least one)",
+  "listNeedOne": "Pick at least one of Family and Circle",
+  "dropFamilyTitle": "Remove from family?",
+  "dropFamilyBody": "{name} is linked to {names} as family. Removing \"Family\" unlinks them and takes {name} off the family tree.",
+  "dropFamilyConfirm": "Unlink and remove",
+  "@dropFamilyBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
   }
 }

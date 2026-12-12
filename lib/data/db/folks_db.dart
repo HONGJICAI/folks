@@ -8,6 +8,7 @@ class FolksDb extends _$FolksDb {
   FolksDb(super.e);
 
   @override
+  // 上线前改表结构直接改 folks.drift，不写迁移；上线后再改表才升版本、写 onUpgrade。
   int get schemaVersion => 1;
 
   @override

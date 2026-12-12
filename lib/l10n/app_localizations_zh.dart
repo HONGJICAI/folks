@@ -900,6 +900,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String candidateHasSpouse(String name) {
     return '已有配偶：$name';
   }
+
+  @override
+  String get listFamily => '家人';
+
+  @override
+  String get listCircle => '圈子';
+
+  @override
+  String get fieldLists => '在哪里显示（至少选一个）';
+
+  @override
+  String get listNeedOne => '「家人」「圈子」至少选一个';
+
+  @override
+  String get dropFamilyTitle => '不再作为家人？';
+
+  @override
+  String dropFamilyBody(String name, String names) {
+    return '$name 和 $names 有亲属关系。取消「家人」会解除这些关系，并把 TA 从家族树里移出。';
+  }
+
+  @override
+  String get dropFamilyConfirm => '解除并取消';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1799,4 +1822,27 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String candidateHasSpouse(String name) {
     return '已有配偶：$name';
   }
+
+  @override
+  String get listFamily => '家人';
+
+  @override
+  String get listCircle => '圈子';
+
+  @override
+  String get fieldLists => '在哪裡顯示（至少選一個）';
+
+  @override
+  String get listNeedOne => '「家人」「圈子」至少選一個';
+
+  @override
+  String get dropFamilyTitle => '不再作為家人？';
+
+  @override
+  String dropFamilyBody(String name, String names) {
+    return '$name 和 $names 有親屬關係。取消「家人」會解除這些關係，並把 TA 從家族樹裡移出。';
+  }
+
+  @override
+  String get dropFamilyConfirm => '解除並取消';
 }

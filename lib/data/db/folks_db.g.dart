@@ -117,17 +117,6 @@ class Person extends Table with TableInfo<Person, PersonRow> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
-  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    $customConstraints:
-        'NOT NULL DEFAULT \'family\' CHECK (kind IN (\'family\', \'circle\'))',
-    defaultValue: const CustomExpression('\'family\''),
-  );
   static const VerificationMeta _marriedInMeta = const VerificationMeta(
     'marriedIn',
   );
@@ -183,6 +172,30 @@ class Person extends Table with TableInfo<Person, PersonRow> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _inFamilyMeta = const VerificationMeta(
+    'inFamily',
+  );
+  late final GeneratedColumn<int> inFamily = GeneratedColumn<int>(
+    'in_family',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _inCircleMeta = const VerificationMeta(
+    'inCircle',
+  );
+  late final GeneratedColumn<int> inCircle = GeneratedColumn<int>(
+    'in_circle',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -195,12 +208,13 @@ class Person extends Table with TableInfo<Person, PersonRow> {
     remindLunarBirthday,
     customAppellation,
     memo,
-    kind,
     marriedIn,
     isSelf,
     photoPath,
     createdAt,
     updatedAt,
+    inFamily,
+    inCircle,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -285,12 +299,6 @@ class Person extends Table with TableInfo<Person, PersonRow> {
         memo.isAcceptableOrUnknown(data['memo']!, _memoMeta),
       );
     }
-    if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
-    }
     if (data.containsKey('married_in')) {
       context.handle(
         _marriedInMeta,
@@ -324,6 +332,18 @@ class Person extends Table with TableInfo<Person, PersonRow> {
       );
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('in_family')) {
+      context.handle(
+        _inFamilyMeta,
+        inFamily.isAcceptableOrUnknown(data['in_family']!, _inFamilyMeta),
+      );
+    }
+    if (data.containsKey('in_circle')) {
+      context.handle(
+        _inCircleMeta,
+        inCircle.isAcceptableOrUnknown(data['in_circle']!, _inCircleMeta),
+      );
     }
     return context;
   }
@@ -374,10 +394,6 @@ class Person extends Table with TableInfo<Person, PersonRow> {
         DriftSqlType.string,
         data['${effectivePrefix}memo'],
       ),
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
       marriedIn: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}married_in'],
@@ -397,6 +413,14 @@ class Person extends Table with TableInfo<Person, PersonRow> {
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
+      )!,
+      inFamily: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}in_family'],
+      )!,
+      inCircle: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}in_circle'],
       )!,
     );
   }
@@ -421,12 +445,15 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   final int remindLunarBirthday;
   final String? customAppellation;
   final String? memo;
-  final String kind;
   final int marriedIn;
   final int isSelf;
   final String? photoPath;
   final String createdAt;
   final String updatedAt;
+
+  /// 「家人」「圈子」：可以都是，至少一个（App 里保证）。
+  final int inFamily;
+  final int inCircle;
   const PersonRow({
     required this.id,
     required this.name,
@@ -438,12 +465,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     required this.remindLunarBirthday,
     this.customAppellation,
     this.memo,
-    required this.kind,
     required this.marriedIn,
     required this.isSelf,
     this.photoPath,
     required this.createdAt,
     required this.updatedAt,
+    required this.inFamily,
+    required this.inCircle,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -466,7 +494,6 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     if (!nullToAbsent || memo != null) {
       map['memo'] = Variable<String>(memo);
     }
-    map['kind'] = Variable<String>(kind);
     map['married_in'] = Variable<int>(marriedIn);
     map['is_self'] = Variable<int>(isSelf);
     if (!nullToAbsent || photoPath != null) {
@@ -474,6 +501,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     }
     map['created_at'] = Variable<String>(createdAt);
     map['updated_at'] = Variable<String>(updatedAt);
+    map['in_family'] = Variable<int>(inFamily);
+    map['in_circle'] = Variable<int>(inCircle);
     return map;
   }
 
@@ -495,7 +524,6 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ? const Value.absent()
           : Value(customAppellation),
       memo: memo == null && nullToAbsent ? const Value.absent() : Value(memo),
-      kind: Value(kind),
       marriedIn: Value(marriedIn),
       isSelf: Value(isSelf),
       photoPath: photoPath == null && nullToAbsent
@@ -503,6 +531,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           : Value(photoPath),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      inFamily: Value(inFamily),
+      inCircle: Value(inCircle),
     );
   }
 
@@ -526,12 +556,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
         json['custom_appellation'],
       ),
       memo: serializer.fromJson<String?>(json['memo']),
-      kind: serializer.fromJson<String>(json['kind']),
       marriedIn: serializer.fromJson<int>(json['married_in']),
       isSelf: serializer.fromJson<int>(json['is_self']),
       photoPath: serializer.fromJson<String?>(json['photo_path']),
       createdAt: serializer.fromJson<String>(json['created_at']),
       updatedAt: serializer.fromJson<String>(json['updated_at']),
+      inFamily: serializer.fromJson<int>(json['in_family']),
+      inCircle: serializer.fromJson<int>(json['in_circle']),
     );
   }
   @override
@@ -548,12 +579,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'remind_lunar_birthday': serializer.toJson<int>(remindLunarBirthday),
       'custom_appellation': serializer.toJson<String?>(customAppellation),
       'memo': serializer.toJson<String?>(memo),
-      'kind': serializer.toJson<String>(kind),
       'married_in': serializer.toJson<int>(marriedIn),
       'is_self': serializer.toJson<int>(isSelf),
       'photo_path': serializer.toJson<String?>(photoPath),
       'created_at': serializer.toJson<String>(createdAt),
       'updated_at': serializer.toJson<String>(updatedAt),
+      'in_family': serializer.toJson<int>(inFamily),
+      'in_circle': serializer.toJson<int>(inCircle),
     };
   }
 
@@ -568,12 +600,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     int? remindLunarBirthday,
     Value<String?> customAppellation = const Value.absent(),
     Value<String?> memo = const Value.absent(),
-    String? kind,
     int? marriedIn,
     int? isSelf,
     Value<String?> photoPath = const Value.absent(),
     String? createdAt,
     String? updatedAt,
+    int? inFamily,
+    int? inCircle,
   }) => PersonRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -587,12 +620,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
         ? customAppellation.value
         : this.customAppellation,
     memo: memo.present ? memo.value : this.memo,
-    kind: kind ?? this.kind,
     marriedIn: marriedIn ?? this.marriedIn,
     isSelf: isSelf ?? this.isSelf,
     photoPath: photoPath.present ? photoPath.value : this.photoPath,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    inFamily: inFamily ?? this.inFamily,
+    inCircle: inCircle ?? this.inCircle,
   );
   PersonRow copyWithCompanion(PersonCompanion data) {
     return PersonRow(
@@ -614,12 +648,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ? data.customAppellation.value
           : this.customAppellation,
       memo: data.memo.present ? data.memo.value : this.memo,
-      kind: data.kind.present ? data.kind.value : this.kind,
       marriedIn: data.marriedIn.present ? data.marriedIn.value : this.marriedIn,
       isSelf: data.isSelf.present ? data.isSelf.value : this.isSelf,
       photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      inFamily: data.inFamily.present ? data.inFamily.value : this.inFamily,
+      inCircle: data.inCircle.present ? data.inCircle.value : this.inCircle,
     );
   }
 
@@ -636,12 +671,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('remindLunarBirthday: $remindLunarBirthday, ')
           ..write('customAppellation: $customAppellation, ')
           ..write('memo: $memo, ')
-          ..write('kind: $kind, ')
           ..write('marriedIn: $marriedIn, ')
           ..write('isSelf: $isSelf, ')
           ..write('photoPath: $photoPath, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('inFamily: $inFamily, ')
+          ..write('inCircle: $inCircle')
           ..write(')'))
         .toString();
   }
@@ -658,12 +694,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     remindLunarBirthday,
     customAppellation,
     memo,
-    kind,
     marriedIn,
     isSelf,
     photoPath,
     createdAt,
     updatedAt,
+    inFamily,
+    inCircle,
   );
   @override
   bool operator ==(Object other) =>
@@ -679,12 +716,13 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.remindLunarBirthday == this.remindLunarBirthday &&
           other.customAppellation == this.customAppellation &&
           other.memo == this.memo &&
-          other.kind == this.kind &&
           other.marriedIn == this.marriedIn &&
           other.isSelf == this.isSelf &&
           other.photoPath == this.photoPath &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.inFamily == this.inFamily &&
+          other.inCircle == this.inCircle);
 }
 
 class PersonCompanion extends UpdateCompanion<PersonRow> {
@@ -698,12 +736,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
   final Value<int> remindLunarBirthday;
   final Value<String?> customAppellation;
   final Value<String?> memo;
-  final Value<String> kind;
   final Value<int> marriedIn;
   final Value<int> isSelf;
   final Value<String?> photoPath;
   final Value<String> createdAt;
   final Value<String> updatedAt;
+  final Value<int> inFamily;
+  final Value<int> inCircle;
   const PersonCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -715,12 +754,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     this.remindLunarBirthday = const Value.absent(),
     this.customAppellation = const Value.absent(),
     this.memo = const Value.absent(),
-    this.kind = const Value.absent(),
     this.marriedIn = const Value.absent(),
     this.isSelf = const Value.absent(),
     this.photoPath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.inFamily = const Value.absent(),
+    this.inCircle = const Value.absent(),
   });
   PersonCompanion.insert({
     this.id = const Value.absent(),
@@ -733,12 +773,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     this.remindLunarBirthday = const Value.absent(),
     this.customAppellation = const Value.absent(),
     this.memo = const Value.absent(),
-    this.kind = const Value.absent(),
     this.marriedIn = const Value.absent(),
     this.isSelf = const Value.absent(),
     this.photoPath = const Value.absent(),
     required String createdAt,
     required String updatedAt,
+    this.inFamily = const Value.absent(),
+    this.inCircle = const Value.absent(),
   }) : name = Value(name),
        createdAt = Value(createdAt),
        updatedAt = Value(updatedAt);
@@ -753,12 +794,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     Expression<int>? remindLunarBirthday,
     Expression<String>? customAppellation,
     Expression<String>? memo,
-    Expression<String>? kind,
     Expression<int>? marriedIn,
     Expression<int>? isSelf,
     Expression<String>? photoPath,
     Expression<String>? createdAt,
     Expression<String>? updatedAt,
+    Expression<int>? inFamily,
+    Expression<int>? inCircle,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -772,12 +814,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
         'remind_lunar_birthday': remindLunarBirthday,
       if (customAppellation != null) 'custom_appellation': customAppellation,
       if (memo != null) 'memo': memo,
-      if (kind != null) 'kind': kind,
       if (marriedIn != null) 'married_in': marriedIn,
       if (isSelf != null) 'is_self': isSelf,
       if (photoPath != null) 'photo_path': photoPath,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (inFamily != null) 'in_family': inFamily,
+      if (inCircle != null) 'in_circle': inCircle,
     });
   }
 
@@ -792,12 +835,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     Value<int>? remindLunarBirthday,
     Value<String?>? customAppellation,
     Value<String?>? memo,
-    Value<String>? kind,
     Value<int>? marriedIn,
     Value<int>? isSelf,
     Value<String?>? photoPath,
     Value<String>? createdAt,
     Value<String>? updatedAt,
+    Value<int>? inFamily,
+    Value<int>? inCircle,
   }) {
     return PersonCompanion(
       id: id ?? this.id,
@@ -810,12 +854,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
       remindLunarBirthday: remindLunarBirthday ?? this.remindLunarBirthday,
       customAppellation: customAppellation ?? this.customAppellation,
       memo: memo ?? this.memo,
-      kind: kind ?? this.kind,
       marriedIn: marriedIn ?? this.marriedIn,
       isSelf: isSelf ?? this.isSelf,
       photoPath: photoPath ?? this.photoPath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      inFamily: inFamily ?? this.inFamily,
+      inCircle: inCircle ?? this.inCircle,
     );
   }
 
@@ -852,9 +897,6 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     if (memo.present) {
       map['memo'] = Variable<String>(memo.value);
     }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
     if (marriedIn.present) {
       map['married_in'] = Variable<int>(marriedIn.value);
     }
@@ -869,6 +911,12 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (inFamily.present) {
+      map['in_family'] = Variable<int>(inFamily.value);
+    }
+    if (inCircle.present) {
+      map['in_circle'] = Variable<int>(inCircle.value);
     }
     return map;
   }
@@ -886,12 +934,13 @@ class PersonCompanion extends UpdateCompanion<PersonRow> {
           ..write('remindLunarBirthday: $remindLunarBirthday, ')
           ..write('customAppellation: $customAppellation, ')
           ..write('memo: $memo, ')
-          ..write('kind: $kind, ')
           ..write('marriedIn: $marriedIn, ')
           ..write('isSelf: $isSelf, ')
           ..write('photoPath: $photoPath, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('inFamily: $inFamily, ')
+          ..write('inCircle: $inCircle')
           ..write(')'))
         .toString();
   }
@@ -3508,12 +3557,13 @@ typedef $PersonCreateCompanionBuilder =
       Value<int> remindLunarBirthday,
       Value<String?> customAppellation,
       Value<String?> memo,
-      Value<String> kind,
       Value<int> marriedIn,
       Value<int> isSelf,
       Value<String?> photoPath,
       required String createdAt,
       required String updatedAt,
+      Value<int> inFamily,
+      Value<int> inCircle,
     });
 typedef $PersonUpdateCompanionBuilder =
     PersonCompanion Function({
@@ -3527,12 +3577,13 @@ typedef $PersonUpdateCompanionBuilder =
       Value<int> remindLunarBirthday,
       Value<String?> customAppellation,
       Value<String?> memo,
-      Value<String> kind,
       Value<int> marriedIn,
       Value<int> isSelf,
       Value<String?> photoPath,
       Value<String> createdAt,
       Value<String> updatedAt,
+      Value<int> inFamily,
+      Value<int> inCircle,
     });
 
 final class $PersonReferences
@@ -3653,11 +3704,6 @@ class $PersonFilterComposer extends Composer<_$FolksDb, Person> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get marriedIn => $composableBuilder(
     column: $table.marriedIn,
     builder: (column) => ColumnFilters(column),
@@ -3680,6 +3726,16 @@ class $PersonFilterComposer extends Composer<_$FolksDb, Person> {
 
   ColumnFilters<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get inFamily => $composableBuilder(
+    column: $table.inFamily,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get inCircle => $composableBuilder(
+    column: $table.inCircle,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3817,11 +3873,6 @@ class $PersonOrderingComposer extends Composer<_$FolksDb, Person> {
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get marriedIn => $composableBuilder(
     column: $table.marriedIn,
     builder: (column) => ColumnOrderings(column),
@@ -3844,6 +3895,16 @@ class $PersonOrderingComposer extends Composer<_$FolksDb, Person> {
 
   ColumnOrderings<String> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get inFamily => $composableBuilder(
+    column: $table.inFamily,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get inCircle => $composableBuilder(
+    column: $table.inCircle,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -3894,9 +3955,6 @@ class $PersonAnnotationComposer extends Composer<_$FolksDb, Person> {
   GeneratedColumn<String> get memo =>
       $composableBuilder(column: $table.memo, builder: (column) => column);
 
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
   GeneratedColumn<int> get marriedIn =>
       $composableBuilder(column: $table.marriedIn, builder: (column) => column);
 
@@ -3911,6 +3969,12 @@ class $PersonAnnotationComposer extends Composer<_$FolksDb, Person> {
 
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get inFamily =>
+      $composableBuilder(column: $table.inFamily, builder: (column) => column);
+
+  GeneratedColumn<int> get inCircle =>
+      $composableBuilder(column: $table.inCircle, builder: (column) => column);
 
   Expression<T> anniversaryRefs<T extends Object>(
     Expression<T> Function($AnniversaryAnnotationComposer a) f,
@@ -4030,12 +4094,13 @@ class $PersonTableManager
                 Value<int> remindLunarBirthday = const Value.absent(),
                 Value<String?> customAppellation = const Value.absent(),
                 Value<String?> memo = const Value.absent(),
-                Value<String> kind = const Value.absent(),
                 Value<int> marriedIn = const Value.absent(),
                 Value<int> isSelf = const Value.absent(),
                 Value<String?> photoPath = const Value.absent(),
                 Value<String> createdAt = const Value.absent(),
                 Value<String> updatedAt = const Value.absent(),
+                Value<int> inFamily = const Value.absent(),
+                Value<int> inCircle = const Value.absent(),
               }) => PersonCompanion(
                 id: id,
                 name: name,
@@ -4047,12 +4112,13 @@ class $PersonTableManager
                 remindLunarBirthday: remindLunarBirthday,
                 customAppellation: customAppellation,
                 memo: memo,
-                kind: kind,
                 marriedIn: marriedIn,
                 isSelf: isSelf,
                 photoPath: photoPath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                inFamily: inFamily,
+                inCircle: inCircle,
               ),
           createCompanionCallback:
               ({
@@ -4066,12 +4132,13 @@ class $PersonTableManager
                 Value<int> remindLunarBirthday = const Value.absent(),
                 Value<String?> customAppellation = const Value.absent(),
                 Value<String?> memo = const Value.absent(),
-                Value<String> kind = const Value.absent(),
                 Value<int> marriedIn = const Value.absent(),
                 Value<int> isSelf = const Value.absent(),
                 Value<String?> photoPath = const Value.absent(),
                 required String createdAt,
                 required String updatedAt,
+                Value<int> inFamily = const Value.absent(),
+                Value<int> inCircle = const Value.absent(),
               }) => PersonCompanion.insert(
                 id: id,
                 name: name,
@@ -4083,12 +4150,13 @@ class $PersonTableManager
                 remindLunarBirthday: remindLunarBirthday,
                 customAppellation: customAppellation,
                 memo: memo,
-                kind: kind,
                 marriedIn: marriedIn,
                 isSelf: isSelf,
                 photoPath: photoPath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                inFamily: inFamily,
+                inCircle: inCircle,
               ),
           withReferenceMapper: (p0) => p0
               .map(

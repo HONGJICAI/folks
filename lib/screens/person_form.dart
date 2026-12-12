@@ -17,8 +17,8 @@ import '../widgets/family_tiles.dart';
 import '../widgets/tag_suggestions.dart';
 
 /// 成员表单：新增或编辑。
-/// - 新增：传 [group]（家族 / 圈子）。
-/// - 编辑：传 [existing]，分组取自该成员。
+/// - 新增：传 [group]（从哪个 Tab 进来，决定默认勾「家人」还是「圈子」）。
+/// - 编辑：传 [existing]。
 /// 返回 true 表示已保存（调用方据此刷新）。
 class PersonFormPage extends StatefulWidget {
   const PersonFormPage(
@@ -47,8 +47,11 @@ class PersonFormPage extends StatefulWidget {
   /// 是否显示关系下拉。从"添加关系→新建"进来时关掉，避免在新建页里再设关系（套娃）。
   final bool showRelations;
 
-  PersonGroup get effectiveGroup =>
-      existing?.group ?? parentOf?.group ?? group ?? PersonGroup.family;
+  /// 新建时默认勾哪个：家人的孩子是家人，朋友的孩子记在圈子里。
+  PersonGroup get startGroup => switch (parentOf) {
+        final p? => p.inFamily ? PersonGroup.family : PersonGroup.circle,
+        null => group ?? PersonGroup.family,
+      };
   bool get isEditing => existing != null;
   bool get isAddingChild => existing == null && parentOf != null;
 
@@ -102,7 +105,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
     if (!_dirty) setState(() => _dirty = true);
   }
 
-  bool get _isFamily => widget.effectiveGroup == PersonGroup.family;
+  /// 「家人」「圈子」两个开关（至少一个）。
+  late bool _inFamily;
+  late bool _inCircle;
 
   /// 若正在编辑的人已被他人引用为父/母，则其性别被角色锁定（父=男、母=女），
   /// 不可改。新建中的人不锁。依赖已加载的 [_others]。
@@ -123,6 +128,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
     _repo = context.read<FolksRepository>();
 
     final e = widget.existing;
+    _inFamily = e?.inFamily ?? widget.startGroup == PersonGroup.family;
+    _inCircle = e?.inCircle ?? widget.startGroup == PersonGroup.circle;
     if (e != null) {
       _name.text = e.name;
       _realName.text = e.realName ?? '';
@@ -188,11 +195,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
         });
       }
     });
-    if (!_isFamily) {
-      _repo.getAllTags().then((tags) {
-        if (mounted) setState(() => _tagSuggestions = tags);
-      });
-    }
+    _repo.getAllTags().then((tags) {
+      if (mounted) setState(() => _tagSuggestions = tags);
+    });
 
     // 文本改动标记为"有未保存修改"（在预填之后再挂监听，避免初始化误标）。
     for (final c in [
@@ -296,6 +301,92 @@ class _PersonFormPageState extends State<PersonFormPage> {
   /// 生日：年(必填) + 月(可选) + 日(可选)。填到哪算到哪，精度自动判定。
   // ── 家人小块：父 / 母 / 配偶 / 子女。只从已有家人里挑，改动随「保存」一起写入 ──
 
+  /// 「家人」「圈子」：两个删不掉的标签，至少选一个。
+  Widget _buildLists(AppLocalizations t) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 6),
+          child: Text(t.fieldLists,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: muted)),
+        ),
+        Wrap(spacing: 8, children: [
+          FilterChip(
+            label: Text(t.listFamily),
+            selected: _inFamily,
+            onSelected: _setFamily,
+          ),
+          FilterChip(
+            label: Text(t.listCircle),
+            selected: _inCircle,
+            onSelected: (on) {
+              if (!on && !_inFamily) return _needOne();
+              setState(() {
+                _inCircle = on;
+                _dirty = true;
+              });
+            },
+          ),
+        ]),
+      ],
+    );
+  }
+
+  void _needOne() => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(context.l10n.listNeedOne)));
+
+  /// 取消「家人」：还和家人连着的（父 / 母 / 配偶 / 子女）先警告，确认后在表单里解除。
+  Future<void> _setFamily(bool on) async {
+    if (!on && !_inCircle) return _needOne();
+    if (!on) {
+      final byId = {for (final m in _others) m.id: m};
+      bool family(int? id) => byId[id]?.inFamily ?? false;
+      final linked = [
+        for (final id in [_fatherId, _motherId, _spouseId, ..._childIds])
+          if (family(id)) byId[id]!,
+      ];
+      if (linked.isNotEmpty) {
+        final t = context.l10n;
+        final name = _name.text.trim().isEmpty ? '?' : _name.text.trim();
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(t.dropFamilyTitle),
+            content: Text(t.dropFamilyBody(
+                name, linked.map((p) => p.displayName).join('、'))),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text(t.actionCancel)),
+              FilledButton(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(ctx).colorScheme.error),
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(t.dropFamilyConfirm)),
+            ],
+          ),
+        );
+        if (ok != true || !mounted) return;
+        setState(() {
+          if (family(_fatherId)) _fatherId = null;
+          if (family(_motherId)) _motherId = null;
+          if (family(_spouseId)) _spouseId = null;
+          _childIds = [for (final c in _childIds) if (!family(c)) c];
+        });
+      }
+    }
+    setState(() {
+      _inFamily = on;
+      _dirty = true;
+    });
+  }
+
   Widget _buildRelations(AppLocalizations t) {
     final byId = {for (final m in _others) m.id: m};
     final slots = <(String, int?, _Slot)>[
@@ -363,6 +454,8 @@ class _PersonFormPageState extends State<PersonFormPage> {
   Person get _draft => Person(
         id: widget.existing?.id ?? -1,
         name: _name.text,
+        inFamily: _inFamily,
+        inCircle: _inCircle,
         gender: _lockedGender ?? _gender,
         birthDate: _birthYear == null
             ? null
@@ -377,19 +470,14 @@ class _PersonFormPageState extends State<PersonFormPage> {
         spouseId: _spouseId,
       );
 
-  /// 只从同一分组里挑：家族挑家族，朋友的家人也记在圈子里。
+  /// 谁都能挑（朋友成了配偶）；同在家人 / 圈子里的排前面（见 relativeCandidates）。
   Future<int?> _pickFrom(
       RelativeSlot slot, List<RelativeCandidate> candidates) async {
-    final group = widget.effectiveGroup;
     final pick = await showModalBottomSheet<Object>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => RelativePickerSheet(
-          slot: slot,
-          candidates: [
-            for (final c in candidates)
-              if (c.person.group == group) c
-          ]),
+      builder: (_) =>
+          RelativePickerSheet(slot: slot, candidates: candidates),
     );
     return pick is int && mounted ? pick : null;
   }
@@ -608,14 +696,17 @@ class _PersonFormPageState extends State<PersonFormPage> {
       anniversaries: _anniversaries,
       customAppellation: nn(_appellation),
       memo: nn(_memo),
-      group: widget.effectiveGroup,
+      // 先按原样存：取消「家人」要等关系都解除了再改（见最后），
+      // 否则还连着家人时会被自动加回来。
+      inFamily: _inFamily || (widget.existing?.inFamily ?? false),
+      inCircle: _inCircle,
       fatherId: _fatherId,
       motherId: _motherId,
       spouseId: oldSpouse,
       marriedIn: widget.existing?.marriedIn ?? false,
       isSelf: widget.existing?.isSelf ?? false, // "我"固定，新增的人都不是
       photoPath: _photoPath,
-      tags: _isFamily ? const [] : tags,
+      tags: tags,
     );
 
     final Person saved;
@@ -638,11 +729,17 @@ class _PersonFormPageState extends State<PersonFormPage> {
     }
     // 同时填了父亲和母亲、且双方都未婚配时，自动把这对父母关联为配偶。
     await _repo.linkCoParentsIfUnset(saved.id);
+    // 取消了「家人」：和家人的关系上面已经解除，现在才改。
+    var result = await _repo.getPerson(saved.id) ?? saved;
+    if (result.inFamily && !_inFamily) {
+      result = result.copyWith(inFamily: false);
+      await _repo.updatePerson(result);
+    }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.toastSaved)),
       );
-      Navigator.of(context).pop(saved); // 返回创建/更新后的 Person
+      Navigator.of(context).pop(result); // 返回创建/更新后的 Person
     }
   }
 
@@ -686,7 +783,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
             ? t.editProfile
             : widget.isAddingChild
                 ? t.addChild
-                : (_isFamily ? t.addFamilyMember : t.addFriend)),
+                : (widget.startGroup == PersonGroup.family
+                    ? t.addFamilyMember
+                    : t.addFriend)),
         actions: [
           TextButton(onPressed: _save, child: Text(t.actionSave)),
         ],
@@ -842,7 +941,9 @@ class _PersonFormPageState extends State<PersonFormPage> {
               _buildRelations(t),
               const SizedBox(height: Dim.gap),
             ],
-            if (!_isFamily) ...[
+            _buildLists(t),
+            const SizedBox(height: Dim.gap),
+            ...[
               TextFormField(
                 controller: _tags,
                 decoration: InputDecoration(

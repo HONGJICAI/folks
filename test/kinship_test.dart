@@ -119,7 +119,7 @@ void main() {
     final me = ps.firstWhere((p) => p.isSelf);
     final wangLi = ps.firstWhere((p) => p.name == '王丽');
     expect(kinshipBetween(me.id, wangLi.id, ps)!.title, '表姐');
-    for (final p in ps.where((p) => p.group == PersonGroup.family)) {
+    for (final p in ps.where((p) => p.inFamily)) {
       expect(kinshipBetween(me.id, p.id, ps), isNotNull, reason: p.name);
     }
   });

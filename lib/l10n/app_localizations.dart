@@ -1705,6 +1705,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Has a spouse: {name}'**
   String candidateHasSpouse(String name);
+
+  /// No description provided for @listFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get listFamily;
+
+  /// No description provided for @listCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get listCircle;
+
+  /// No description provided for @fieldLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in (at least one)'**
+  String get fieldLists;
+
+  /// No description provided for @listNeedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one of Family and Circle'**
+  String get listNeedOne;
+
+  /// No description provided for @dropFamilyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from family?'**
+  String get dropFamilyTitle;
+
+  /// No description provided for @dropFamilyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is linked to {names} as family. Removing \"Family\" unlinks them and takes {name} off the family tree.'**
+  String dropFamilyBody(String name, String names);
+
+  /// No description provided for @dropFamilyConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink and remove'**
+  String get dropFamilyConfirm;
 }
 
 class _AppLocalizationsDelegate

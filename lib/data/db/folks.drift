@@ -1,4 +1,4 @@
--- 表结构 v1。说明见 docs/schema.md；改这里要同步改文档并升 schemaVersion、写迁移。
+-- 表结构。说明见 docs/schema.md；改这里要同步改文档。上线后再改表要升 schemaVersion、写迁移。
 -- 日期一律 'YYYY-MM-DD' 文本；时间戳 ISO-8601 UTC。
 
 CREATE TABLE person (
@@ -14,13 +14,14 @@ CREATE TABLE person (
   remind_lunar_birthday INTEGER NOT NULL DEFAULT 1,
   custom_appellation    TEXT,
   memo                  TEXT,
-  kind                  TEXT    NOT NULL DEFAULT 'family'
-                          CHECK (kind IN ('family', 'circle')),
   married_in            INTEGER NOT NULL DEFAULT 0,
   is_self               INTEGER NOT NULL DEFAULT 0,
   photo_path            TEXT,
   created_at            TEXT    NOT NULL,
-  updated_at            TEXT    NOT NULL
+  updated_at            TEXT    NOT NULL,
+  -- 「家人」「圈子」：可以都是，至少一个（App 里保证）。
+  in_family             INTEGER NOT NULL DEFAULT 1,
+  in_circle             INTEGER NOT NULL DEFAULT 0
 ) AS PersonRow;
 
 CREATE UNIQUE INDEX person_one_self ON person (is_self) WHERE is_self = 1;

@@ -46,12 +46,13 @@ const _zh = '''
 | `birthday` | `"1958"` / `"1958-03"` / `"1958-03-12"`，写到哪位精度就到哪位 |
 | `remindBirthday` | 默认提醒生日；`false` = 不提醒 |
 | `remindLunarBirthday` | 默认提醒农历生日（按公历生日推算）；`false` = 不提醒 |
-| `group` | `"family"`：家人，在家族树里，靠父母 / 配偶连起来；`"circle"`：朋友、同事等，靠 `tags` 分组 |
+| `family` | `true` = 家人：在家族树里，靠父母 / 配偶连起来。和家人有父母 / 配偶 / 子女关系的人必须也是家人 |
+| `circle` | `true` = 圈子：朋友、同事、邻居等，靠 `tags` 分组。`family`、`circle` 至少一个为 `true`，可以都是（朋友后来成了配偶） |
 | `father` / `mother` | 父亲 / 母亲的引用 |
 | `spouse` | 配偶的引用（必须双向） |
 | `marriedIn` | `true` = 嫁 / 娶进这个家的（姻亲）。家族树里夫妻以血亲为主位 |
 | `callAs` | 用户对 TA 的手填称呼（"大表姐"），只在自动推算不对时才填 |
-| `tags` | 标签，如 `["大学室友", "骑行"]` |
+| `tags` | 标签，如 `["大学室友", "骑行"]`（家人也可以有） |
 | `anniversaries` | 每年提醒的纪念日：`[{"label": "结婚纪念日", "date": "1985-10-01"}]` |
 | `avatar` | 头像，`photos/` 里的文件 |
 | `notes` | 备注（Markdown）：喜好、忌讳、近况…… |
@@ -112,7 +113,8 @@ Afterwards put `folks.json` back into the zip (or save it on its own as `folks.j
 | `birthday` | `"1958"` / `"1958-03"` / `"1958-03-12"`; precision follows what is written |
 | `remindBirthday` | Birthday reminders are on by default; `false` turns them off |
 | `remindLunarBirthday` | Chinese-calendar birthday reminders (derived from the birthday) are on by default; `false` turns them off |
-| `group` | `"family"`: relatives, shown in the family tree, linked by parents and spouses; `"circle"`: friends, colleagues etc., grouped by `tags` |
+| `family` | `true` = family: shown in the family tree, linked by parents and spouses. Anyone who is a parent, spouse or child of a family member must be family too |
+| `circle` | `true` = circle: friends, colleagues, neighbours…, grouped by `tags`. At least one of `family` / `circle` is `true`; both is fine (a friend who became a spouse) |
 | `father` / `mother` | Reference to the father / mother |
 | `spouse` | Reference to the spouse (must be mutual) |
 | `marriedIn` | `true` = married into the family (an in-law). The tree shows the blood relative first |

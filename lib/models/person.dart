@@ -1,9 +1,10 @@
 /// 统一的人物模型。
 ///
-/// 家族成员和圈子朋友共用这一个模型，区别只在展示方式（[group]）：
-/// - [PersonGroup.family] 在「家族」Tab 以树状呈现，依赖 [fatherId]/[motherId]/[spouseId]
-///   这几个结构性关系字段。
-/// - [PersonGroup.circle] 在「圈子」Tab 以平面列表呈现，靠 [tags] 聚类，不建人与人的边。
+/// 家人和圈子里的人共用这一个模型。在哪个 Tab 出现看两个开关（界面上是两个删不掉的标签）：
+/// - [inFamily]「家人」：在「家族」Tab 以树状呈现，靠 [fatherId]/[motherId]/[spouseId] 连起来。
+/// - [inCircle]「圈子」：在「圈子」Tab 以平面列表呈现，靠 [tags] 聚类。
+/// 两个可以都开（朋友后来成了配偶）；至少开一个。和家人有亲属关系的人自动是家人
+/// （见 MemoryRepository 的收尾规则）。
 ///
 /// 设计说明：血缘关系是固定基数的（最多一父一母一配偶），因此直接内嵌 ID，
 /// 而不是单独建一张关系表 —— 树构建和「加父亲/加孩子自动反推」都更简单。
@@ -12,6 +13,7 @@ library;
 // 显示用文案见 lib/l10n/l10n.dart 的本地化扩展（保持模型不依赖 Flutter / i18n）。
 enum Gender { male, female, unknown }
 
+/// 两个列表：家族（树状）/ 圈子（平面 + 标签）。一个人可以同时在两个里。
 enum PersonGroup {
   family, // 家族（树状）
   circle, // 圈子（平面 + 标签）
@@ -77,9 +79,19 @@ class Person {
   /// Markdown 格式的备注 / 手记 / 聊天避讳 / 喜好。
   final String? memo;
 
-  final PersonGroup group;
+  /// 「家人」：在家族 Tab 出现。
+  final bool inFamily;
 
-  // --- 家族结构关系（仅 group == family 时有意义） ---
+  /// 「圈子」：在圈子 Tab 出现。
+  final bool inCircle;
+
+  /// 在不在这个列表里。
+  bool inGroup(PersonGroup g) => switch (g) {
+        PersonGroup.family => inFamily,
+        PersonGroup.circle => inCircle,
+      };
+
+  // --- 家族结构关系 ---
   final int? fatherId;
   final int? motherId;
   final int? spouseId;
@@ -95,7 +107,7 @@ class Person {
   final String? photoPath;
 
 
-  // --- 圈子聚类（仅 group == circle 时常用） ---
+  // --- 标签：圈子里按它聚类；家人也可以有（表哥同时是骑行搭子） ---
   /// 复合标签，如 ['大学室友', '骑行搭子']。同一标签下的人天然表达「一个圈子」。
   final List<String> tags;
 
@@ -111,7 +123,8 @@ class Person {
     this.anniversaries = const [],
     this.customAppellation,
     this.memo,
-    this.group = PersonGroup.family,
+    this.inFamily = true,
+    this.inCircle = false,
     this.fatherId,
     this.motherId,
     this.spouseId,
@@ -176,7 +189,8 @@ class Person {
     List<Anniversary>? anniversaries,
     String? customAppellation,
     String? memo,
-    PersonGroup? group,
+    bool? inFamily,
+    bool? inCircle,
     Object? fatherId = _unset,
     Object? motherId = _unset,
     Object? spouseId = _unset,
@@ -197,7 +211,8 @@ class Person {
       anniversaries: anniversaries ?? this.anniversaries,
       customAppellation: customAppellation ?? this.customAppellation,
       memo: memo ?? this.memo,
-      group: group ?? this.group,
+      inFamily: inFamily ?? this.inFamily,
+      inCircle: inCircle ?? this.inCircle,
       fatherId: identical(fatherId, _unset) ? this.fatherId : fatherId as int?,
       motherId: identical(motherId, _unset) ? this.motherId : motherId as int?,
       spouseId: identical(spouseId, _unset) ? this.spouseId : spouseId as int?,
@@ -221,7 +236,8 @@ class Person {
         'anniversaries': anniversaries.map((a) => a.encode()).join(';;'),
         'custom_appellation': customAppellation,
         'memo': memo,
-        'group': group.name,
+        'in_family': inFamily ? 1 : 0,
+        'in_circle': inCircle ? 1 : 0,
         'father_id': fatherId,
         'mother_id': motherId,
         'spouse_id': spouseId,
@@ -251,7 +267,8 @@ class Person {
             .toList(),
         customAppellation: m['custom_appellation'] as String?,
         memo: m['memo'] as String?,
-        group: PersonGroup.values.byName((m['group'] as String?) ?? 'family'),
+        inFamily: (m['in_family'] as int?) != 0,
+        inCircle: (m['in_circle'] as int?) == 1,
         fatherId: m['father_id'] as int?,
         motherId: m['mother_id'] as int?,
         spouseId: m['spouse_id'] as int?,

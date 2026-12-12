@@ -36,9 +36,9 @@ Map<String, Object?> _minimal() => {
       'format': 'folks-backup',
       'version': 1,
       'people': [
-        {'id': 1, 'name': '我', 'isMe': true, 'spouse': {'id': 2, 'name': '林婷'}},
-        {'id': 2, 'name': '林婷', 'gender': 'female', 'spouse': {'id': 1}},
-        {'id': 3, 'name': '小宝', 'father': 1, 'mother': {'id': 2}, 'birthday': '2020-06'},
+        {'id': 1, 'name': '我', 'isMe': true, 'family': true, 'spouse': {'id': 2, 'name': '林婷'}},
+        {'id': 2, 'name': '林婷', 'gender': 'female', 'family': true, 'circle': true, 'spouse': {'id': 1}},
+        {'id': 3, 'name': '小宝', 'family': true, 'father': 1, 'mother': {'id': 2}, 'birthday': '2020-06'},
       ],
       'events': [
         {
@@ -111,7 +111,7 @@ void main() {
         'id': 1,
         'name': '我',
         'isMe': true,
-        'group': 'family',
+        'family': true,
         'father': {'id': 2, 'name': '张建国'},
       });
       expect(people[1], {
@@ -120,7 +120,7 @@ void main() {
         'gender': 'male',
         'birthday': '1958-03',
         'remindLunarBirthday': false,
-        'group': 'family',
+        'family': true,
       });
       expect((json['events'] as List).single, {
         'id': 1,
@@ -169,6 +169,8 @@ void main() {
           contains('"male", "female"'));
       expect(_error(edit((j) => people(j)[0]['name'] = ' ')),
           'people[0].name: is required');
+      expect(_error(edit((j) => (people(j)[0] as Map).remove('family'))),
+          contains('"family": true or "circle": true'));
       expect(
           _error(edit((j) => ((j['events'] as List)[0] as Map)['date'] = '7/15')),
           startsWith('events[0].date'));

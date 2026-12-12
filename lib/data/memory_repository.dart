@@ -63,6 +63,7 @@ class MemoryRepository implements FolksRepository {
   @protected
   Future<void> commit({bool notify = true}) async {
     _enforceParentGenders();
+    _enforceLists();
     await persist();
     if (notify) _bus.ping();
   }
@@ -71,6 +72,7 @@ class MemoryRepository implements FolksRepository {
   @protected
   void settle() {
     _enforceParentGenders();
+    _enforceLists();
     _bus.ping();
   }
 
@@ -97,6 +99,40 @@ class MemoryRepository implements FolksRepository {
     }
   }
 
+  /// 不变量：
+  /// - 和家人有亲属关系（父 / 母 / 配偶 / 子女）的人也是家人：朋友成了配偶，
+  ///   连上的那一刻就进家族；她那边已经连着的父母（姻亲）也跟着进来。
+  /// - 「家人」「圈子」至少一个：都没有的当作圈子。
+  void _enforceLists() {
+    final neighbors = <int, List<int>>{};
+    void edge(int a, int? b) {
+      if (b == null || !persons.containsKey(b)) return;
+      neighbors.putIfAbsent(a, () => []).add(b);
+      neighbors.putIfAbsent(b, () => []).add(a);
+    }
+
+    for (final p in persons.values) {
+      edge(p.id, p.fatherId);
+      edge(p.id, p.motherId);
+      edge(p.id, p.spouseId);
+    }
+    final queue = [
+      for (final p in persons.values)
+        if (p.inFamily) p.id
+    ];
+    while (queue.isNotEmpty) {
+      for (final n in neighbors[queue.removeLast()] ?? const <int>[]) {
+        final p = persons[n]!;
+        if (p.inFamily) continue;
+        persons[n] = p.copyWith(inFamily: true);
+        queue.add(n);
+      }
+    }
+    for (final p in persons.values.toList()) {
+      if (!p.inFamily && !p.inCircle) persons[p.id] = p.copyWith(inCircle: true);
+    }
+  }
+
   // ============ 人物 ============
 
   @override
@@ -107,7 +143,7 @@ class MemoryRepository implements FolksRepository {
 
   @override
   Future<List<Person>> getPersonsByGroup(PersonGroup group) async =>
-      persons.values.where((p) => p.group == group).toList();
+      persons.values.where((p) => p.inGroup(group)).toList();
 
   @override
   Future<List<Person>> searchPersons(String query) async {
@@ -275,7 +311,6 @@ class MemoryRepository implements FolksRepository {
     final me = Person(
       id: nextPersonId,
       name: selfName,
-      group: PersonGroup.family,
       isSelf: true,
     );
     persons[me.id] = me;

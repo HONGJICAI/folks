@@ -70,14 +70,14 @@ Companion? companionOf(
 
 /// 圈子里没标签的人才跟别人走：返回 TA 在圈子里的直接家人，依次是父、母、配偶、子女。
 List<Person> _relativesOf(Person p, Map<int, Person> byId) {
-  if (p.group != PersonGroup.circle || p.tags.isNotEmpty) return const [];
+  if (!p.inCircle || p.inFamily || p.tags.isNotEmpty) return const [];
   return [
     byId[p.fatherId],
     byId[p.motherId],
     byId[p.spouseId],
     for (final c in byId.values)
       if (c.fatherId == p.id || c.motherId == p.id) c,
-  ].whereType<Person>().where((c) => c.group == PersonGroup.circle).toList();
+  ].whereType<Person>().where((c) => c.inCircle).toList();
 }
 
 String _relationTo(BuildContext context, Person p, Person anchor) {

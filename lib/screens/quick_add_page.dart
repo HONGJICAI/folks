@@ -86,7 +86,8 @@ class _QuickAddPageState extends State<QuickAddPage> {
         id: 0, // addPerson 分配真实 id
         name: n,
         gender: _genders[n]!,
-        group: PersonGroup.circle,
+        inFamily: false,
+        inCircle: true,
         tags: tags,
         remindLunarBirthday: lunar,
       ));

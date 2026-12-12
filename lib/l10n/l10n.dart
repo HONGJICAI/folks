@@ -22,8 +22,8 @@ extension GenderL10n on Gender {
 
 extension PersonGroupL10n on PersonGroup {
   String label(AppLocalizations t) => switch (this) {
-        PersonGroup.family => t.tabFamily,
-        PersonGroup.circle => t.tabCircle,
+        PersonGroup.family => t.listFamily,
+        PersonGroup.circle => t.listCircle,
       };
 }
 

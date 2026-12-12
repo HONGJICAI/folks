@@ -115,7 +115,8 @@ class _PersonTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.l10n;
     final subtitle = [
-      person.group.label(t),
+      for (final g in PersonGroup.values)
+        if (person.inGroup(g)) g.label(t),
       if (person.customAppellation != null) person.customAppellation!,
       for (final tag in person.tags) '#$tag',
     ].join(' · ');

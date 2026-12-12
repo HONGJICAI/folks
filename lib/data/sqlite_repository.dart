@@ -85,7 +85,8 @@ class SqliteRepository extends MemoryRepository {
         anniversaries: annivs[id] ?? const [],
         customAppellation: r.readNullable<String>('custom_appellation'),
         memo: r.readNullable<String>('memo'),
-        group: PersonGroup.values.byName(r.read<String>('kind')),
+        inFamily: r.read<int>('in_family') != 0,
+        inCircle: r.read<int>('in_circle') != 0,
         fatherId: father[id],
         motherId: mother[id],
         spouseId: spouse[id],
@@ -268,7 +269,8 @@ class SqliteRepository extends MemoryRepository {
       p.remindLunarBirthday ? 1 : 0,
       p.customAppellation,
       p.memo,
-      p.group.name,
+      p.inFamily ? 1 : 0,
+      p.inCircle ? 1 : 0,
       p.marriedIn ? 1 : 0,
       p.isSelf ? 1 : 0,
       p.photoPath,
@@ -277,15 +279,16 @@ class SqliteRepository extends MemoryRepository {
     if (isNew) {
       await _exec(
           'INSERT INTO person (name, real_name, gender, birth_date, birth_precision, '
-          'remind_birthday, remind_lunar_birthday, custom_appellation, memo, kind, '
-          'married_in, is_self, photo_path, updated_at, id, created_at) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'remind_birthday, remind_lunar_birthday, custom_appellation, memo, in_family, '
+          'in_circle, married_in, is_self, photo_path, updated_at, id, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [...values, p.id, now]);
     } else {
       await _exec(
           'UPDATE person SET name = ?, real_name = ?, gender = ?, birth_date = ?, '
           'birth_precision = ?, remind_birthday = ?, remind_lunar_birthday = ?, '
-          'custom_appellation = ?, memo = ?, kind = ?, married_in = ?, is_self = ?, '
+          'custom_appellation = ?, memo = ?, in_family = ?, in_circle = ?, '
+          'married_in = ?, is_self = ?, '
           'photo_path = ?, updated_at = ? WHERE id = ?',
           [...values, p.id]);
     }

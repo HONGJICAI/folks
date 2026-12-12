@@ -84,7 +84,8 @@ Map<String, Object?> encodeBackup(
           'birthday': p.birthDisplay,
           'remindBirthday': p.remindBirthday ? null : false,
           'remindLunarBirthday': p.remindLunarBirthday ? null : false,
-          'group': p.group.name,
+          'family': p.inFamily ? true : null,
+          'circle': p.inCircle ? true : null,
           'father': ref(p.fatherId),
           'mother': ref(p.motherId),
           'spouse': ref(p.spouseId),
@@ -200,6 +201,12 @@ BackupData decodeBackup(Object? json) {
     }
 
     final (birth, precision) = _birthday(m['birthday'], at.at('birthday'));
+    // 「家人」「圈子」至少一个。
+    final inFamily = _bool(m, 'family', at, false);
+    final inCircle = _bool(m, 'circle', at, false);
+    if (!inFamily && !inCircle) {
+      throw at.error('needs "family": true or "circle": true (or both)');
+    }
     people.add(
       Person(
         id: id,
@@ -211,7 +218,8 @@ BackupData decodeBackup(Object? json) {
         birthPrecision: precision,
         remindBirthday: _bool(m, 'remindBirthday', at, true),
         remindLunarBirthday: _bool(m, 'remindLunarBirthday', at, true),
-        group: _enum(m, 'group', at, PersonGroup.values) ?? PersonGroup.family,
+        inFamily: inFamily,
+      inCircle: inCircle,
         fatherId: person('father'),
         motherId: person('mother'),
         spouseId: person('spouse'),

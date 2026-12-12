@@ -369,7 +369,7 @@ void main() {
             .first);
     await tester.ensureVisible(find.text('李秀兰'));
     await tester.pumpAndSettle();
-    expect(find.text('家人'), findsOneWidget);
+    expect(find.text('家人'), findsNWidgets(2)); // 关系小块的标题 + 「家人」标签
     expect(find.text('+ 配偶'), findsNothing);
     expect(find.text('儿子'), findsOneWidget); // 已有的孩子「我」
     expect(find.text('+ 子女'), findsOneWidget);
@@ -496,7 +496,7 @@ void main() {
     final repo = Provider.of<FolksRepository>(ctx, listen: false);
     final mom = (await repo.getAllPersons()).firstWhere((p) => p.name == '李秀兰');
     final grandpa = await repo.addPerson(const Person(
-        id: 0, name: '李老爷子', gender: Gender.male, group: PersonGroup.family));
+        id: 0, name: '李老爷子', gender: Gender.male));
     await repo.setParent(mom.id, grandpa.id, asFather: true);
     await tester.pumpAndSettle();
 
@@ -527,7 +527,8 @@ void main() {
           id: 0,
           name: '寿星$i',
           birthDate: DateTime(1990, soon.month, soon.day),
-          group: PersonGroup.circle));
+          inFamily: false,
+          inCircle: true));
     }
     await tester.pumpAndSettle();
 

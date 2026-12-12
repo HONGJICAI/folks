@@ -1,4 +1,4 @@
-# SQLite 表结构（v1）
+# SQLite 表结构
 
 > 只覆盖「我的数据」。内置示例（小家庭 / 大家族）仍是内存假数据，不进库。
 > 实现用 **drift**；版本号走 drift 的 `schemaVersion` + 迁移；每次连接执行 `PRAGMA foreign_keys = ON`。
@@ -32,18 +32,19 @@ CREATE TABLE person (
   remind_lunar_birthday INTEGER NOT NULL DEFAULT 1,
   custom_appellation    TEXT,                            -- 手填称呼（只在"我"的视角用）
   memo                  TEXT,                            -- Markdown
-  kind                  TEXT    NOT NULL DEFAULT 'family'
-                          CHECK (kind IN ('family','circle')),   -- 模型里的 group（group 是 SQL 关键字）
   married_in            INTEGER NOT NULL DEFAULT 0,      -- 姻亲（树里显示为副位）
   is_self               INTEGER NOT NULL DEFAULT 0,
   photo_path            TEXT,                            -- App 私有目录内的相对路径
   created_at            TEXT    NOT NULL,                -- ISO-8601 UTC
-  updated_at            TEXT    NOT NULL
+  updated_at            TEXT    NOT NULL,
+  in_family             INTEGER NOT NULL DEFAULT 1,      -- 「家人」：在家族 Tab
+  in_circle             INTEGER NOT NULL DEFAULT 0       -- 「圈子」：在圈子 Tab（可以都是，至少一个）
 );
 CREATE UNIQUE INDEX person_one_self ON person(is_self) WHERE is_self = 1;   -- 全局只有一个"我"
 ```
 
 - 父 / 母 / 配偶不在这张表里，存在 [relationship](#relationship--人与人的关系)。
+- 「家人」「圈子」是两个开关（界面上是两个删不掉的标签），App 保证：至少一个；和家人有父 / 母 / 配偶 / 子女关系的人也是家人（见 `MemoryRepository._enforceLists`）。
 - 删人：TA 的关系行、回忆绑定都由外键级联删掉，回忆本身保留。
 - 日期一律存 `YYYY-MM-DD` 文本，不带时区（生日是"日历上的日子"，不是时间点）。
 

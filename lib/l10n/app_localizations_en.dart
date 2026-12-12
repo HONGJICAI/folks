@@ -925,4 +925,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String candidateHasSpouse(String name) {
     return 'Has a spouse: $name';
   }
+
+  @override
+  String get listFamily => 'Family';
+
+  @override
+  String get listCircle => 'Circle';
+
+  @override
+  String get fieldLists => 'Show in (at least one)';
+
+  @override
+  String get listNeedOne => 'Pick at least one of Family and Circle';
+
+  @override
+  String get dropFamilyTitle => 'Remove from family?';
+
+  @override
+  String dropFamilyBody(String name, String names) {
+    return '$name is linked to $names as family. Removing \"Family\" unlinks them and takes $name off the family tree.';
+  }
+
+  @override
+  String get dropFamilyConfirm => 'Unlink and remove';
 }

@@ -266,5 +266,12 @@
   "backupMineOnly": "正在看示例。备份和恢复只针对你自己的数据。",
   "candidateHasFather": "已有父亲：{name}",
   "candidateHasMother": "已有母亲：{name}",
-  "candidateHasSpouse": "已有配偶：{name}"
+  "candidateHasSpouse": "已有配偶：{name}",
+  "listFamily": "家人",
+  "listCircle": "圈子",
+  "fieldLists": "在哪里显示（至少选一个）",
+  "listNeedOne": "「家人」「圈子」至少选一个",
+  "dropFamilyTitle": "不再作为家人？",
+  "dropFamilyBody": "{name} 和 {names} 有亲属关系。取消「家人」会解除这些关系，并把 TA 从家族树里移出。",
+  "dropFamilyConfirm": "解除并取消"
 }

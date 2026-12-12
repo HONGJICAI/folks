@@ -25,7 +25,9 @@ void main() {
 
   test('以"我"为视角：按辈分分组、长辈在前，视角人本人不列出', () {
     final groups = familyListGroups(people, KinView.of(people, null));
-    expect(groups.map((g) => g.$1), [3, 2, 1, 0, -1]);
+    // 最后一组 null = 和谁都没连上的家人（干爹）
+    expect(groups.map((g) => g.$1), [3, 2, 1, 0, -1, null]);
+    expect(namesIn(groups, null), ['干爹']);
     expect(groups.expand((g) => g.$2).any((p) => p.isSelf), isFalse);
     // 岳父母与父母同属父辈；配偶在同辈
     expect(namesIn(groups, 1), containsAll(['爸', '妈', '岳父', '岳母', '大伯']));

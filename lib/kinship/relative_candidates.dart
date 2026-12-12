@@ -135,10 +135,13 @@ List<RelativeCandidate> relativeCandidates({
         RelativeCandidate(c,
             suggested: suggested.contains(c.id), replaces: replaces(c)),
   ];
-  // 推荐的排前面，其余保持原来的顺序。
+  // 推荐的排最前；其次是和 TA 同在家人 / 圈子里的（家人挑家人，朋友的家人挑圈子里的）；
+  // 其余（比如圈子里的朋友，后来成了配偶）放最后。各段内保持原来的顺序。
+  int rank(RelativeCandidate c) => c.suggested
+      ? 0
+      : (c.person.inFamily == anchor.inFamily ? 1 : 2);
   return [
-    ...result.where((c) => c.suggested),
-    ...result.where((c) => !c.suggested),
+    for (final r in [0, 1, 2]) ...result.where((c) => rank(c) == r),
   ];
 }
 

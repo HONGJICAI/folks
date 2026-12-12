@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -35,6 +36,9 @@ abstract class Notifier {
   /// 弹系统的权限框（Android 13+）。返回最终是否允许。
   Future<bool> request();
 
+  /// 打开系统里本 App 的通知设置页（拒绝过两次后系统不再弹框，只能去这里开）。
+  Future<void> openSettings();
+
   /// 把排好的通知整个换成 [notices]（先清掉旧的待发通知，已经弹出来的不动）。
   Future<void> replaceAll(List<PlannedNotice> notices,
       {required String channelName, required String channelDescription});
@@ -42,18 +46,31 @@ abstract class Notifier {
 
 /// 测试 / web：只记在内存里。
 class MemoryNotifier implements Notifier {
-  MemoryNotifier({this.supported = true, this.granted = false});
+  MemoryNotifier(
+      {this.supported = true, this.granted = false, this.denies = false});
 
   @override
   final bool supported;
   bool granted;
+
+  /// 模拟用户在权限框里点"不允许"（或拒绝过两次、系统不再弹）。
+  final bool denies;
+  int requests = 0;
   List<PlannedNotice> scheduled = const [];
 
   @override
   Future<bool> allowed() async => supported && granted;
 
   @override
-  Future<bool> request() async => granted = supported;
+  Future<bool> request() async {
+    requests++;
+    return granted = supported && !denies;
+  }
+
+  int settingsOpened = 0;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
 
   @override
   Future<void> replaceAll(List<PlannedNotice> notices,
@@ -86,7 +103,7 @@ class DeviceNotifier implements Notifier {
     }
     await _plugin.initialize(
       settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher')),
+          android: AndroidInitializationSettings('ic_notification')),
     );
     return DeviceNotifier._();
   }
@@ -105,6 +122,12 @@ class DeviceNotifier implements Notifier {
   @override
   Future<bool> request() async =>
       await _android?.requestNotificationsPermission() ?? false;
+
+  static const _system = MethodChannel('folks/system');
+
+  @override
+  Future<void> openSettings() =>
+      _system.invokeMethod<void>('openNotificationSettings');
 
   @override
   Future<void> replaceAll(List<PlannedNotice> notices,

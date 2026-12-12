@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/dataset_controller.dart';
 import '../l10n/l10n.dart';
 import '../models/person.dart';
+import '../settings_controller.dart';
 import '../theme/app_theme.dart';
 
 /// 第一次打开：只做一件事 —— 把"我"建出来（家族树和称呼都从"我"算起）。
@@ -31,6 +32,7 @@ class _WelcomePageState extends State<WelcomePage> {
 
   Future<void> _start() async {
     setState(() => _saving = true);
+    final settings = context.read<SettingsController>();
     await context.read<DatasetController>().mine.addPerson(Person(
           id: 0,
           name: _name.text.trim().isEmpty
@@ -40,6 +42,8 @@ class _WelcomePageState extends State<WelcomePage> {
           isSelf: true,
         ));
     // 外层 StartGate 监听到"我"建好了，自动换成主界面。
+    // 顺便问一次通知权限：Android 13+ 不问的话生日提醒发不出来。
+    await settings.askNotificationsOnce();
   }
 
   @override

@@ -44,6 +44,7 @@ class SettingsController extends ChangeNotifier {
   static const _kLeadDays = 'lead_days';
   static const _kNotifyTime = 'notify_time';
   static const _kLunarDefault = 'lunar_by_default';
+  static const _kNotifyAsked = 'notify_asked';
 
   final Prefs _prefs;
 
@@ -111,6 +112,18 @@ class SettingsController extends ChangeNotifier {
     _prefs.set(_kLunarDefault, on ? '1' : '0');
     notifyListeners();
   }
+
+  /// 第一次用（建好"我"之后）主动问一次通知权限，之后不再自己弹，
+  /// 没开的话「我」页的提醒入口会标红。
+  Future<void> askNotificationsOnce() async {
+    if (!notifier.supported || _leadDays.isEmpty) return;
+    if (_prefs.get(_kNotifyAsked) != null) return;
+    _prefs.set(_kNotifyAsked, '1');
+    if (await notifier.allowed()) return;
+    await requestNotifications();
+  }
+
+  Future<void> openNotificationSettings() => notifier.openSettings();
 
   /// 弹系统的通知权限框。用户之前拒绝过两次的话系统不再弹，直接返回 false，
   /// 界面上要引导去系统设置里开。

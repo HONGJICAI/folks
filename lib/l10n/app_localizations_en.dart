@@ -757,7 +757,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remindersPermissionDenied =>
-      'Notifications are blocked. Turn them on in system Settings → Apps → Folks';
+      'Notifications are blocked. Turn them on in system settings.';
+
+  @override
+  String get remindersOpenSettings => 'Settings';
 
   @override
   String get remindersWebNote =>

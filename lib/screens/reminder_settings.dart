@@ -52,8 +52,13 @@ class ReminderSettingsPage extends StatelessWidget {
     Future<void> turnOn() async {
       final ok = await s.requestNotifications();
       if (!ok && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(t.remindersPermissionDenied)));
+        // 拒绝过两次后系统不再弹框：给个按钮直接去系统设置。
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(t.remindersPermissionDenied),
+          action: SnackBarAction(
+              label: t.remindersOpenSettings,
+              onPressed: s.openNotificationSettings),
+        ));
       }
     }
 

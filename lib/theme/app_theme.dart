@@ -118,8 +118,9 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: scheme.secondaryContainer,
-        labelStyle:
-            TextStyle(color: scheme.onSecondaryContainer, fontSize: 12),
+        // 从主题文字样式派生（带字体），别用裸 TextStyle。
+        labelStyle: base.textTheme.labelMedium
+            ?.copyWith(color: scheme.onSecondaryContainer, fontSize: 12),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),

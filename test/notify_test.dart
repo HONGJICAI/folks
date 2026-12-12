@@ -75,4 +75,66 @@ void main() {
     await tester.pumpAndSettle();
     expect(notifier.scheduled, isEmpty);
   });
+
+  test('只主动问一次通知权限；已经允许、不发通知、web 都不问', () async {
+    final notifier = MemoryNotifier();
+    final settings = SettingsController(notifier: notifier);
+    await settings.askNotificationsOnce();
+    expect((notifier.requests, settings.notificationsAllowed), (1, true));
+    notifier.granted = false; // 后来在系统设置里关了：不再自己弹
+    await settings.askNotificationsOnce();
+    expect(notifier.requests, 1);
+
+    final allowed = MemoryNotifier(granted: true);
+    await SettingsController(notifier: allowed).askNotificationsOnce();
+    expect(allowed.requests, 0);
+
+    final web = MemoryNotifier(supported: false);
+    await SettingsController(notifier: web).askNotificationsOnce();
+    expect(web.requests, 0);
+
+    final off = MemoryNotifier();
+    final quiet = SettingsController(notifier: off);
+    for (final d in quiet.leadDays.toList()) {
+      quiet.toggleLeadDay(d);
+    }
+    await quiet.askNotificationsOnce();
+    expect(off.requests, 0);
+  });
+
+  testWidgets('建好"我"就问通知权限', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('zh')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final notifier = MemoryNotifier();
+    await tester.pumpWidget(FolksApp(
+        mine: FakeRepository.empty(),
+        settings: SettingsController(notifier: notifier)));
+    await tester.pumpAndSettle();
+    expect(notifier.requests, 0);
+    await tester.tap(find.text('男'));
+    await tester.pump();
+    await tester.tap(find.text('开始'));
+    await tester.pumpAndSettle();
+    expect(notifier.requests, 1);
+  });
+
+  testWidgets('权限被拒：提示里有「去设置」，点了打开系统通知设置', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [Locale('zh')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final notifier = MemoryNotifier(denies: true);
+    await tester.pumpWidget(FolksApp(
+        mine: FakeRepository(),
+        settings: SettingsController(notifier: notifier)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('我').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('提醒设置'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('打开通知'));
+    await tester.pumpAndSettle();
+    expect(find.text('系统没有允许通知，请到系统设置里打开'), findsOneWidget);
+    await tester.tap(find.text('去设置'));
+    await tester.pumpAndSettle();
+    expect(notifier.settingsOpened, 1);
+  });
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：系统只取形状（白色剪影），彩色的 App 图标在这里会变成白方块。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="58"
+    android:viewportHeight="58">
+    <group android:translateX="-26" android:translateY="-30">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M35,43a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M29,79a16,16 0,0 1,32 0z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54,50a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M48,86a16,16 0,0 1,32 0z" />
+    </group>
+</vector>

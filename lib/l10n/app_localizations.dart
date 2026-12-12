@@ -1433,8 +1433,14 @@ abstract class AppLocalizations {
   /// No description provided for @remindersPermissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'Notifications are blocked. Turn them on in system Settings → Apps → Folks'**
+  /// **'Notifications are blocked. Turn them on in system settings.'**
   String get remindersPermissionDenied;
+
+  /// No description provided for @remindersOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get remindersOpenSettings;
 
   /// No description provided for @remindersWebNote.
   ///

@@ -744,7 +744,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifChannelDescription => '按「提醒设置」里的时间提醒生日、纪念日';
 
   @override
-  String get remindersPermissionDenied => '系统没有允许通知，请到系统设置 → 应用 → Folks 里打开通知';
+  String get remindersPermissionDenied => '系统没有允许通知，请到系统设置里打开';
+
+  @override
+  String get remindersOpenSettings => '去设置';
 
   @override
   String get remindersWebNote => '网页版不能发系统通知，提醒只在首页显示。';
@@ -1665,8 +1668,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get notifChannelDescription => '按「提醒設定」裡的時間提醒生日、紀念日';
 
   @override
-  String get remindersPermissionDenied =>
-      '系統沒有允許通知，請到系統設定 → 應用程式 → Folks 裡開啟通知';
+  String get remindersPermissionDenied => '系統沒有允許通知，請到系統設定裡開啟';
+
+  @override
+  String get remindersOpenSettings => '去設定';
 
   @override
   String get remindersWebNote => '網頁版不能發系統通知，提醒只在首頁顯示。';
